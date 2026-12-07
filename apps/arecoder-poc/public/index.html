@@ -518,11 +518,13 @@ async function startRecording() {
     return;
   }
   const chunks = [];
-  recorder = new MediaRecorder(stream);
-  recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-  recorder.onstop = () => {
+  // stopRecording() は stop() の直後に recorder を null にするので、onstop ではこの変数を使う
+  const mediaRecorder = new MediaRecorder(stream);
+  recorder = mediaRecorder;
+  mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+  mediaRecorder.onstop = () => {
     stream.getTracks().forEach((t) => t.stop());
-    recording = new Blob(chunks, { type: recorder.mimeType });
+    recording = new Blob(chunks, { type: mediaRecorder.mimeType });
     saveRecordingButton.disabled = false;
   };
   recorder.onstart = () => addLog({ kind: "info", text: `録音開始 ${new Date().toISOString()}` });
