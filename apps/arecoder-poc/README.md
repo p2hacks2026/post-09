@@ -17,11 +17,17 @@
 
 Chrome の音声認識は、音声を Google のサーバーに送って処理する。
 
+## 文字起こし方式の比較ページ
+
+`/compare.html` は、同じ録音を Web Speech API（既定の設定と、端末上の認識）と Whisper（Transformers.js）にかけて、方式ごとのログを書き出すページ。仕様は [docs/spec/arecoder-poc/compare.md](../../docs/spec/arecoder-poc/compare.md)。
+
 ## 構成
 
 ```text
 public/              静的アセットとして配信するディレクトリ（wrangler.jsonc の assets.directory）
   index.html         ページ本体
+  compare.html       文字起こし方式の比較ページ
+  compare/*.mjs      比較ページの、DOM に触れない処理（test/ でテストする）
   vendor/kuromoji.js kuromoji 0.1.2 の build/kuromoji.js を写したもの
   dict/*.dat.gz      kuromoji 0.1.2 の IPA 辞書を写したもの
 scripts/copy-assets.mjs  node_modules/kuromoji から上の 2 つを public/ に写し直す

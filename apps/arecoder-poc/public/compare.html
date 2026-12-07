@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文字起こし方式の比較</title>
+<style>
+  :root { --fg: #1a1a1a; --bg: #fafafa; --muted: #666; --border: #ddd; --panel: #fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #eee; --bg: #141414; --muted: #999; --border: #333; --panel: #1e1e1e; }
+  }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; }
+  section { margin-bottom: 16px; }
+  fieldset { border: 1px solid var(--border); border-radius: 6px; margin: 0 0 12px; padding: 8px 12px; }
+  legend { color: var(--muted); }
+  button, select { font-size: 1rem; padding: 4px 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .status { color: var(--muted); }
+  [hidden] { display: none !important; }
+  #log {
+    margin: 0; padding: 8px; min-height: 30vh; max-height: 60vh; overflow: auto;
+    background: var(--panel); border: 1px solid var(--border);
+    font: 12px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+</style>
+</head>
+<body>
+<h1>文字起こし方式の比較</h1>
+
+<section>
+  <fieldset>
+    <legend>音声</legend>
+    <div class="row">
+      <button id="rec-start" type="button">録音開始</button>
+      <button id="rec-stop" type="button" disabled>録音停止</button>
+      <button id="rec-save" type="button" disabled>録音を保存</button>
+      <label>ファイルを選ぶ: <input id="file" type="file" accept="audio/*"></label>
+    </div>
+    <div class="row">
+      <audio id="player" controls></audio>
+      <span id="audio-status" class="status" role="status">音声がありません</span>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>方式</legend>
+    <div class="row">
+      <label><input type="radio" name="method" value="web-speech-default" checked> web-speech-default</label>
+      <label><input type="radio" name="method" value="web-speech-local"> web-speech-local</label>
+      <label><input type="radio" name="method" value="whisper"> whisper</label>
+    </div>
+    <div id="local-panel" class="row" hidden>
+      <span>available: <output id="local-available">-</output></span>
+      <button id="local-install" type="button">言語パックを入れる</button>
+      <output id="local-install-result"></output>
+    </div>
+    <div id="whisper-panel" class="row" hidden>
+      <label>モデル:
+        <select id="whisper-model">
+          <option value="onnx-community/whisper-base" selected>onnx-community/whisper-base</option>
+          <option value="onnx-community/whisper-small">onnx-community/whisper-small</option>
+          <option value="onnx-community/whisper-large-v3-turbo">onnx-community/whisper-large-v3-turbo</option>
+          <option value="onnx-community/kotoba-whisper-v2.2-ONNX">onnx-community/kotoba-whisper-v2.2-ONNX</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <button id="run" type="button" disabled>実行</button>
+      <button id="abort" type="button" disabled>中止</button>
+      <span id="run-status" class="status" role="status">辞書を読み込み中…</span>
+    </div>
+  </fieldset>
+</section>
+
+<section>
+  <div class="row">
+    <button id="copy-log" type="button">ログをコピー</button>
+    <button id="save-log" type="button">ログを保存</button>
+  </div>
+  <pre id="log" aria-label="ログ"></pre>
+</section>
+
+<script src="/vendor/kuromoji.js"></script>
+<script type="module">
+import { formatTime } from "/compare/time.mjs";
+import { recordingFileName, logFileName, headerLine, resultLine, webSpeechLine, whisperChunkLines } from "/compare/lines.mjs";
+
+const TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const $ = (id) => document.getElementById(id);
+
+const player = $("player");
+const logEl = $("log");
+
+let tokenizer = null;
+// 比べる音声: { blob, name, mimeType, duration }
+let audio = null;
+let recorder = null;
+let lastRecording = null;
+let lines = [];
+let lastMethod = "web-speech-default";
+let abortCurrent = null;
+
+function setAudioStatus(text) { $("audio-status").textContent = text; }
+function setRunStatus(text) { $("run-status").textContent = text; }
+
+function selectedMethod() {
+  return document.querySelector('input[name="method"]:checked').value;
+}
+
+function updateRunButton() {
+  $("run").disabled = !(tokenizer && audio && !abortCurrent);
+}
+
+function clearLog() {
+  lines = [];
+  logEl.textContent = "";
+}
+
+function log(line) {
+  lines.push(line);
+  logEl.append(line + "\n");
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function tokenize(text) {
+  return text ? tokenizer.tokenize(text) : [];
+}
+
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  // click の直後に解放すると、ブラウザによってはダウンロードが始まる前に URL が無効になる
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ---- 音声の用意 ----
+
+async function setAudio(blob, name, mimeType) {
+  setAudioStatus("音声を読み込み中…");
+  let duration;
+  try {
+    // MediaRecorder で録った webm は <audio> の duration が Infinity になることがあるので、デコードして長さを得る
+    const ctx = new AudioContext();
+    const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
+    duration = buffer.duration;
+    ctx.close();
+  } catch (err) {
+    setAudioStatus("音声を読み込めませんでした: " + err);
+    return;
+  }
+  if (player.src) URL.revokeObjectURL(player.src);
+  player.src = URL.createObjectURL(blob);
+  audio = { blob, name, mimeType, duration };
+  setAudioStatus(`${name}（${duration.toFixed(3)} 秒）`);
+  updateRunButton();
+}
+
+$("rec-start").addEventListener("click", async () => {
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    setAudioStatus("マイクが使えません: " + err);
+    return;
+  }
+  const chunks = [];
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+  recorder.onstop = () => {
+    stream.getTracks().forEach((t) => t.stop());
+    const blob = new Blob(chunks, { type: recorder.mimeType });
+    lastRecording = { blob, mimeType: recorder.mimeType };
+    $("rec-save").disabled = false;
+    setAudio(blob, "recording", recorder.mimeType);
+  };
+  recorder.start();
+  $("rec-start").disabled = true;
+  $("rec-stop").disabled = false;
+  setAudioStatus("録音中…");
+});
+
+$("rec-stop").addEventListener("click", () => {
+  recorder.stop();
+  $("rec-start").disabled = false;
+  $("rec-stop").disabled = true;
+});
+
+$("rec-save").addEventListener("click", () => {
+  download(lastRecording.blob, recordingFileName(lastRecording.mimeType, new Date()));
+});
+
+$("file").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (file) setAudio(file, file.name, file.type);
+});
+
+// ---- 方式の選択 ----
+
+async function refreshLocalAvailable() {
+  const out = $("local-available");
+  if (!SpeechRecognition?.available) {
+    out.value = "available() がありません";
+    return out.value;
+  }
+  try {
+    out.value = await SpeechRecognition.available({ langs: ["ja-JP"], processLocally: true });
+  } catch (err) {
+    out.value = "例外: " + err;
+  }
+  return out.value;
+}
+
+function onMethodChange() {
+  const method = selectedMethod();
+  $("local-panel").hidden = method !== "web-speech-local";
+  $("whisper-panel").hidden = method !== "whisper";
+  if (method === "web-speech-local") refreshLocalAvailable();
+}
+for (const input of document.querySelectorAll('input[name="method"]')) {
+  input.addEventListener("change", onMethodChange);
+}
+
+$("local-install").addEventListener("click", async () => {
+  const out = $("local-install-result");
+  if (!SpeechRecognition?.install) {
+    out.value = "install() がありません";
+    return;
+  }
+  out.value = "入れています…";
+  try {
+    out.value = "結果: " + (await SpeechRecognition.install({ langs: ["ja-JP"] }));
+  } catch (err) {
+    out.value = "例外: " + err;
+  }
+  refreshLocalAvailable();
+});
+
+// ---- Web Speech API ----
+
+async function runWebSpeech(method) {
+  const startedAt = new Date();
+  const settings = {};
+  if (method === "web-speech-local") settings.available = await refreshLocalAvailable();
+  log(headerLine({ method, audioName: audio.name, duration: audio.duration, startedAt, settings }));
+
+  const now = () => player.currentTime;
+  const logError = (text) => log(webSpeechLine(now(), "error", text));
+
+  if (!SpeechRecognition) {
+    logError("このブラウザには SpeechRecognition がありません");
+    return;
+  }
+
+  return new Promise(async (resolve) => {
+    let playbackEnded = false;
+    let aborted = false;
+    let track = null;
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "ja-JP";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    if (method === "web-speech-local") recognition.processLocally = true;
+
+    recognition.onresult = (event) => {
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const result = event.results[i];
+        const text = result[0].transcript;
+        log(webSpeechLine(now(), result.isFinal ? "final" : "interim", text, tokenize(text)));
+      }
+    };
+    for (const type of ["start", "audiostart", "soundstart", "speechstart", "speechend", "soundend", "audioend", "nomatch"]) {
+      recognition.addEventListener(type, () => log(webSpeechLine(now(), "event", type)));
+    }
+    recognition.onerror = (event) => logError("error " + event.error + (event.message ? `: ${event.message}` : ""));
+    recognition.onend = () => {
+      log(webSpeechLine(now(), "event", "end"));
+      if (!playbackEnded && !aborted) {
+        startWith(track);
+        return;
+      }
+      player.onended = null;
+      resolve();
+    };
+
+    function startWith(t) {
+      try {
+        recognition.start(t);
+      } catch (err) {
+        logError("start(track) で例外: " + err);
+        player.pause();
+        player.onended = null;
+        resolve();
+      }
+    }
+
+    abortCurrent = () => {
+      aborted = true;
+      player.pause();
+      recognition.abort();
+    };
+    updateRunButton();
+    $("abort").disabled = false;
+
+    player.onended = () => {
+      playbackEnded = true;
+      recognition.stop();
+    };
+    player.currentTime = 0;
+    try {
+      await player.play();
+      track = player.captureStream().getAudioTracks()[0];
+    } catch (err) {
+      logError("再生できません: " + err);
+      resolve();
+      return;
+    }
+    if (!track) {
+      logError("captureStream() から音声トラックを得られません");
+      player.pause();
+      resolve();
+      return;
+    }
+    startWith(track);
+  });
+}
+
+// ---- Whisper ----
+
+const transcribers = new Map();
+
+async function runWhisper() {
+  const model = $("whisper-model").value;
+  const device = navigator.gpu ? "webgpu" : "wasm";
+  const startedAt = new Date();
+  log(headerLine({ method: "whisper", audioName: audio.name, duration: audio.duration, startedAt, settings: { model, device } }));
+
+  const logError = (text) => log(resultLine(formatTime(0), "error", text));
+  const url = URL.createObjectURL(audio.blob);
+  try {
+    const key = `${model}|${device}`;
+    let loadMs = 0;
+    let transcriber = transcribers.get(key);
+    if (!transcriber) {
+      setRunStatus("モデルを読み込み中…（初回は時間がかかります）");
+      const { pipeline } = await import(TRANSFORMERS_URL);
+      const t0 = performance.now();
+      transcriber = await pipeline("automatic-speech-recognition", model, { device });
+      loadMs = Math.round(performance.now() - t0);
+      transcribers.set(key, transcriber);
+    }
+    setRunStatus("文字起こし中…");
+    const t1 = performance.now();
+    const output = await transcriber(url, {
+      language: "japanese",
+      task: "transcribe",
+      chunk_length_s: 30,
+      stride_length_s: 5,
+      return_timestamps: true,
+    });
+    const transcribeMs = Math.round(performance.now() - t1);
+    for (const line of whisperChunkLines(output.chunks ?? [], tokenize)) log(line);
+    log(`# whisper load_ms=${loadMs} transcribe_ms=${transcribeMs}`);
+  } catch (err) {
+    console.error(err);
+    logError(String(err));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+// ---- 実行 ----
+
+$("run").addEventListener("click", async () => {
+  const method = selectedMethod();
+  lastMethod = method;
+  clearLog();
+  abortCurrent = () => {};
+  updateRunButton();
+  setRunStatus("実行中…");
+  try {
+    if (method === "whisper") {
+      await runWhisper();
+    } else {
+      await runWebSpeech(method);
+    }
+  } finally {
+    abortCurrent = null;
+    $("abort").disabled = true;
+    updateRunButton();
+    setRunStatus("終わりました");
+  }
+});
+
+$("abort").addEventListener("click", () => abortCurrent?.());
+
+// ---- 書き出し ----
+
+const logText = () => lines.join("\n") + "\n";
+
+$("copy-log").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(logText());
+    setRunStatus(`ログを ${lines.length} 行コピーしました`);
+  } catch (err) {
+    setRunStatus("ログをコピーできませんでした: " + err);
+  }
+});
+
+$("save-log").addEventListener("click", () => {
+  download(new Blob([logText()], { type: "text/plain" }), logFileName(lastMethod, new Date()));
+});
+
+// ---- 起動 ----
+
+kuromoji.builder({ dicPath: "/dict/" }).build((err, built) => {
+  if (err) {
+    setRunStatus("辞書の読み込みに失敗しました: " + err);
+    return;
+  }
+  tokenizer = built;
+  setRunStatus("音声を用意して、方式を選んで実行してください");
+  updateRunButton();
+});
+</script>
+</body>
+</html>
