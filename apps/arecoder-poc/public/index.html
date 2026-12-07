@@ -69,12 +69,10 @@
   }
   #rules legend { color: var(--muted); padding: 0 4px; }
   #rules label { white-space: nowrap; }
-  #surface-list:disabled { opacity: 0.5; }
   .panel-row { padding: 0 16px 8px; font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 8px 24px; }
   .panel-row fieldset { border: 1px solid var(--border); border-radius: 6px; margin: 0; padding: 6px 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
   .panel-row legend { color: var(--muted); padding: 0 4px; }
   #player { height: 32px; }
-  #surface-list { border: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
   main {
     flex: 1;
     position: relative;
@@ -162,22 +160,11 @@
 </div>
 <form id="rules" aria-label="検知の条件">
   <fieldset>
-    <legend>品詞</legend>
-    <label><input type="checkbox" name="pos" value="感動詞" checked> 感動詞</label>
-    <label><input type="checkbox" name="pos" value="フィラー"> フィラー</label>
-  </fieldset>
-  <fieldset>
-    <legend>表層形</legend>
-    <label><input type="radio" name="surface-mode" value="prefix" checked> 「あ」で始まるもの全部</label>
-    <label><input type="radio" name="surface-mode" value="list"> 次から選んだものだけ:</label>
-    <fieldset id="surface-list" disabled>
-      <label><input type="checkbox" name="surface" value="あ" checked> あ</label>
-      <label><input type="checkbox" name="surface" value="あっ" checked> あっ</label>
-      <label><input type="checkbox" name="surface" value="ああ" checked> ああ</label>
-      <label><input type="checkbox" name="surface" value="あー" checked> あー</label>
-      <label><input type="checkbox" name="surface" value="あれ"> あれ</label>
-      <label><input type="checkbox" name="surface" value="あら"> あら</label>
-    </fieldset>
+    <legend>検知する語の分類（exclamation-candidates.csv の「分類」）</legend>
+    <label><input type="checkbox" name="category" value="驚き" checked> 驚き</label>
+    <label><input type="checkbox" name="category" value="気づき" checked> 気づき</label>
+    <label><input type="checkbox" name="category" value="感動"> 感動</label>
+    <label><input type="checkbox" name="category" value="要検討"> 要検討</label>
   </fieldset>
 </form>
 <main>
@@ -240,31 +227,22 @@ function setStatus(text) {
 }
 
 const rulesForm = document.getElementById("rules");
-const surfaceList = document.getElementById("surface-list");
-const RULES_STORAGE_KEY = "a-detection-rules";
+// 以前の「品詞と表層形」の条件と形が違うので、保存先を分ける
+const RULES_STORAGE_KEY = "exclamation-rules";
 let rules = null;
 
 function readRules() {
-  const data = new FormData(rulesForm);
-  return {
-    pos: data.getAll("pos"),
-    surfaceMode: data.get("surface-mode"),
-    // 無効にした fieldset の中は FormData に入らないので、入力から直接読む
-    surfaces: [...surfaceList.querySelectorAll("input:checked")].map((input) => input.value),
-  };
+  return { categories: new FormData(rulesForm).getAll("category") };
 }
 
 function applyRulesToForm(saved) {
   for (const input of rulesForm.elements) {
-    if (input.name === "pos") input.checked = saved.pos.includes(input.value);
-    if (input.name === "surface-mode") input.checked = input.value === saved.surfaceMode;
-    if (input.name === "surface") input.checked = saved.surfaces.includes(input.value);
+    if (input.name === "category") input.checked = saved.categories.includes(input.value);
   }
 }
 
 function onRulesChange() {
   rules = readRules();
-  surfaceList.disabled = rules.surfaceMode !== "list";
   try {
     localStorage.setItem(RULES_STORAGE_KEY, JSON.stringify(rules));
   } catch {}
@@ -277,10 +255,22 @@ try {
 rulesForm.addEventListener("change", onRulesChange);
 onRulesChange();
 
-function isSurpriseA(token) {
-  if (!rules.pos.includes(token.pos)) return false;
-  if (rules.surfaceMode === "list") return rules.surfaces.includes(token.surface_form);
-  return token.surface_form.startsWith("あ");
+// 「品詞\t表層形」から分類への対応。同じ表層形でも品詞で分類が違う（「あ」はフィラーなら要検討、感動詞なら驚き）
+let candidateCategories = new Map();
+
+function parseCandidates(csv) {
+  const map = new Map();
+  const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line !== "");
+  for (const line of lines.slice(1)) {
+    const [pos, surface, , category] = line.split(",");
+    map.set(`${pos}\t${surface}`, category);
+  }
+  return map;
+}
+
+function isTarget(token) {
+  const category = candidateCategories.get(`${token.pos}\t${token.surface_form}`);
+  return category !== undefined && rules.categories.includes(category);
 }
 
 function showFlash() {
@@ -315,7 +305,7 @@ function addLog({ kind, text, tokens, newHits }) {
       if (i > 0) tokenSpan.append(" ");
       const part = document.createElement("span");
       part.textContent = `${t.surface_form}/${t.pos}`;
-      if (isSurpriseA(t)) part.className = "hit";
+      if (isTarget(t)) part.className = "hit";
       tokenSpan.append(part);
     });
     li.append(tokenSpan);
@@ -337,7 +327,7 @@ function handleResult(event) {
     const result = event.results[i];
     const text = result[0].transcript;
     const tokens = tokenizer.tokenize(text);
-    const hitCount = tokens.filter(isSurpriseA).length;
+    const hitCount = tokens.filter(isTarget).length;
 
     // interim と final で同じ結果を何度も解析するので、
     // その結果でこれまでに出した数を超えた分だけ出す。
@@ -669,17 +659,26 @@ if (!SpeechRecognition) {
   setStatus("このブラウザは Web Speech API の音声認識に対応していません（Chrome などで開いてください）");
 } else {
   const loadStart = performance.now();
-  kuromoji.builder({ dicPath: "/dict/" }).build((err, built) => {
-    if (err) {
-      setStatus("辞書の読み込みに失敗しました: " + err);
-      console.error(err);
-      return;
-    }
-    tokenizer = built;
-    setupRecognition();
-    toggleButton.disabled = false;
-    setStatus(`辞書を読み込みました（${Math.round(performance.now() - loadStart)} ms）。開始を押してください`);
+  const tokenizerReady = new Promise((resolve, reject) => {
+    kuromoji.builder({ dicPath: "/dict/" }).build((err, built) => (err ? reject(err) : resolve(built)));
   });
+  const candidatesReady = fetch("/exclamation-candidates.csv").then((res) => {
+    if (!res.ok) throw new Error(`exclamation-candidates.csv: HTTP ${res.status}`);
+    return res.text();
+  });
+  Promise.all([tokenizerReady, candidatesReady]).then(
+    ([built, csv]) => {
+      tokenizer = built;
+      candidateCategories = parseCandidates(csv);
+      setupRecognition();
+      toggleButton.disabled = false;
+      setStatus(`辞書と ${candidateCategories.size} 語の一覧を読み込みました（${Math.round(performance.now() - loadStart)} ms）。開始を押してください`);
+    },
+    (err) => {
+      setStatus("辞書か語の一覧の読み込みに失敗しました: " + err);
+      console.error(err);
+    },
+  );
 }
 </script>
 </body>
