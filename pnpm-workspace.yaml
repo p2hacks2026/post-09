@@ -1,7 +1,3 @@
-# アプリは apps/、アプリ間で共有するコードは packages/ に置く（DEVELOPMENT.md）
 packages:
   - apps/*
   - packages/*
-
-# package.json の engines と違う Node.js では install を止める
-engineStrict: true

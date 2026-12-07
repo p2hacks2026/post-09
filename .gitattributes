@@ -1,2 +1,0 @@
-# Windows と macOS / Linux で改行が混ざらないように、テキストは LF で保存する
-* text=auto eol=lf

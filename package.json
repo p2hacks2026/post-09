@@ -1,15 +1,5 @@
 {
   "name": "post-09",
   "private": true,
-  "type": "module",
-  "scripts": {
-    "build": "pnpm -r --if-present run build",
-    "typecheck": "pnpm -r --if-present run typecheck",
-    "lint": "pnpm -r --if-present run lint",
-    "test": "pnpm -r --if-present run test"
-  },
-  "engines": {
-    "node": ">=24 <25"
-  },
   "packageManager": "pnpm@12.18.0"
 }
