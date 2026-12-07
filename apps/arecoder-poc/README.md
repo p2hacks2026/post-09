@@ -32,11 +32,9 @@ wrangler.jsonc       Worker のコードを持たない、静的アセットだ�
 
 ## ローカルで確かめる
 
-このディレクトリはリポジトリの直下を root とする pnpm ワークスペースのパッケージの 1 つである。依存はリポジトリの直下でインストールする。
-
 ```sh
-pnpm install                       # リポジトリの直下で
-pnpm --filter arecoder-poc dev     # または apps/arecoder-poc で pnpm dev
+pnpm install
+pnpm dev
 ```
 
 Chrome で <http://localhost:8787/> を開く。`localhost` は安全なコンテキストとして扱われるので、マイクを使える。
@@ -57,15 +55,13 @@ Chrome で <http://localhost:8787/> を開く。`localhost` は安全なコン�
    - Worker の名前: `arecoder-poc`。wrangler.jsonc の `name` と違うとビルドが失敗する
    - Build command: 空のまま（ビルドは要らない）
    - Deploy command: `npx wrangler deploy`（既定値のまま）
-   - Root directory: `apps/arecoder-poc`（wrangler.jsonc のあるディレクトリ）
+   - Root directory: `apps/arecoder-poc`
 6. 表示される `workers.dev` の URL を開いて確かめる
 
 以後、本番のブランチ（既定は `main`）に push するたびにデプロイされる。ほかのブランチへの push では、Preview command（既定は `npx wrangler preview`）が実行される。
 
-ビルド環境は、依存を自動でインストールしてからコマンドを実行する。pnpm の版は `package.json` の `packageManager`（`pnpm@12.18.0`）で、Node.js の版は Root directory に置いた `.node-version`（`24`）で決まる。Root directory がリポジトリの直下でないときは、直下の `package.json` の `packageManager` も読まれるので、両方を同じ値にしておく。
-`packageManager` がないと、ビルド環境の既定の pnpm 9.10.0 が使われる。リポジトリの直下の `pnpm-lock.yaml` と `pnpm-workspace.yaml` は pnpm 12 で作ったものなので、外さない。
-
-ビルド環境がリポジトリの直下のロックファイルを使って依存をインストールできるかは、まだ確かめていない。
+ビルド環境は、依存を自動でインストールしてからコマンドを実行する。pnpm の版は `package.json` の `packageManager`（`pnpm@12.18.0`）で、Node.js の版は `.node-version`（`24`）で決まる。リポジトリの直下の `package.json` の `packageManager` も読まれるので、同じ値にしておく。
+`packageManager` がないと、ビルド環境の既定の pnpm 9.10.0 が使われる。このリポジトリの `pnpm-lock.yaml` と `pnpm-workspace.yaml` は pnpm 12 で作ったものなので、外さない。
 
 出典: [Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)、[Configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)、[Build image](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/)（2026-12-07 に確認）
 
