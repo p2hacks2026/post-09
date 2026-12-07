@@ -1,0 +1,14 @@
+{
+  "name": "arecoder-poc",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "copy-assets": "node scripts/copy-assets.mjs",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "kuromoji": "^0.1.2",
+    "wrangler": "^4.171.0"
+  }
+}
