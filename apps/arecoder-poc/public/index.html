@@ -393,7 +393,8 @@ document.getElementById("local-install").addEventListener("click", async () => {
   }
   localAvailable.value = "入れています…";
   try {
-    const ok = await SpeechRecognition.install({ langs: ["ja-JP"] });
+    // MDN の引数の説明には無いが、Chrome は processLocally: true を渡さないと言語パックを入れないという報告がある
+    const ok = await SpeechRecognition.install({ langs: ["ja-JP"], processLocally: true });
     addLog({ kind: "info", text: `install(ja-JP) → ${ok}` });
   } catch (err) {
     addLog({ kind: "error", text: "install(ja-JP) で例外: " + err });
@@ -431,7 +432,7 @@ document.getElementById("diag-install").addEventListener("click", async () => {
     addLog({ kind: "error", text: "install() がありません" });
     return;
   }
-  const options = packOptions(document.getElementById("diag-lang").value, document.getElementById("diag-quality").value);
+  const options = { ...packOptions(document.getElementById("diag-lang").value, document.getElementById("diag-quality").value), processLocally: true };
   addLog({ kind: "info", text: `install(${JSON.stringify(options)}) を呼びます` });
   try {
     addLog({ kind: "info", text: `install(${JSON.stringify(options)}) → ${await SpeechRecognition.install(options)}` });
