@@ -146,6 +146,11 @@
     <button id="diag-list" type="button">available() を一覧で出す</button>
   </fieldset>
   <fieldset>
+    <legend>マイクの無音</legend>
+    <button id="zero-toggle" type="button">全部 0 の区間を測る</button>
+    <output id="zero-status"></output>
+  </fieldset>
+  <fieldset>
     <legend>入力</legend>
     <label><input type="radio" name="input" value="mic" checked> マイク</label>
     <label><input type="checkbox" id="record" checked> 録音する</label>
@@ -438,6 +443,65 @@ document.getElementById("diag-install").addEventListener("click", async () => {
     addLog({ kind: "info", text: `install(${JSON.stringify(options)}) → ${await SpeechRecognition.install(options)}` });
   } catch (err) {
     addLog({ kind: "error", text: `install(${JSON.stringify(options)}) で例外: ${err}` });
+  }
+});
+
+// ---- マイクの無音 ----
+// Chrome は、サンプルが全部 0 の音声が 10 秒以上続くと SODA を破棄し、音が戻ると作り直す
+// （chrome/services/speech/speech_recognition_recognizer_impl.cc）。
+// マイク側の処理で無音が完全な 0 になっているかを確かめるため、全部 0 の区間の長さを測る。
+// ブラウザの処理（エコー除去など）は切り、マイクが出す値そのものを見る。
+const ZERO_LOG_MIN_SECONDS = 1;
+let zeroMeter = null;
+
+async function startZeroMeter() {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+  });
+  const ctx = new AudioContext();
+  const source = ctx.createMediaStreamSource(stream);
+  const processor = ctx.createScriptProcessor(4096, 1, 1);
+  let zeroSince = null;
+  let longest = 0;
+  const label = stream.getAudioTracks()[0]?.label ?? "";
+  processor.onaudioprocess = (e) => {
+    const data = e.inputBuffer.getChannelData(0);
+    const allZero = data.every((x) => x === 0);
+    const now = ctx.currentTime;
+    if (allZero) {
+      if (zeroSince === null) zeroSince = now - data.length / ctx.sampleRate;
+    } else if (zeroSince !== null) {
+      const seconds = now - zeroSince;
+      longest = Math.max(longest, seconds);
+      if (seconds >= ZERO_LOG_MIN_SECONDS) {
+        addLog({ kind: "info", text: `全部 0 の区間 ${seconds.toFixed(1)} 秒（いま音が戻った）` });
+      }
+      zeroSince = null;
+    }
+    const current = zeroSince === null ? 0 : now - zeroSince;
+    document.getElementById("zero-status").value = `今の 0 の連続 ${current.toFixed(1)} 秒、最長 ${Math.max(longest, current).toFixed(1)} 秒`;
+  };
+  source.connect(processor);
+  processor.connect(ctx.destination);
+  addLog({ kind: "info", text: `全部 0 の区間を測り始めました（${label}、${ctx.sampleRate} Hz）` });
+  return { stream, ctx };
+}
+
+document.getElementById("zero-toggle").addEventListener("click", async () => {
+  const button = document.getElementById("zero-toggle");
+  if (zeroMeter) {
+    zeroMeter.stream.getTracks().forEach((t) => t.stop());
+    zeroMeter.ctx.close();
+    zeroMeter = null;
+    button.textContent = "全部 0 の区間を測る";
+    addLog({ kind: "info", text: "全部 0 の区間の計測を止めました" });
+    return;
+  }
+  try {
+    zeroMeter = await startZeroMeter();
+    button.textContent = "計測を止める";
+  } catch (err) {
+    addLog({ kind: "error", text: "マイクを開けません: " + err });
   }
 });
 
