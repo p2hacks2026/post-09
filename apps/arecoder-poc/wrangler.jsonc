@@ -6,6 +6,5 @@
   "assets": {
     "directory": "./public"
   },
-  // npx wrangler preview はこのブロックがないと失敗する。中身は空でよい
   "previews": {}
 }
