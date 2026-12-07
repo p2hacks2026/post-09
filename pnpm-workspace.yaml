@@ -1,4 +1,4 @@
-# アプリは apps/、アプリ間で共有するコードは packages/ に置く（CONTRIBUTING.md）
+# アプリは apps/、アプリ間で共有するコードは packages/ に置く（DEVELOPMENT.md）
 packages:
   - apps/*
   - packages/*

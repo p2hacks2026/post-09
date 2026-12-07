@@ -1,4 +1,4 @@
-# 各パッケージの typecheck、lint、test を実行する。スクリプトのないパッケージは飛ばす（CONTRIBUTING.md）
+# 各パッケージの typecheck、lint、test を実行する。スクリプトのないパッケージは飛ばす（DEVELOPMENT.md）
 name: CI
 
 on:
