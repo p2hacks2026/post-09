@@ -139,6 +139,13 @@
     <button id="local-install" type="button">言語パックを入れる</button>
   </fieldset>
   <fieldset>
+    <legend>言語パックの診断</legend>
+    <label>言語 <select id="diag-lang"><option>ja-JP</option><option>en-US</option></select></label>
+    <label>品質 <select id="diag-quality"><option value="">指定なし</option><option>command</option><option>dictation</option><option>conversation</option></select></label>
+    <button id="diag-install" type="button">この組み合わせで入れる</button>
+    <button id="diag-list" type="button">available() を一覧で出す</button>
+  </fieldset>
+  <fieldset>
     <legend>入力</legend>
     <label><input type="radio" name="input" value="mic" checked> マイク</label>
     <label><input type="checkbox" id="record" checked> 録音する</label>
@@ -392,6 +399,45 @@ document.getElementById("local-install").addEventListener("click", async () => {
     addLog({ kind: "error", text: "install(ja-JP) で例外: " + err });
   }
   refreshLocalAvailable();
+});
+
+// ---- 言語パックの診断 ----
+// 日本語だけが入らないのか、どの言語・品質でも入らないのかを見分けるため
+function packOptions(lang, quality) {
+  const options = { langs: [lang] };
+  if (quality) options.quality = quality;
+  return options;
+}
+
+document.getElementById("diag-list").addEventListener("click", async () => {
+  if (!SpeechRecognition?.available) {
+    addLog({ kind: "error", text: "available() がありません" });
+    return;
+  }
+  for (const lang of ["ja-JP", "en-US"]) {
+    for (const quality of ["", "command", "dictation", "conversation"]) {
+      const options = { ...packOptions(lang, quality), processLocally: true };
+      try {
+        addLog({ kind: "info", text: `available(${JSON.stringify(options)}) → ${await SpeechRecognition.available(options)}` });
+      } catch (err) {
+        addLog({ kind: "error", text: `available(${JSON.stringify(options)}) で例外: ${err}` });
+      }
+    }
+  }
+});
+
+document.getElementById("diag-install").addEventListener("click", async () => {
+  if (!SpeechRecognition?.install) {
+    addLog({ kind: "error", text: "install() がありません" });
+    return;
+  }
+  const options = packOptions(document.getElementById("diag-lang").value, document.getElementById("diag-quality").value);
+  addLog({ kind: "info", text: `install(${JSON.stringify(options)}) を呼びます` });
+  try {
+    addLog({ kind: "info", text: `install(${JSON.stringify(options)}) → ${await SpeechRecognition.install(options)}` });
+  } catch (err) {
+    addLog({ kind: "error", text: `install(${JSON.stringify(options)}) で例外: ${err}` });
+  }
 });
 
 // ---- 録音 ----
