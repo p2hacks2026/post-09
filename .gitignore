@@ -384,3 +384,9 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 
 # End of https://www.toptal.com/developers/gitignore/api/python,unity,node
+
+### Monorepo ###
+# 上の Python のテンプレートの lib/ と env/ は場所を問わず効き、src/lib/ のようなソースまで除外する。
+# src/ の下だけ除外を外す（パッケージ直下の lib/ はビルドの出力のことが多いので除外のまま）
+!**/src/**/lib/
+!**/src/**/env/
