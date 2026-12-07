@@ -5,8 +5,7 @@
   "packageManager": "pnpm@12.18.0",
   "scripts": {
     "copy-assets": "node scripts/copy-assets.mjs",
-    "dev": "wrangler dev",
-    "test": "node --test"
+    "dev": "wrangler dev"
   },
   "devDependencies": {
     "kuromoji": "^0.1.2",

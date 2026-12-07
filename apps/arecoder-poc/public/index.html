@@ -70,6 +70,10 @@
   #rules legend { color: var(--muted); padding: 0 4px; }
   #rules label { white-space: nowrap; }
   #surface-list:disabled { opacity: 0.5; }
+  .panel-row { padding: 0 16px 8px; font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .panel-row fieldset { border: 1px solid var(--border); border-radius: 6px; margin: 0; padding: 6px 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+  .panel-row legend { color: var(--muted); padding: 0 4px; }
+  #player { height: 32px; }
   #surface-list { border: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
   main {
     flex: 1;
@@ -127,6 +131,23 @@
   <button id="save-log" type="button">ログを保存</button>
   <button id="clear-log" type="button">ログを消す</button>
 </header>
+<div id="source" class="panel-row">
+  <fieldset>
+    <legend>認識</legend>
+    <label><input type="checkbox" id="process-locally"> 端末上で認識する（processLocally）</label>
+    <span>日本語の言語パック: <output id="local-available">-</output></span>
+    <button id="local-install" type="button">言語パックを入れる</button>
+  </fieldset>
+  <fieldset>
+    <legend>入力</legend>
+    <label><input type="radio" name="input" value="mic" checked> マイク</label>
+    <label><input type="checkbox" id="record" checked> 録音する</label>
+    <button id="save-recording" type="button" disabled>録音を保存</button>
+    <label><input type="radio" name="input" value="file"> 録音を流す:</label>
+    <input id="replay-file" type="file" accept="audio/*">
+    <audio id="player" controls></audio>
+  </fieldset>
+</div>
 <form id="rules" aria-label="検知の条件">
   <fieldset>
     <legend>品詞</legend>
@@ -334,11 +355,166 @@ function logRecognitionEvent(event) {
   addLog({ kind: "event", text: `#${sessionId} ${event.type} +${elapsed}ms` });
 }
 
+const processLocallyInput = document.getElementById("process-locally");
+const localAvailable = document.getElementById("local-available");
+const recordInput = document.getElementById("record");
+const saveRecordingButton = document.getElementById("save-recording");
+const replayFile = document.getElementById("replay-file");
+const player = document.getElementById("player");
+
+function inputMode() {
+  return document.querySelector('input[name="input"]:checked').value;
+}
+
+async function refreshLocalAvailable() {
+  if (!SpeechRecognition?.available) {
+    localAvailable.value = "available() がありません";
+  } else {
+    try {
+      localAvailable.value = await SpeechRecognition.available({ langs: ["ja-JP"], processLocally: true });
+    } catch (err) {
+      localAvailable.value = "例外: " + err;
+    }
+  }
+  return localAvailable.value;
+}
+
+document.getElementById("local-install").addEventListener("click", async () => {
+  if (!SpeechRecognition?.install) {
+    localAvailable.value = "install() がありません";
+    return;
+  }
+  localAvailable.value = "入れています…";
+  try {
+    const ok = await SpeechRecognition.install({ langs: ["ja-JP"] });
+    addLog({ kind: "info", text: `install(ja-JP) → ${ok}` });
+  } catch (err) {
+    addLog({ kind: "error", text: "install(ja-JP) で例外: " + err });
+  }
+  refreshLocalAvailable();
+});
+
+// ---- 録音 ----
+let recorder = null;
+let recording = null;
+
+async function startRecording() {
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    addLog({ kind: "error", text: "録音用にマイクを開けません: " + err });
+    return;
+  }
+  const chunks = [];
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+  recorder.onstop = () => {
+    stream.getTracks().forEach((t) => t.stop());
+    recording = new Blob(chunks, { type: recorder.mimeType });
+    saveRecordingButton.disabled = false;
+  };
+  recorder.onstart = () => addLog({ kind: "info", text: `録音開始 ${new Date().toISOString()}` });
+  recorder.start();
+}
+
+function stopRecording() {
+  if (recorder && recorder.state !== "inactive") recorder.stop();
+  recorder = null;
+}
+
+function extensionFor(mimeType) {
+  const type = mimeType.split(";")[0].trim();
+  return { "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a" }[type] ?? "bin";
+}
+
+saveRecordingButton.addEventListener("click", () => {
+  const url = URL.createObjectURL(recording);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `arecoder-recording-${new Date().toISOString().replace(/[:.]/g, "-")}.${extensionFor(recording.type)}`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+// ---- 録音を流す ----
+// 録音を実時間で再生し、その音声トラックを認識に渡す。マイクの代わりに同じ流れで認識させるため。
+let replayTrack = null;
+
+replayFile.addEventListener("change", () => {
+  const file = replayFile.files[0];
+  if (!file) return;
+  if (player.src) URL.revokeObjectURL(player.src);
+  player.src = URL.createObjectURL(file);
+  document.querySelector('input[name="input"][value="file"]').checked = true;
+});
+
+player.addEventListener("ended", () => {
+  if (!listening || inputMode() !== "file") return;
+  addLog({ kind: "info", text: "再生が終わりました" });
+  stopListening();
+});
+
 function startRecognition() {
   sessionId++;
   sessionStartedAt = performance.now();
-  recognition.start();
+  recognition.processLocally = processLocallyInput.checked;
+  try {
+    if (replayTrack) {
+      recognition.start(replayTrack);
+    } else {
+      recognition.start();
+    }
+  } catch (err) {
+    addLog({ kind: "error", text: "start で例外: " + err });
+    stopListening();
+  }
 }
+
+async function startListening() {
+  listening = true;
+  toggleButton.textContent = "停止";
+  setStatus("開始しています…");
+  const mode = inputMode();
+  const available = processLocallyInput.checked ? await refreshLocalAvailable() : "-";
+  addLog({ kind: "info", text: `開始 ${new Date().toISOString()} input=${mode} processLocally=${processLocallyInput.checked} available=${available}` });
+  replayTrack = null;
+  if (mode === "file") {
+    if (!player.src) {
+      addLog({ kind: "error", text: "流す録音を選んでください" });
+      stopListening();
+      return;
+    }
+    try {
+      player.currentTime = 0;
+      await player.play();
+      replayTrack = player.captureStream().getAudioTracks()[0] ?? null;
+    } catch (err) {
+      addLog({ kind: "error", text: "再生できません: " + err });
+    }
+    if (!replayTrack) {
+      addLog({ kind: "error", text: "録音から音声トラックを得られません" });
+      player.pause();
+      stopListening();
+      return;
+    }
+  } else if (recordInput.checked) {
+    await startRecording();
+  }
+  startRecognition();
+}
+
+function stopListening() {
+  listening = false;
+  toggleButton.textContent = "開始";
+  recognition.stop();
+  stopRecording();
+  if (inputMode() === "file") player.pause();
+}
+
+processLocallyInput.addEventListener("change", () => {
+  if (processLocallyInput.checked) refreshLocalAvailable();
+});
 
 function setupRecognition() {
   recognition = new SpeechRecognition();
@@ -354,8 +530,7 @@ function setupRecognition() {
   recognition.onerror = (event) => {
     addLog({ kind: "error", text: event.error + (event.message ? `: ${event.message}` : "") });
     if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-      listening = false;
-      toggleButton.textContent = "開始";
+      stopListening();
       setStatus("マイクが使えません。ブラウザの設定で許可してください");
     }
   };
@@ -371,14 +546,9 @@ function setupRecognition() {
 
 toggleButton.addEventListener("click", () => {
   if (listening) {
-    listening = false;
-    toggleButton.textContent = "開始";
-    recognition.stop();
+    stopListening();
   } else {
-    listening = true;
-    toggleButton.textContent = "停止";
-    setStatus("開始しています…");
-    startRecognition();
+    startListening();
   }
 });
 

@@ -14,20 +14,17 @@
 - 画面下部に、final の結果と、新たに検知した interim の結果を、時刻・テキスト・トークンと品詞の形で出す
 - 「診断」にチェックを入れると、すべての interim の結果と、認識のイベント（`start`、`audiostart`、`speechstart`、`end` など）もログに出す。イベントには、何回目のセッションかと、そのセッションで `start()` を呼んでからの経過時間を付ける
 - ログは「ログをコピー」でクリップボードに、「ログを保存」でテキストファイルに、古いものから順に書き出せる。画面には新しい 200 行だけを出すが、書き出すのは「ログを消す」を押してからのすべての行
+- 「端末上で認識する」にチェックを入れると、`processLocally = true` にして、Chrome の端末上で認識させる。日本語の言語パックの状態（`SpeechRecognition.available()` の結果）を表示し、「言語パックを入れる」で `SpeechRecognition.install()` を呼ぶ
+- 入力が「マイク」で「録音する」にチェックがあれば、認識と同時にマイクの音を録音する。停止後に「録音を保存」で保存できる。ログには、録音を始めた時刻の行が出る
+- 入力を「録音を流す」にすると、選んだ録音を頭から実時間で再生し、その音声トラックを `recognition.start(track)` に渡して認識させる。再生が終わると停止する
 
-Chrome の音声認識は、音声を Google のサーバーに送って処理する。
-
-## 文字起こし方式の比較ページ
-
-`/compare.html` は、同じ録音を Web Speech API（既定の設定と、端末上の認識）と Whisper（Transformers.js）にかけて、方式ごとのログを書き出すページ。仕様は [docs/spec/arecoder-poc/compare.md](../../docs/spec/arecoder-poc/compare.md)。
+`processLocally` を指定しないとき、端末で処理するかサーバーで処理するかはブラウザが選ぶ。
 
 ## 構成
 
 ```text
 public/              静的アセットとして配信するディレクトリ（wrangler.jsonc の assets.directory）
   index.html         ページ本体
-  compare.html       文字起こし方式の比較ページ
-  compare/*.mjs      比較ページの、DOM に触れない処理（test/ でテストする）
   vendor/kuromoji.js kuromoji 0.1.2 の build/kuromoji.js を写したもの
   dict/*.dat.gz      kuromoji 0.1.2 の IPA 辞書を写したもの
 scripts/copy-assets.mjs  node_modules/kuromoji から上の 2 つを public/ に写し直す
