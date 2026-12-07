@@ -45,7 +45,7 @@ Chrome で <http://localhost:8787/> を開く。`localhost` は安全なコン�
 
 ## デプロイ
 
-### GitHub 連携（Workers Builds）でデプロイする
+GitHub 連携（Workers Builds）でデプロイする。
 
 1. このリポジトリを GitHub に push する
 2. Cloudflare のダッシュボードで **Workers & Pages** を開き、**Create application** を選ぶ
@@ -64,15 +64,6 @@ Chrome で <http://localhost:8787/> を開く。`localhost` は安全なコン�
 `packageManager` がないと、ビルド環境の既定の pnpm 9.10.0 が使われる。このリポジトリの `pnpm-lock.yaml` と `pnpm-workspace.yaml` は pnpm 12 で作ったものなので、外さない。
 
 出典: [Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)、[Configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)、[Build image](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/)（2026-12-07 に確認）
-
-### 手元からデプロイする
-
-```sh
-pnpm exec wrangler login     # 初回だけ。ブラウザで Cloudflare にログインする
-pnpm run deploy              # wrangler deploy を実行する（pnpm deploy は pnpm の別のコマンドなので run を付ける）
-```
-
-デプロイが終わると `https://arecoder-poc.<アカウントのサブドメイン>.workers.dev` が表示される。
 
 ## 辞書の .gz が二重に展開されないかを確かめる
 
