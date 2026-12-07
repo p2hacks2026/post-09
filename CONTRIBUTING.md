@@ -39,7 +39,7 @@ packages/   apps/ の間で共有するコード
 ```json
 {
   "dependencies": {
-    "@post-09/shared": "workspace:*"
+    "<パッケージ名>": "workspace:*"
   }
 }
 ```
