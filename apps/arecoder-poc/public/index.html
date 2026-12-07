@@ -123,6 +123,9 @@
   <button id="toggle" type="button" disabled>開始</button>
   <span id="status" role="status">辞書を読み込み中…</span>
   <label><input type="checkbox" id="diagnostic"> 診断: すべての interim と認識のイベントもログに出す</label>
+  <button id="copy-log" type="button">ログをコピー</button>
+  <button id="save-log" type="button">ログを保存</button>
+  <button id="clear-log" type="button">ログを消す</button>
 </header>
 <form id="rules" aria-label="検知の条件">
   <fieldset>
@@ -158,6 +161,36 @@ const statusText = document.getElementById("status");
 const flash = document.getElementById("flash");
 const logList = document.getElementById("log");
 const MAX_LOG_ENTRIES = 200;
+// 画面のログは MAX_LOG_ENTRIES で古いものから消えるので、書き出す分は別に全部残す
+const logLines = [];
+
+function logText() {
+  return logLines.join("\n") + "\n";
+}
+
+document.getElementById("copy-log").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(logText());
+    setStatus(`ログを ${logLines.length} 行コピーしました`);
+  } catch (err) {
+    setStatus("ログをコピーできませんでした: " + err);
+  }
+});
+
+document.getElementById("save-log").addEventListener("click", () => {
+  const url = URL.createObjectURL(new Blob([logText()], { type: "text/plain" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `arecoder-log-${new Date().toISOString().replace(/[:.]/g, "-")}.txt`;
+  a.click();
+  // click の直後に解放すると、ブラウザによってはダウンロードが始まる前に URL が無効になる
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+document.getElementById("clear-log").addEventListener("click", () => {
+  logLines.length = 0;
+  logList.replaceChildren();
+});
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -261,6 +294,7 @@ function addLog({ kind, text, tokens, newHits }) {
     li.append(hit);
   }
 
+  logLines.push(li.textContent);
   logList.prepend(li);
   while (logList.children.length > MAX_LOG_ENTRIES) logList.lastChild.remove();
 }
