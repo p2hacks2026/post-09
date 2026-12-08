@@ -56,5 +56,5 @@ import { Meta } from "@storybook/addon-docs/blocks";
 ## 確認方法
 
 - 種類と状態が説明ページのとおりに表示されるかを、Storybook で見る。
-- 説明ページに書いた要件のうち、壊れても気づきにくいもの（画面に出ない読み上げの名前、ほかの寸法を変えると崩れうる 140 字が収まる高さなど）は、story を開く E2E で確かめる（`apps/bikkuri-mark/docs/develop/testing.md`）。
+- 説明ページに書いた要件のうち、壊れると利用者が使えなくなり、機械で合否を決められるもの（操作や props に応じた表示と状態の変化、読み上げの名前、要件が数値で決めたレイアウト）は、story を開く E2E で確かめる（`apps/bikkuri-mark/docs/develop/testing.md`）。見た目の良し悪しと使いやすさは、Storybook で見る。
 - 色の組を変えたら、WCAG 2.2 の相対輝度の式でコントラスト比を計算し、基準を満たすかを確認する。
