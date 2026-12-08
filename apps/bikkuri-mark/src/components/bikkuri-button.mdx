@@ -21,7 +21,7 @@ import * as BikkuriButtonStories from './bikkuri-button.stories'
 | abunai | 危ないよ |
 | kaiketsu | かいけつして |
 
-3 つ目の種類と、種類ごとの「！」の形は決まっていません。今はどの種類も同じ「！」を表示します。
+3 つ目の種類と、種類ごとの「！」の形は決まっていません。今はどの種類も同じ「！」を表示し、下に出す種類の名前で見分けます。
 
 ## 状態
 
@@ -31,7 +31,7 @@ import * as BikkuriButtonStories from './bikkuri-button.stories'
 
 ## 実装
 
-- 種類は `variant` で指定する。種類の名前は読み上げの名前（`aria-label`）にする。
+- 種類は `variant` で指定する。種類の名前は「！」の下に表示し、読み上げの名前にもなる。
 - `type` の既定は `button`。
 
 ### 寸法と色

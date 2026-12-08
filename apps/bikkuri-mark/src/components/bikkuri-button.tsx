@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@app/lib/utils'
 
-// 種類ごとの「！」の形は決まっていないので、どの種類も同じ「！」を表示する
+// 種類ごとの「！」の形は決まっていないので、どの種類も同じ「！」を表示し、下に出す名前で見分ける
 const kinds = {
   abunai: { label: '危ないよ', mark: '！' },
   kaiketsu: { label: 'かいけつして', mark: '！' },
@@ -18,9 +18,8 @@ export function BikkuriButton({ variant, className, type = 'button', ...props }:
   return (
     <button
       type={type}
-      aria-label={kind.label}
       className={cn(
-        'inline-flex size-28 items-center justify-center border-2 border-line bg-background text-foreground',
+        'inline-flex size-28 flex-col items-center justify-center gap-1 border-2 border-line bg-background text-foreground',
         'hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         'disabled:opacity-50',
         className,
@@ -30,6 +29,7 @@ export function BikkuriButton({ variant, className, type = 'button', ...props }:
       <span aria-hidden="true" className="text-5xl leading-none font-bold">
         {kind.mark}
       </span>
+      <span className="text-xs text-muted-foreground">{kind.label}</span>
     </button>
   )
 }
