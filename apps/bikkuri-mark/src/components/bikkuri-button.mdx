@@ -14,6 +14,15 @@ import * as BikkuriButtonStories from './bikkuri-button.stories'
 - びっくりの種類を選ぶときに使う。押すと、その種類で確定する。
 - 種類の数だけ並べる。並べ方は画面で決める。
 
+## 種類と使い分け
+
+| 種類 | 名前 |
+|---|---|
+| abunai | 危ないよ |
+| kaiketsu | かいけつして |
+
+3 つ目の種類と、種類ごとの「！」の形は決まっていません。今はどの種類も同じ「！」を表示します。
+
 ## 状態
 
 ## アクセシビリティ
@@ -22,7 +31,7 @@ import * as BikkuriButtonStories from './bikkuri-button.stories'
 
 ## 実装
 
-- `label` に種類の名前を渡す。ボタンの下に表示する。
+- 種類は `variant` で指定する。種類の名前は読み上げの名前（`aria-label`）にする。
 - `type` の既定は `button`。
 
 ### 寸法と色
