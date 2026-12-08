@@ -13,6 +13,7 @@
 | ユースケース | 原則として書かない | 読む、判断する、書くの組み立ては、処理の流れのテストで確かめる |
 | ハンドラー | 型で確かめられない応答だけ書く | 失敗ごとのステータス（`onError` の対応）など |
 | 処理の流れ | 画面からの主な操作ごとに書く | 画面の操作から、D1 の読み書きと表示までが、通しで動くか |
+| コンポーネント（`src/components/`） | 見た目で気づけない動作だけ書く | 読み上げの名前など、画面に出ず、壊れても Storybook を見て気づけないこと。Storybook の story を開いて確かめる |
 
 ハンドラーの応答の形はテストに書きません。画面からの呼び方は Hono RPC の型が確かめ、応答の本文はルートの定義のスキーマで実行するときに検証します（[api.md](api.md) の「ルートを足す」）。
 
@@ -21,7 +22,8 @@
 処理の流れはブラウザを動かすテスト（E2E）で確かめます。道具は Playwright で、`pnpm test:e2e` で実行します。
 
 - テストは `e2e/*.test.ts` に置く
-- `pnpm test:e2e` は、`vite build` でビルドした画面と Worker を `vite preview` で動かし、Chromium で開く（`playwright.config.ts`）
+- `pnpm test:e2e` は、`vite build` でビルドした画面と Worker と、`dist/client/storybook` にビルドした Storybook を `vite preview` で動かし、Chromium で開く（`playwright.config.ts`）
+- コンポーネントのテストは、`/storybook/iframe.html?id=<story の id>&viewMode=story` を開く（`e2e/step-indicator.test.ts`）
 - `pnpm test:e2e:dev` は、ビルドもサーバーの起動もせず、起動済みの dev サーバー（`http://localhost:5173`）につなぐ。ファイルを指定すると、そのテストだけを実行する
 - Chromium は初めて使う前に `pnpm exec playwright install chromium` で入れる
 - 画面の要素は `getByRole` などで、利用者から見える役割と名前で探す

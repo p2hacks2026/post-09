@@ -16,11 +16,13 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   ...(devServerURL === undefined && {
     webServer: {
-      // Storybook のビルドは要らないので、pnpm build でなく vite build だけを実行する
-      command: "vite build && vite preview --port 4173 --strictPort",
+      // コンポーネントのテストは /storybook/ の story を開くので、Storybook も build と同じ場所にビルドする。
+      // 型の検査は CI の別の job で行うので、pnpm build の tsc -b は実行しない
+      command:
+        "vite build && storybook build -o dist/client/storybook --quiet && vite preview --port 4173 --strictPort",
       url: "http://localhost:4173/api/v1/status",
       reuseExistingServer: !process.env.CI,
-      timeout: 60_000,
+      timeout: 180_000,
     },
   }),
 });
