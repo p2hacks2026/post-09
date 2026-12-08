@@ -4,8 +4,17 @@ import { BikkuriButton } from './bikkuri-button'
 
 const meta = {
   title: 'UI/BikkuriButton',
+  // 説明ページは bikkuri-button.mdx に書くので、自動の説明ページは作らない
+  tags: ['!autodocs'],
   component: BikkuriButton,
   args: { label: '危ないよ', onClick: fn() },
+  decorators: [
+    (Story) => (
+      <div className="p-4">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof BikkuriButton>
 
 export default meta
@@ -16,7 +25,7 @@ export const Default: Story = {}
 
 export const Disabled: Story = { args: { disabled: true } }
 
-// 種類の名前は仮。ボタンを並べるのは画面の側
+/** 種類ごとに並べる。種類の名前は仮で、3 つ目の種類は決まっていない */
 export const All: Story = {
   render: (args) => (
     <div className="flex gap-4">
