@@ -3,7 +3,7 @@ import { fn } from 'storybook/test'
 import { BikkuriButton } from './bikkuri-button'
 
 const meta = {
-  title: 'びっくり/BikkuriButton',
+  title: 'UI/BikkuriButton',
   component: BikkuriButton,
   args: { label: '危ないよ', onClick: fn() },
 } satisfies Meta<typeof BikkuriButton>
