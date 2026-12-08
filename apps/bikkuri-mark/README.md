@@ -31,6 +31,8 @@ pnpm dev
 | `pnpm storybook` | Storybook の開発サーバーだけを起動する |
 | `pnpm test` | API のテストを Workers のランタイムで実行する |
 | `pnpm test:e2e` | ビルドした画面と API を動かし、ブラウザで通しのテスト（`e2e/`）を実行する |
+| `pnpm test:e2e:dev` | 起動済みの開発サーバー（`localhost:5173`）に対して、通しのテストを実行する |
+| `pnpm test:scripts` | `scripts/` のテストを Node.js で実行する |
 | `pnpm typecheck` | 画面と API の型を検査する。画面からの API の呼び方が API の定義と食い違うと、ここでエラーになる |
 | `pnpm lint` | ESLint を実行する |
 | `pnpm knip` | 使われていないファイル、export、依存を探す。サンプルを消したあとの消し忘れも見つかる |
@@ -39,8 +41,9 @@ pnpm dev
 | `pnpm cf-typegen` | `wrangler.jsonc` から `worker-configuration.d.ts` の型を作り直す |
 | `pnpm db:generate` | `worker/db/schema.ts` から、D1 のマイグレーションの SQL を `worker/db/migrations/` に作る |
 | `pnpm db:migrate:local` | 手元の D1 に、まだ適用していないマイグレーションを適用する |
-| `pnpm cf-deploy` | 本番の D1 を用意し（なければ作り、マイグレーションを適用する）、Worker をデプロイする。Workers Builds のデプロイコマンドに設定する |
-| `pnpm cf-preview` | プレビュー用の D1 を用意して、プレビューを作る。Workers Builds のプレビューのコマンドに設定する |
+| `pnpm db:migrate:remote` | 本番の D1 に、まだ適用していないマイグレーションを適用する。マージの前に手で実行する（[deploy.md](docs/develop/deploy.md) の「本番のマイグレーション」） |
+| `pnpm cf-deploy` | 本番の D1 を用意し（なければ作る）、Worker をデプロイする。マイグレーションは適用しない。Workers Builds のデプロイコマンドに設定する |
+| `pnpm cf-preview` | プレビュー用の D1 を用意し、マイグレーションを適用して、プレビューを作る。Workers Builds のプレビューのコマンドに設定する |
 
 ## 型の検査の設定
 

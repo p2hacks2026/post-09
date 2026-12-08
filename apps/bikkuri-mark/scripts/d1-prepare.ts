@@ -1,5 +1,8 @@
-// デプロイの前に、D1 を用意してマイグレーションを適用する。Workers Builds のデプロイとプレビューのコマンドから呼ぶ（docs/develop/deploy.md）
+// デプロイの前に D1 を用意する。プレビューでは、マイグレーションも適用する。Workers Builds のデプロイとプレビューのコマンドから呼ぶ（docs/develop/deploy.md）
 // 使い方: node scripts/d1-prepare.ts production|preview
+//
+// 本番のマイグレーションは、人が SQL を確かめてから pnpm db:migrate:remote で手で適用する。
+// マージするだけで、列や表を消す SQL が本番に当たらないようにするため。
 //
 // wrangler.jsonc には database_id を書かない。テンプレートをコピーした人の Cloudflare アカウントで D1 がそれぞれ作られ、
 // ID をリポジトリに残さずに済むため。代わりに、ここで ID を調べて、`vite build` が出力した wrangler.json に書き込む。
@@ -7,7 +10,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 
 type D1Binding = {
   binding: string;
@@ -92,12 +95,9 @@ const databases =
 for (const database of databases) {
   const databaseId = database.database_id ?? ensureDatabase(database.database_name);
   database.database_id = databaseId;
-  // 出力の wrangler.json では、本番の migrations_dir だけが出力のフォルダからの相対パスに書き換えられている
-  const migrationsDir =
-    target === "production"
-      ? resolve(dirname(outputPath), database.migrations_dir ?? "migrations")
-      : resolve(database.migrations_dir ?? "migrations");
-  applyMigrations(database, databaseId, migrationsDir);
+  if (target === "preview") {
+    applyMigrations(database, databaseId, resolve(database.migrations_dir ?? "migrations"));
+  }
 }
 
 writeFileSync(outputPath, JSON.stringify(output));

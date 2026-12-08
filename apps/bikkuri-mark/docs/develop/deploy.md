@@ -32,7 +32,7 @@ GitHub 側では、Cloudflare Workers & Pages の GitHub App がこのリポジ�
 | Worker の名前 | `wrangler.jsonc` の `name` と同じ名前 | 違うと、Workers Builds はダッシュボードの名前でデプロイし、`name` をそろえるプルリクエストを作ろうとする |
 | 本番のブランチ | リポジトリの既定のブランチ | |
 | ビルドコマンド | `pnpm run build` | `vite build` が、デプロイコマンドの読む `dist/` と `.wrangler/deploy/config.json` を作る |
-| デプロイコマンド | `pnpm run cf-deploy` | 本番の D1 を用意してから、Worker をデプロイする（「D1 の用意とマイグレーション」） |
+| デプロイコマンド | `pnpm run cf-deploy` | 本番の D1 を用意してから、Worker をデプロイする。マイグレーションは適用しない（「本番のマイグレーション」） |
 | プレビューのコマンド | `pnpm run cf-preview` | プレビュー用の D1 を用意してから、プレビューを作る。本番以外のブランチで使う |
 | ルートディレクトリ | `apps/bikkuri-mark` | `wrangler.jsonc` がここにある。ビルドとデプロイのコマンドもここで実行される |
 
@@ -62,9 +62,20 @@ Worker が実行時に読む変数は、`wrangler.jsonc` の `vars` に書きま
 
 1. 同じ名前の D1 を Cloudflare のアカウントから探し、なければ作る
 2. その D1 の ID を、`vite build` が出力した `wrangler.json` に書き込む。リポジトリの `wrangler.jsonc` は書き換えない
-3. `worker/db/migrations/` の、まだ適用していないマイグレーションを適用する
+3. プレビューのときだけ、`worker/db/migrations/` の、まだ適用していないマイグレーションを適用する。マイグレーションが成功したときだけ、プレビューを作る
 
-マイグレーションが成功したときだけ、Worker をデプロイします。新しいコードが古いテーブルの形の D1 で動かないようにするためです。マイグレーションが失敗すると、その SQL は取り消され、それより前に適用したものは残ります。
+本番の D1 には、デプロイのときにマイグレーションを適用しません。次の「本番のマイグレーション」のとおりに、マージの前に手で適用します。
+
+## 本番のマイグレーション
+
+本番の D1 へのマイグレーションは、人が SQL を確かめてから、手で適用します。マージするだけで、列や表を消す SQL が本番に当たらないようにするためです。
+
+`worker/db/migrations/` に `.sql` を足した PR では、CI の Migration check のジョブが次のことを行います（[ci.md](ci.md)）。
+
+- 足した SQL に、`DROP`、`RENAME`、表の作り直し（`__new_` で始まる表）、`UPDATE`、`DELETE`、`NOT NULL` で `DEFAULT` のない `ADD COLUMN` があれば、ジョブを失敗させる
+- 検査の結果と、本番に適用する手順のチェックリストを、PR にコメントする
+
+チェックリストの手順に従い、マージの前に `apps/bikkuri-mark` で `pnpm db:migrate:remote` を実行して、本番の D1 に適用します。マージするとすぐにデプロイされ、新しいコードが新しいテーブルの形を前提に動き始めるためです。適用している間は、本番の D1 が応答しないことがあります。
 
 D1 はデプロイのときに作られるので、テンプレートをコピーしたあと、D1 を作る作業は要りません。D1 の名前を変えるときは、`wrangler.jsonc` の 2 つの `database_name` を変えます。
 
