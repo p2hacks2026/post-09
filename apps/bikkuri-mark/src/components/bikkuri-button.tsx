@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react'
+import { cn } from '@app/lib/utils'
 
 type BikkuriButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
   /** びっくりの種類の名前。ボタンの下に表示し、読み上げの名前にもなる（例: 危ないよ） */
@@ -10,14 +11,12 @@ export function BikkuriButton({ label, className, type = 'button', ...props }: B
   return (
     <button
       type={type}
-      className={[
+      className={cn(
         'inline-flex size-28 flex-col items-center justify-center gap-1 border-2 border-line bg-background text-foreground',
         'hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         'disabled:opacity-50',
         className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      )}
       {...props}
     >
       <span aria-hidden="true" className="text-5xl leading-none font-bold">
