@@ -3,3 +3,12 @@ import { Meta } from "@storybook/addon-docs/blocks";
 <Meta title="開発/色の変数" />
 
 # 色の変数
+
+色は `src/theme.css` の `:root` に CSS 変数として定義します。コンポーネントと画面では、この変数を通して色を指定します。
+
+## 指定方法
+
+- Tailwind のクラスでは `bg-`、`text-`、`border-` などのあとに、変数の名前から `--` を除いたものを付ける（`--foreground` なら `text-foreground`）。
+- Tailwind の標準の色（`bg-rose-500`、`text-gray-600` など）は使わない。色を変えるときに、変数を 1 か所直せば済むようにするため。
+- グレーの段階の変数（`--gray-900` など）は、用途ごとの変数の定義に使い、コンポーネントや画面では用途ごとの変数を使う。
+- 新しい色が必要なときは、変数を追加してから使う。
