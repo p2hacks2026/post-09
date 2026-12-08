@@ -16,22 +16,9 @@ import * as BikkuriButtonStories from './bikkuri-button.stories'
 
 ## 状態
 
-| 状態 | デザイン |
-|---|---|
-| ホバー時 | 背景が薄いグレーになる |
-| フォーカス時 | 2px のフォーカスリング |
-| 無効状態 | 全体を薄くする。押せない |
-
-<Canvas of={BikkuriButtonStories.Disabled} />
-
 ## アクセシビリティ
 
-- 「！」は読み上げない。読み上げの名前は種類の名前になる。
-- フォーカスリングを消さない。
-
 ## チェックリスト
-
-- [ ] 種類の名前がどんなびっくりかを表している。
 
 ## 実装
 
@@ -39,11 +26,5 @@ import * as BikkuriButtonStories from './bikkuri-button.stories'
 - `type` の既定は `button`。
 
 ### 寸法と色
-
-- 7rem 四方。2px の `--line` の枠線、`--background` の背景、`--foreground` の文字。
-- 「！」は 3rem の太字、種類の名前は 0.75rem の `--muted-foreground`。
-- ホバー時は `--surface-hover` の背景を敷く。
-- フォーカス時は、2px の `--ring` のリングを、外側に 2px 離して出す（`:focus-visible`）。
-- 無効状態は不透明度を 50% にする。
 
 <Controls of={BikkuriButtonStories.Default} />
