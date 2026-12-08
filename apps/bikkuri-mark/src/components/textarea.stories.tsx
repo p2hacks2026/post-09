@@ -11,7 +11,7 @@ const meta = {
   // 説明ページは textarea.mdx に書くので、自動の説明ページは作らない
   tags: ['!autodocs'],
   component: Textarea,
-  args: { 'aria-label': 'テキスト', placeholder: '', onChange: fn() },
+  args: { 'aria-label': 'テキスト', placeholder: '何を書けばよいかをここに表示する', onChange: fn() },
   decorators: [
     // 一般的なスマホの幅で表示する
     (Story) => (
