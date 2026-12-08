@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noUncheckedSideEffectImports": true,
+    "paths": {
+      "@app/*": ["./src/*"],
+      "@shared/*": ["./shared/*"],
+      "@worker/*": ["./worker/*"]
+    }
+  }
+}

@@ -2,6 +2,12 @@ packages:
   - apps/*
   - packages/*
 
+minimumReleaseAgeExclude:
+  - '@cloudflare/vite-plugin@1.72.0'
+  - '@cloudflare/workers-utils@0.61.0'
+  - miniflare@5.20261201.0-beta
+  - wrangler@4.171.0
+
 allowBuilds:
   esbuild: true
   workerd: true
