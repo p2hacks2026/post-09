@@ -56,6 +56,10 @@ pnpm dev
 | `noImplicitOverride` | 親クラスのメソッドを上書きするときは `override` を付ける |
 | `noUncheckedSideEffectImports` | 値を受け取らない import（`import "./x"`）でも、見つからないファイルはエラーになる |
 
+## 仕様
+
+仕様は [docs/spec/index.md](docs/spec/index.md) からたどれます。
+
 ## 開発の資料
 
 | 資料 | 内容 |
