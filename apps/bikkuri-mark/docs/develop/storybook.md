@@ -1,6 +1,7 @@
 # Storybook
 
 画面のコンポーネントを、アプリから切り離して Storybook で表示します。使うのは `@storybook/react-vite` です。
+Storybook にはデザインシステム（画面を作るときに使うデザインのルールとコンポーネント）の説明のページも置きます。
 
 ## 開発中に見る
 
@@ -29,9 +30,11 @@ Storybook だけを起動するときは `pnpm storybook` を使います。`htt
 
 | ファイル | 内容 |
 |---|---|
-| `.storybook/main.ts` | story の置き場、使うフレームワーク、Storybook の Vite の設定（`viteFinal`） |
-| `.storybook/preview.ts` | すべての story に共通する設定。`src/index.css` を読み込むので、story でも Tailwind CSS のクラスを使える |
+| `.storybook/main.ts` | story と説明のページの置き場、使うフレームワークとアドオン、Storybook の Vite の設定（`viteFinal`） |
+| `.storybook/preview.ts` | すべての story に共通する設定。`src/index.css` を読み込むので、story でも Tailwind CSS のクラスを使える。サイドバーの並び順（`storySort`）もここで決める |
 | `src/**/*.stories.tsx` | story。コンポーネントの隣に置く |
+| `src/design-system/**/*.mdx` | デザインシステムの説明のページ。コンポーネントに結びつかないもの（コンセプト、原則、基本デザイン、デザインパターン、開発、参考文献） |
+| `src/**/*.mdx` | コンポーネントの説明のページ。コンポーネントの隣に置く |
 | `vite.config.ts` | `pnpm dev` で Storybook を起動するプラグインと、`/storybook/` のプロキシ |
 
 Storybook はプロジェクトの `vite.config.ts` を読み込むので、`@app/*` などの import のエイリアスは画面と同じく使えます。`.storybook/` は `tsconfig.app.json` に含めてあり、`pnpm typecheck` で型を検査します。
@@ -39,3 +42,19 @@ Storybook はプロジェクトの `vite.config.ts` を読み込むので、`@ap
 ## story を足す
 
 コンポーネントの隣に `<コンポーネント名>.stories.tsx` を置きます。`src/App.stories.tsx` が例です。
+
+## 説明のページを書く
+
+説明のページは MDX で書きます。`@storybook/addon-docs/blocks` の `Meta` の `title` で、サイドバーのどこに出すかを決めます。
+
+```mdx
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="基本デザイン/色" />
+
+# 色
+```
+
+`src/design-system/introduction.mdx`（「はじめに」）に、デザインシステムの構成を書いています。ページを足したり分類を変えたりしたら、この構成と、`.storybook/preview.ts` の `storySort` の並び順も直します。`storySort` にないページは分類の最後に並びます。
+
+本文には GitHub の Markdown の表とチェックリストも使えます。MDX の標準はこれらを解釈しないので、`.storybook/main.ts` で `remark-gfm` を足しています。

@@ -1,4 +1,5 @@
 import type { StorybookConfig } from '@storybook/react-vite'
+import remarkGfm from 'remark-gfm'
 import type { PluginOption } from 'vite'
 
 // vite.config.ts のうち、Storybook では使わないプラグイン。
@@ -14,8 +15,17 @@ const withoutExcludedPlugins = (plugins: PluginOption[]): PluginOption[] =>
   })
 
 const config: StorybookConfig = {
-  stories: ['../src/**/*.stories.@(ts|tsx)'],
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(ts|tsx)'],
+  addons: [
+    {
+      name: '@storybook/addon-docs',
+      // MDX の標準は Markdown の表とチェックリストを解釈しないので、GitHub の書き方を足す
+      options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
+    },
+  ],
   framework: '@storybook/react-vite',
+  // 利用状況を storybook.js.org に送らない
+  core: { disableTelemetry: true },
   viteFinal: (viteConfig, { configType }) => ({
     ...viteConfig,
     plugins: withoutExcludedPlugins(viteConfig.plugins ?? []),

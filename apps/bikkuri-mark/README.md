@@ -6,7 +6,7 @@ Cloudflare Workers で動く Web アプリケーションのテンプレート�
 - 画面のスタイル: Tailwind CSS（`src/index.css` で読み込む）
 - API: Hono、Zod、`@hono/zod-openapi`（`worker/`）
 - 画面から API を呼ぶクライアント: Hono RPC（`hono/client`）
-- コンポーネントの一覧: Storybook（`/storybook/`）
+- コンポーネントの一覧とデザインシステム: Storybook（`/storybook/`）
 
 API のルートは Zod のスキーマで入力と出力を定義します。この定義から、入力の検証、OpenAPI のドキュメント、画面から呼ぶときの型が作られます。
 
@@ -66,7 +66,7 @@ pnpm dev
 | [docs/develop/error-responses.md](docs/develop/error-responses.md) | エラーの応答（problem document）の形と、場合ごとのステータス |
 | [docs/develop/lint-rules.md](docs/develop/lint-rules.md) | `pnpm lint` が確かめること |
 | [docs/develop/testing.md](docs/develop/testing.md) | どの層にどのテストを書くかと、テストの書き方 |
-| [docs/develop/storybook.md](docs/develop/storybook.md) | Storybook の起動、配信のされ方、story の足し方 |
+| [docs/develop/storybook.md](docs/develop/storybook.md) | Storybook の起動、配信のされ方、story とデザインシステムの説明のページの足し方 |
 | [docs/develop/ci.md](docs/develop/ci.md) | GitHub Actions で実行する検査とテスト |
 | [docs/develop/deploy.md](docs/develop/deploy.md) | GitHub 連携（Workers Builds）でのデプロイの設定、デプロイの前後に確かめること |
 | [docs/develop/urls-and-access.md](docs/develop/urls-and-access.md) | 公開する URL（workers.dev、独自ドメイン）と、Cloudflare Access でのアクセスの制限 |
