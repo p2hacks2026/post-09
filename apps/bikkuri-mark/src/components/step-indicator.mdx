@@ -1,0 +1,34 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as StepIndicatorStories from './step-indicator.stories'
+
+<Meta of={StepIndicatorStories} />
+
+# StepIndicator
+
+ステップ表示は、いくつかのステップを順に進む画面で、利用者がいまどのステップにいるかと、終わりまでの量を示すコンポーネントです（[#18](https://github.com/p2hacks2026/post-09/issues/18)）。ステップの数だけ「！」を並べ、1 番目から今のステップまでを塗りつぶします。今はワイヤーフレームで、色と寸法は決まっていません。
+
+<Canvas of={StepIndicatorStories.All} />
+
+## 用途
+
+- 今の位置と終わりまでの量を示すときに使う。
+- ステップを選ぶ操作には使わない。ボタンではなく、押したりフォーカスしたりできない。
+
+## デザイン
+
+| ステップ | 「！」 |
+|---|---|
+| 1 番目から今のステップまで | 「！」の形を塗りつぶす |
+| 今のステップより後 | 「！」の形を縁取りだけにする（白抜き） |
+
+## アクセシビリティ
+
+- 全体を 1 つの画像（`role="img"`）として読み上げ、「3 ステップ中 1 番目」の形で、ステップの数と、今のステップが 1 から数えて何番目かを伝える。
+
+## 実装
+
+- `steps` にステップの名前を進む順に並べ、`current` に今のステップの名前を渡す。名前は表示しない。
+- `steps` が空のときと、`current` が `steps` にない名前のときは、TypeScript の型エラーになる。そのため、呼ぶ側は `current` を `string` ではなく、`steps` の名前のどれかの型で持つ。
+- 同じ名前を 2 回並べない。型では防げず、並べたときの表示は決めていない。
+
+<Controls of={StepIndicatorStories.Default} />

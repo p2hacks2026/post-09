@@ -56,4 +56,5 @@ import { Meta } from "@storybook/addon-docs/blocks";
 ## 確認方法
 
 - 種類と状態が説明ページのとおりに表示されるかを、Storybook で見る。
+- 読み上げの名前など、画面に出ず、Storybook を見ても気づけない動作は、story を開く E2E で確かめる（`apps/bikkuri-mark/docs/develop/testing.md`）。
 - 色の組を変えたら、WCAG 2.2 の相対輝度の式でコントラスト比を計算し、基準を満たすかを確認する。
