@@ -1,17 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { StepIndicator } from './step-indicator'
 
-const steps = ['入力', '確認', '完了'] as const
+const steps = ['エリア', 'ピン', 'コメント'] as const
 
 const meta = {
   title: 'UI/StepIndicator',
   // 説明ページは step-indicator.mdx に書くので、自動の説明ページは作らない
   tags: ['!autodocs'],
   component: StepIndicator,
-  args: { steps, current: '入力' },
+  args: { steps, completed: null },
   argTypes: {
     steps: { control: 'object' },
-    current: { control: 'select', options: steps },
+    completed: { control: 'select', options: [null, ...steps] },
   },
   decorators: [
     (Story) => (
@@ -28,18 +28,18 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
-export const First: Story = { args: { current: '入力' } }
+export const NoneCompleted: Story = { args: { completed: null } }
 
-export const Middle: Story = { args: { current: '確認' } }
+export const SomeCompleted: Story = { args: { completed: 'エリア' } }
 
-export const Last: Story = { args: { current: '完了' } }
+export const AllCompleted: Story = { args: { completed: 'コメント' } }
 
-/** 1 番目から最後までの進み方を並べる。current の選択肢を steps の値に絞るため、args ではなく steps から並べる */
+/** 1 つも完了していない状態から、すべて完了した状態までを並べる。completed の選択肢を steps の値に絞るため、args ではなく steps から並べる */
 export const All: Story = {
   render: (args) => (
     <div className="flex flex-col gap-4">
-      {steps.map((step) => (
-        <StepIndicator key={step} {...args} current={step} />
+      {[null, ...steps].map((completed) => (
+        <StepIndicator key={completed ?? 'none'} {...args} completed={completed} />
       ))}
     </div>
   ),
