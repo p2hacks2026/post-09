@@ -1,0 +1,39 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as BikkuriButtonStories from './bikkuri-button.stories'
+
+<Meta of={BikkuriButtonStories} />
+
+# BikkuriButton
+
+びっくりボタンは、どんなびっくりだったかを、種類を選んで確定するコンポーネントです。1 つのボタンが 1 つの種類を表します。今はワイヤーフレームで、種類ごとの「！」の形と色は決まっていません。
+
+<Canvas of={BikkuriButtonStories.All} />
+
+## 用途
+
+- びっくりの種類を選ぶときに使う。押すと、その種類で確定する。
+- 種類の数だけ並べる。並べ方は画面で決める。
+
+## 種類と使い分け
+
+| 種類 | 名前 |
+|---|---|
+| abunai | 危ないよ |
+| kaiketsu | かいけつして |
+
+3 つ目の種類と、種類ごとの「！」の形は決まっていません。今はどの種類も同じ「！」を表示し、下に出す種類の名前で見分けます。
+
+## 状態
+
+## アクセシビリティ
+
+## チェックリスト
+
+## 実装
+
+- 種類は `variant` で指定する。種類の名前は「！」の下に表示し、読み上げの名前にもなる。
+- `type` の既定は `button`。
+
+### 寸法と色
+
+<Controls of={BikkuriButtonStories.Default} />
