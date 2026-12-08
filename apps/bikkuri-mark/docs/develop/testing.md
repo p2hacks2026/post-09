@@ -22,6 +22,7 @@
 
 - テストは `e2e/*.test.ts` に置く
 - `pnpm test:e2e` は、`vite build` でビルドした画面と Worker を `vite preview` で動かし、Chromium で開く（`playwright.config.ts`）
+- `pnpm test:e2e:dev` は、ビルドもサーバーの起動もせず、起動済みの dev サーバー（`http://localhost:5173`）につなぐ。ファイルを指定すると、そのテストだけを実行する
 - Chromium は初めて使う前に `pnpm exec playwright install chromium` で入れる
 - 画面の要素は `getByRole` などで、利用者から見える役割と名前で探す
 
