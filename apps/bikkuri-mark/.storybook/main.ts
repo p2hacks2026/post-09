@@ -24,6 +24,24 @@ const config: StorybookConfig = {
     },
   ],
   framework: '@storybook/react-vite',
+  // Storybook 11 は preview.ts の parameters.options.storySort を読まない
+  storySorts: [
+    {
+      order: [
+        'はじめに',
+        'コンセプト',
+        '原則',
+        '基本デザイン',
+        [],
+        'UI',
+        'デザインパターン',
+        [],
+        '開発',
+        ['コンポーネントの作り方', 'スタイルの指定', '色の変数'],
+        '参考文献',
+      ],
+    },
+  ],
   // 利用状況を storybook.js.org に送らない
   core: { disableTelemetry: true },
   viteFinal: (viteConfig, { configType }) => ({
