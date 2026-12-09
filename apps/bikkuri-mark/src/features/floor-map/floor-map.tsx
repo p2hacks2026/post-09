@@ -1,5 +1,5 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { Layer, Map, Source, type MapRef } from '@vis.gl/react-maplibre'
+import { Layer, Map, Marker, Source, type MapRef } from '@vis.gl/react-maplibre'
 import type { MapLayerMouseEvent, StyleSpecification } from 'maplibre-gl'
 // Vite では maplibre-gl がワーカーのファイルを見つけられないので、URL を渡す（docs/notes/floor-map/maplibre-findings.md の 2）
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
@@ -7,7 +7,7 @@ import { useMemo, type ReactNode, type Ref } from 'react'
 import { cn } from '@app/lib/utils'
 import { ElevatorSlider } from './elevator-slider'
 import { themeColors } from './theme-colors'
-import { buildings, floorBounds, floorIds, floorLabels, floorPlan, toLngLat, type FloorId } from './floors'
+import { buildings, floorBounds, floorIds, floorLabels, floorPlan, roomLabels, toLngLat, type FloorId } from './floors'
 
 const allBounds = (() => {
   const each = floorIds.map(floorBounds)
@@ -89,6 +89,12 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, mapRef, child
               paint={{ 'line-color': colors.line, 'line-width': 1.5 }}
             />
           </Source>
+          {/* 地図に文字を描くにはフォントのファイル（glyphs）が要るので、部屋番号は DOM で置く。タップは地図に通す */}
+          {roomLabels(floor).map((room) => (
+            <Marker key={room.name} longitude={room.center[0]} latitude={room.center[1]} style={{ pointerEvents: 'none' }}>
+              <span className="text-xs text-muted-foreground">{room.name}</span>
+            </Marker>
+          ))}
           {children}
         </Map>
       </div>

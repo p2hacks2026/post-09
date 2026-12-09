@@ -97,3 +97,17 @@ export function floorBounds(level: FloorId): [number, number, number, number] {
   const lats = points.map(([, lat = 0]) => lat)
   return [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)]
 }
+
+/** 階の部屋の名前と中心 [経度, 緯度] */
+export function roomLabels(level: FloorId): { name: string; center: [number, number] }[] {
+  return floorPlan.features
+    .filter((f) => f.properties.level === level && f.properties.kind === 'room')
+    .map((f) => {
+      const ring = f.geometry.coordinates[0] ?? []
+      // 四角形の部屋だけなので、頂点の平均を中心にする。閉じるための最後の頂点は数えない
+      const corners = ring.slice(0, -1)
+      const lng = corners.reduce((n, [x = 0]) => n + x, 0) / corners.length
+      const lat = corners.reduce((n, [, y = 0]) => n + y, 0) / corners.length
+      return { name: f.properties.name, center: [lng, lat] }
+    })
+}
