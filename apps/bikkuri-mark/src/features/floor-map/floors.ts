@@ -22,7 +22,7 @@ export const buildings = [
   ['6', '7', 'R'],
 ] as const satisfies readonly (readonly FloorId[])[]
 
-export type AreaKind = 'room' | 'corridor' | 'elevator'
+type AreaKind = 'room' | 'corridor' | 'elevator'
 
 type AreaProperties = { level: FloorId; kind: AreaKind; name: string }
 
