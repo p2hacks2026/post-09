@@ -58,7 +58,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
 
   return (
     // 高さは使う側が className で変えられる。画面に収めるときは flex-1 などで残りの高さに合わせる
-    <div className={cn('flex h-[60vh] min-h-80 gap-3', className)}>
+    <div className={cn('flex h-[60vh] min-h-80', className)}>
       <div className="relative flex-1 border-2 border-line">
         <Map
           ref={mapRef}
@@ -113,9 +113,18 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
           {children}
         </Map>
       </div>
-      {showFloorSlider && (
-        <ElevatorSlider groups={buildings} labels={floorLabels} value={floor} onChange={onFloorChange} className="self-center" />
-      )}
+      {/* 出し入れするときは幅を補間し、地図の幅が滑らかに変わるようにする */}
+      <div
+        inert={!showFloorSlider}
+        className={cn(
+          'grid transition-[grid-template-columns,opacity,visibility] duration-300 ease-out motion-reduce:transition-none',
+          showFloorSlider ? 'visible grid-cols-[1fr] opacity-100' : 'invisible grid-cols-[0fr] opacity-0',
+        )}
+      >
+        <div className="flex min-w-0 items-center overflow-hidden pr-1 pl-3">
+          <ElevatorSlider groups={buildings} labels={floorLabels} value={floor} onChange={onFloorChange} />
+        </div>
+      </div>
     </div>
   )
 }

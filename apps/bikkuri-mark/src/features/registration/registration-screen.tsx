@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentProps } from 'react'
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import { isValidComment } from '@shared/entity/mark/comment'
 import { BackButton } from '@app/components/back-button'
 import { BikkuriButton } from '@app/components/bikkuri-button'
@@ -55,13 +55,18 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
 
   return (
     // 画面の高さに収め、スクロールを出さない。地図が残りの高さを使う
-    <main className="mx-auto flex h-dvh max-w-md flex-col gap-4 p-4">
+    // 画面の高さに収め、スクロールを出さない。地図が残りの高さを使う
+    <main className="mx-auto flex h-dvh max-w-md flex-col p-4">
       <header className="relative flex min-h-11 items-center justify-center">
-        {screen !== 'area' && <BackButton onClick={reselectArea} className="absolute left-0" />}
+        <BackButton onClick={reselectArea} inert={screen === 'area'} className={cn('absolute left-0', fade(screen !== 'area'))} />
         <StepIndicator steps={steps} completed={completed} />
       </header>
-      {screen === 'area' && <p className="text-center text-lg">どの辺ですか？</p>}
-      {screen === 'pin' && <p className="text-center text-lg">ピンを指してください</p>}
+      <Collapse open={screen !== 'comment'}>
+        <div className="grid pt-4 text-center text-lg">
+          <p className={cn('col-start-1 row-start-1', fade(screen === 'area'))}>どの辺ですか？</p>
+          <p className={cn('col-start-1 row-start-1', fade(screen === 'pin'))}>ピンを指してください</p>
+        </div>
+      </Collapse>
       {/* 画面を切り替えても拡大した表示を保つため、地図は同じ位置に置いたままにする */}
       <PlacementMap
         floor={floor}
@@ -75,10 +80,10 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
         onPlace={setPlaced}
         // 拡大したあとに階を変える使い方はないので、階のスライダーはエリアの画面にだけ出す
         showFloorSlider={screen === 'area'}
-        className="h-auto min-h-0 flex-1"
+        className="mt-4 h-auto min-h-0 flex-1"
       />
-      {screen === 'comment' && (
-        <>
+      <Collapse open={screen === 'comment'}>
+        <div className="flex flex-col gap-4 px-1 pt-4 pb-1">
           <Textarea
             aria-label="コメント"
             placeholder="詳細を教えてください"
@@ -86,13 +91,39 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
             onChange={(e) => setComment(e.target.value)}
           />
           {/* 入力を始めたときに地図が縮まないよう、ボタンの場所は先に取っておき、入力するまで見えなくする */}
-          <div className={cn('flex justify-center gap-4', comment === '' && 'invisible')}>
+          <div className={cn('flex justify-center gap-4', fade(comment !== ''))}>
             {kinds.map((kind) => (
               <BikkuriButton key={kind} variant={kind} disabled={!isValidComment(comment)} onClick={register} />
             ))}
           </div>
-        </>
-      )}
+        </div>
+      </Collapse>
     </main>
+  )
+}
+
+// 見えなくするときは visibility も変え、フェードが終わってから読み上げとフォーカスから外す
+function fade(visible: boolean) {
+  return cn(
+    'transition-[opacity,visibility] duration-200 motion-reduce:transition-none',
+    visible ? 'visible opacity-100' : 'invisible opacity-0',
+  )
+}
+
+/**
+ * 開くと中身の高さまで広がり、閉じると高さ 0 に縮む。縮んだ分は地図が使うので、地図の大きさも滑らかに変わる。
+ * grid の行を 0fr と 1fr の間で動かすと、中身の高さを測らずに高さを補間できる
+ */
+function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
+  return (
+    <div
+      inert={!open}
+      className={cn(
+        'grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-out motion-reduce:transition-none',
+        open ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0',
+      )}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
   )
 }

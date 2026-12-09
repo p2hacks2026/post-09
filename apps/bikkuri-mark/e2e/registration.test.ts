@@ -24,14 +24,14 @@ test("ステップごとに画面が切り替わり、びっくりボタンを�
   await expect(page.getByText("どの辺ですか？")).toBeVisible();
   await map(page).click();
   await expect(page.getByText("ピンを指してください")).toBeVisible();
-  await expect(comment(page)).toHaveCount(0);
+  await expect(comment(page)).toBeHidden();
   await expect(async () => {
     await map(page).click();
     await expect(page.getByRole("img", { name: "置いたびっくり" })).toBeVisible({ timeout: 500 });
   }).toPass();
   await expect(comment(page)).toBeVisible();
-  await expect(page.getByText("ピンを指してください")).toHaveCount(0);
-  await expect(page.getByRole("group", { name: "階" })).toHaveCount(0);
+  await expect(page.getByText("ピンを指してください")).toBeHidden();
+  await expect(page.getByRole("group", { name: "階" })).toBeHidden();
   await comment(page).fill("ホワイトボードの横に油性ペン");
   await expect(steps(page, 3)).toBeVisible();
   await page.getByRole("button", { name: "危ないよ" }).click();
@@ -55,5 +55,5 @@ test("ピンの画面では、階のスライダーを出さない", async ({ pa
   await expect(page.getByRole("group", { name: "階" })).toBeVisible();
   await map(page).click();
   await expect(page.getByText("ピンを指してください")).toBeVisible();
-  await expect(page.getByRole("group", { name: "階" })).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "階" })).toBeHidden();
 });
