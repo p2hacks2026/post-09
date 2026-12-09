@@ -1,3 +1,4 @@
+import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import { isValidComment } from '@shared/entity/mark/comment'
 import { BackButton } from '@app/components/back-button'
@@ -48,9 +49,10 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
     setScreen('area')
   }
 
+  const navigate = useNavigate()
   const register = () => {
     // 戻る操作で登録画面に戻ると、登録済みのシールとしてまた遷移するので、履歴を置き換える（docs/spec/index.md）
-    window.location.replace(`/?mark=${encodeURIComponent(id)}`)
+    void navigate({ to: '/', search: { mark: id }, replace: true })
   }
 
   return (

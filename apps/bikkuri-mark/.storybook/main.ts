@@ -3,9 +3,10 @@ import remarkGfm from 'remark-gfm'
 import type { PluginOption } from 'vite'
 
 // vite.config.ts のうち、Storybook では使わないプラグイン。
-// storybook-dev-server は pnpm dev で Storybook を起動するもの。cloudflare() は Worker を動かすもので、story は Worker を使わない
+// storybook-dev-server は pnpm dev で Storybook を起動するもの。cloudflare() は Worker を動かすもので、story は Worker を使わない。
+// tanstackRouter() は src/routes/ から src/routeTree.gen.ts を作る。story はルートを使わず、dev サーバーと二重に作って見張ることになる
 const isExcludedPlugin = (name: string) =>
-  name === 'storybook-dev-server' || name.startsWith('vite-plugin-cloudflare')
+  name === 'storybook-dev-server' || name.startsWith('vite-plugin-cloudflare') || name.startsWith('tanstack')
 
 const withoutExcludedPlugins = (plugins: PluginOption[]): PluginOption[] =>
   plugins.flatMap((plugin) => {
@@ -35,7 +36,6 @@ const config: StorybookConfig = {
         [],
         'UI',
         'デザインパターン',
-        '画面',
         [],
         '開発',
         ['コンポーネントの作り方', 'スタイルの指定', '色の変数'],

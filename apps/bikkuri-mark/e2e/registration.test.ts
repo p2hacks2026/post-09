@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const storyURL = "/storybook/iframe.html?id=画面-登録画面--default&viewMode=story";
+const registerURL = "/register/demo";
 
 const steps = (page: Page, completed: number) =>
   page.getByRole("img", { name: `3 ステップ中 ${completed} ステップ完了`, exact: true });
@@ -20,7 +20,7 @@ async function selectAreaAndPlace(page: Page) {
 }
 
 test("ステップごとに画面が切り替わり、びっくりボタンを押すと閲覧画面に遷移する", async ({ page }) => {
-  await page.goto(storyURL);
+  await page.goto(registerURL);
   await expect(page.getByText("どの辺ですか？")).toBeVisible();
   await map(page).click();
   await expect(page.getByText("ピンを指してください")).toBeVisible();
@@ -39,7 +39,7 @@ test("ステップごとに画面が切り替わり、びっくりボタンを�
 });
 
 test("戻ると、エリアと「！」を消してエリアの画面に戻り、コメントは残す", async ({ page }) => {
-  await page.goto(storyURL);
+  await page.goto(registerURL);
   await selectAreaAndPlace(page);
   await comment(page).fill("油性ペン");
   await page.getByRole("button", { name: "戻る" }).click();
@@ -51,7 +51,7 @@ test("戻ると、エリアと「！」を消してエリアの画面に戻り�
 });
 
 test("ピンの画面では、階のスライダーを出さない", async ({ page }) => {
-  await page.goto(storyURL);
+  await page.goto(registerURL);
   await expect(page.getByRole("group", { name: "階" })).toBeVisible();
   await map(page).click();
   await expect(page.getByText("ピンを指してください")).toBeVisible();

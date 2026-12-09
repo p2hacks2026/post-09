@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vite'
@@ -62,5 +63,6 @@ export default defineConfig({
       },
     },
   },
-  plugins: [react(), tailwindcss(), cloudflare(), storybookDevServer()],
+  // tanstackRouter は src/routes/ から src/routeTree.gen.ts を作る。react() より前に置く（TanStack Router の資料）
+  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss(), cloudflare(), storybookDevServer()],
 })
