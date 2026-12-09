@@ -53,7 +53,8 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
   }
 
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
+    // 画面の高さに収め、スクロールを出さない。地図が残りの高さを使う
+    <main className="mx-auto flex h-dvh max-w-md flex-col gap-4 p-4">
       <header className="relative flex min-h-11 items-center justify-center">
         {screen !== 'area' && <BackButton onClick={reselectArea} className="absolute left-0" />}
         <StepIndicator steps={steps} completed={completed} />
@@ -74,6 +75,7 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
           setScreen('pin')
         }}
         onPlace={setPlaced}
+        className="h-auto min-h-0 flex-1"
       />
       {screen === 'comment' && (
         <>

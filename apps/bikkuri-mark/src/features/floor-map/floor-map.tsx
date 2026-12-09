@@ -55,8 +55,9 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
   )
 
   return (
-    <div className={cn('flex gap-3', className)}>
-      <div className="relative h-[60vh] min-h-80 flex-1 border-2 border-line">
+    // 高さは使う側が className で変えられる。画面に収めるときは flex-1 などで残りの高さに合わせる
+    <div className={cn('flex h-[60vh] min-h-80 gap-3', className)}>
+      <div className="relative flex-1 border-2 border-line">
         <Map
           ref={mapRef}
           workerUrl={workerUrl}
