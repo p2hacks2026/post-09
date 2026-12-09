@@ -11,7 +11,7 @@ export function BackButton({ className, type = 'button', 'aria-label': ariaLabel
       aria-label={ariaLabel}
       className={cn(
         'inline-flex size-11 items-center justify-center text-foreground',
-        'hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        'hover:bg-surface-hover active:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         'disabled:opacity-50',
         className,
       )}
