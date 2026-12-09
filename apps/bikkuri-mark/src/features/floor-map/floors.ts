@@ -4,16 +4,23 @@ import type { Feature, FeatureCollection, Polygon } from 'geojson'
 export const floorIds = ['1', '2', '3', '4', '5', '6', '7', 'R'] as const
 export type FloorId = (typeof floorIds)[number]
 
+// 研究棟を 6 階・7 階と呼ぶ人は少ないので、表示では研究棟に R を付ける
 export const floorLabels: Record<FloorId, string> = {
-  '1': '1F',
-  '2': '2F',
-  '3': '3F',
-  '4': '4F',
-  '5': '5F',
-  '6': '6F',
-  '7': '7F',
-  R: 'R',
+  '1': '1',
+  '2': '2',
+  '3': '3',
+  '4': '4',
+  '5': '5',
+  '6': 'R6',
+  '7': 'R7',
+  R: 'RF',
 }
+
+/** 棟ごとの階。下の階から順に並べる。エレベーターは棟ごとに分かれている */
+export const buildings = [
+  ['1', '2', '3', '4', '5'],
+  ['6', '7', 'R'],
+] as const satisfies readonly (readonly FloorId[])[]
 
 export type AreaKind = 'room' | 'corridor' | 'elevator'
 

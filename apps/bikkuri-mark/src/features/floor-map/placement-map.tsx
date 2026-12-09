@@ -1,7 +1,7 @@
 import { Layer, Marker, Source, type MapRef } from '@vis.gl/react-maplibre'
 import type { Feature, FeatureCollection, Polygon } from 'geojson'
 import type { MapLayerMouseEvent } from 'maplibre-gl'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { FloorMap } from './floor-map'
 import { FloorPin, PIN_DOT_SIZE } from './floor-pin'
 import { themeColors } from './theme-colors'
@@ -14,8 +14,6 @@ const FADE_MS = 200
 
 const emptyArea: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
-export type Placement = { floor: FloorId; position: [number, number] }
-
 function circle(center: [number, number], radius: number): Feature<Polygon> {
   const [cx, cy] = toMeters(...center)
   const ring = Array.from({ length: 49 }, (_, i) => {
@@ -25,61 +23,63 @@ function circle(center: [number, number], radius: number): Feature<Polygon> {
   return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } }
 }
 
+function areaBounds(center: [number, number]): [number, number, number, number] {
+  const [cx, cy] = toMeters(...center)
+  return [...toLngLat(cx - AREA_RADIUS, cy - AREA_RADIUS), ...toLngLat(cx + AREA_RADIUS, cy + AREA_RADIUS)]
+}
+
 type PlacementMapProps = {
-  /** 最初に表示する階 */
-  initialFloor?: FloorId
-  /** 「！」を置いたとき、動かしたとき、階を変えて消えたときに呼ぶ */
-  onChange?: (placement: Placement | null) => void
+  /** 表示する階 */
+  floor: FloorId
+  /** 拡大した範囲の中心 [経度, 緯度]。null なら階の全体を表示する */
+  area: [number, number] | null
+  /** 置いた「！」の位置 [経度, 緯度] */
+  placed: [number, number] | null
+  /** スライダーで階を選んだときに呼ぶ */
+  onFloorChange: (floor: FloorId) => void
+  /** 1 回目のタップで、拡大する範囲の中心を渡す */
+  onAreaChange: (area: [number, number]) => void
+  /** 拡大したあとのタップで、「！」を置く位置を渡す */
+  onPlace: (position: [number, number]) => void
   className?: string
 }
 
 /**
  * シールを貼った位置に「！」を置く地図（#6）。
- * 1 回目のタップで、拡大する範囲を拡大の動きの間だけ丸で示してそこへ拡大し、そのあとのタップで「！」を置く。置いたあとにタップすると「！」が移る
+ * 1 回目のタップで、拡大する範囲を拡大の動きの間だけ丸で示してそこへ拡大し、そのあとのタップで「！」を置く。
+ * 状態は使う側が持つ。area を null に戻すと、階の全体の表示に戻る
  */
-export function PlacementMap({ initialFloor = '1', onChange, className }: PlacementMapProps) {
+export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange, onPlace, className }: PlacementMapProps) {
   const mapRef = useRef<MapRef>(null)
   const moving = useRef(false)
-  const [floor, setFloor] = useState<FloorId>(initialFloor)
-  // 1 回目のタップで拡大したか。丸は拡大の動きの間だけ出すので、丸の表示とは別に持つ
-  const [zoomed, setZoomed] = useState(false)
-  const [area, setArea] = useState<[number, number] | null>(null)
   const [showArea, setShowArea] = useState(false)
-  const [placed, setPlaced] = useState<[number, number] | null>(null)
   const colors = useMemo(() => themeColors(), [])
 
-  const changeFloor = (next: FloorId) => {
-    setFloor(next)
-    setZoomed(false)
-    setShowArea(false)
-    setPlaced(null)
-    onChange?.(null)
-    mapRef.current?.fitBounds(floorBounds(next), { padding: 24, duration: 300 })
-  }
+  // 状態を外で持つので、階と拡大の範囲が変わったら、地図をそれに合わせて動かす
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    moving.current = true
+    if (area) map.fitBounds(areaBounds(area), { padding: 48, duration: 400 })
+    else map.fitBounds(floorBounds(floor), { padding: 24, duration: 300 })
+  }, [floor, area])
 
   const tap = (e: MapLayerMouseEvent) => {
     // ダブルタップでは click が 2 回起きる。拡大の途中のタップで「！」を置かないよう、受け付けない
     if (moving.current) return
     const point: [number, number] = [e.lngLat.lng, e.lngLat.lat]
-    if (!zoomed) {
-      const [cx, cy] = toMeters(...point)
-      const [west, south] = toLngLat(cx - AREA_RADIUS, cy - AREA_RADIUS)
-      const [east, north] = toLngLat(cx + AREA_RADIUS, cy + AREA_RADIUS)
-      setZoomed(true)
-      setArea(point)
+    if (!area) {
       setShowArea(true)
-      moving.current = true
-      mapRef.current?.fitBounds([west, south, east, north], { padding: 48, duration: 400 })
+      onAreaChange(point)
       return
     }
-    setPlaced(point)
-    onChange?.({ floor, position: point })
+    onPlace(point)
   }
 
   return (
     <FloorMap
       floor={floor}
-      onFloorChange={changeFloor}
+      onFloorChange={onFloorChange}
       onTap={tap}
       onMoveEnd={() => {
         moving.current = false

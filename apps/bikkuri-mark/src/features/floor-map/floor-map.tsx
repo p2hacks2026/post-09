@@ -7,7 +7,7 @@ import { useMemo, type ReactNode, type Ref } from 'react'
 import { cn } from '@app/lib/utils'
 import { ElevatorSlider } from './elevator-slider'
 import { themeColors } from './theme-colors'
-import { floorBounds, floorIds, floorLabels, floorPlan, toLngLat, type FloorId } from './floors'
+import { buildings, floorBounds, floorIds, floorLabels, floorPlan, toLngLat, type FloorId } from './floors'
 
 const allBounds = (() => {
   const each = floorIds.map(floorBounds)
@@ -92,7 +92,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, mapRef, child
           {children}
         </Map>
       </div>
-      <ElevatorSlider floors={floorIds} labels={floorLabels} value={floor} onChange={onFloorChange} className="self-center" />
+      <ElevatorSlider groups={buildings} labels={floorLabels} value={floor} onChange={onFloorChange} className="self-center" />
     </div>
   )
 }
