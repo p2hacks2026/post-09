@@ -1,5 +1,5 @@
 import { Layer, Marker, Source, type MapRef } from '@vis.gl/react-maplibre'
-import type { Feature, Polygon } from 'geojson'
+import type { Feature, FeatureCollection, Polygon } from 'geojson'
 import type { MapLayerMouseEvent } from 'maplibre-gl'
 import { useMemo, useRef, useState } from 'react'
 import { FloorMap } from './floor-map'
@@ -9,6 +9,10 @@ import { floorBounds, toLngLat, toMeters, type FloorId } from './floors'
 
 /** 1 回目のタップで示す範囲の半径（m）。この丸が収まるまで拡大する */
 const AREA_RADIUS = 10
+const AREA_OPACITY = 0.35
+const FADE_MS = 200
+
+const emptyArea: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
 export type Placement = { floor: FloorId; position: [number, number] }
 
@@ -40,13 +44,14 @@ export function PlacementMap({ initialFloor = '1', onChange, className }: Placem
   // 1 回目のタップで拡大したか。丸は拡大の動きの間だけ出すので、丸の表示とは別に持つ
   const [zoomed, setZoomed] = useState(false)
   const [area, setArea] = useState<[number, number] | null>(null)
+  const [showArea, setShowArea] = useState(false)
   const [placed, setPlaced] = useState<[number, number] | null>(null)
   const colors = useMemo(() => themeColors(), [])
 
   const changeFloor = (next: FloorId) => {
     setFloor(next)
     setZoomed(false)
-    setArea(null)
+    setShowArea(false)
     setPlaced(null)
     onChange?.(null)
     mapRef.current?.fitBounds(floorBounds(next), { padding: 24, duration: 300 })
@@ -62,6 +67,7 @@ export function PlacementMap({ initialFloor = '1', onChange, className }: Placem
       const [east, north] = toLngLat(cx + AREA_RADIUS, cy + AREA_RADIUS)
       setZoomed(true)
       setArea(point)
+      setShowArea(true)
       moving.current = true
       mapRef.current?.fitBounds([west, south, east, north], { padding: 48, duration: 400 })
       return
@@ -77,20 +83,23 @@ export function PlacementMap({ initialFloor = '1', onChange, className }: Placem
       onTap={tap}
       onMoveEnd={() => {
         moving.current = false
-        setArea(null)
+        setShowArea(false)
       }}
       mapRef={mapRef}
       className={className}
     >
-      {area && (
-        <Source id="placement-area" type="geojson" data={circle(area, AREA_RADIUS)}>
-          <Layer
-            id="placement-area-line"
-            type="line"
-            paint={{ 'line-color': colors.foreground, 'line-width': 2, 'line-dasharray': [2, 2] }}
-          />
-        </Source>
-      )}
+      {/* レイヤーを足した瞬間には transition が効かないので、レイヤーは置いたままにし、不透明度を変えてフェードさせる */}
+      <Source id="placement-area" type="geojson" data={area ? circle(area, AREA_RADIUS) : emptyArea}>
+        <Layer
+          id="placement-area-fill"
+          type="fill"
+          paint={{
+            'fill-color': colors.muted,
+            'fill-opacity': showArea ? AREA_OPACITY : 0,
+            'fill-opacity-transition': { duration: FADE_MS, delay: 0 },
+          }}
+        />
+      </Source>
       {placed && (
         <Marker
           longitude={placed[0]}
