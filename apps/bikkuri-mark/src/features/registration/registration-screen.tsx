@@ -66,15 +66,14 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
         floor={floor}
         area={area}
         placed={placed}
-        onFloorChange={(next) => {
-          setFloor(next)
-          reselectArea()
-        }}
+        onFloorChange={setFloor}
         onAreaChange={(next) => {
           setArea(next)
           setScreen('pin')
         }}
         onPlace={setPlaced}
+        // 拡大したあとに階を変える使い方はないので、階のスライダーはエリアの画面にだけ出す
+        showFloorSlider={screen === 'area'}
         className="h-auto min-h-0 flex-1"
       />
       {screen === 'comment' && (

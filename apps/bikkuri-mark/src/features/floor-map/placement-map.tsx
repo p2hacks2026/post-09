@@ -42,6 +42,8 @@ type PlacementMapProps = {
   onAreaChange: (area: [number, number]) => void
   /** 拡大したあとのタップで、「！」を置く位置を渡す */
   onPlace: (position: [number, number]) => void
+  /** false にすると階のスライダーを出さない。既定は true */
+  showFloorSlider?: boolean
   className?: string
 }
 
@@ -50,7 +52,7 @@ type PlacementMapProps = {
  * 1 回目のタップで、拡大する範囲を拡大の動きの間だけ丸で示してそこへ拡大し、そのあとのタップで「！」を置く。
  * 状態は使う側が持つ。area を null に戻すと、階の全体の表示に戻る。拡大する前は、地図の大きさが変わっても階の範囲がすべて見える
  */
-export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange, onPlace, className }: PlacementMapProps) {
+export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange, onPlace, showFloorSlider, className }: PlacementMapProps) {
   const mapRef = useRef<MapRef>(null)
   const moving = useRef(false)
   const [showArea, setShowArea] = useState(false)
@@ -91,6 +93,7 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
         if (!area) mapRef.current?.fitBounds(floorBounds(floor), { ...FLOOR_PADDING, duration: 0 })
       }}
       mapRef={mapRef}
+      showFloorSlider={showFloorSlider}
       className={className}
     >
       {/* レイヤーを足した瞬間には transition が効かないので、レイヤーは置いたままにし、不透明度を変えてフェードさせる */}

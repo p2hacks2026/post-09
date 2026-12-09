@@ -31,6 +31,7 @@ test("ステップごとに画面が切り替わり、びっくりボタンを�
   }).toPass();
   await expect(comment(page)).toBeVisible();
   await expect(page.getByText("ピンを指してください")).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "階" })).toHaveCount(0);
   await comment(page).fill("ホワイトボードの横に油性ペン");
   await expect(steps(page, 3)).toBeVisible();
   await page.getByRole("button", { name: "危ないよ" }).click();
@@ -49,11 +50,10 @@ test("戻ると、エリアと「！」を消してエリアの画面に戻り�
   await expect(comment(page)).toHaveValue("油性ペン");
 });
 
-test("階を切り替えると、エリアと「！」を消してエリアの画面に戻る", async ({ page }) => {
+test("ピンの画面では、階のスライダーを出さない", async ({ page }) => {
   await page.goto(storyURL);
-  await selectAreaAndPlace(page);
-  await page.getByRole("button", { name: "2", exact: true }).click();
-  await expect(page.getByText("どの辺ですか？")).toBeVisible();
-  await expect(steps(page, 0)).toBeVisible();
-  await expect(page.getByRole("img", { name: "置いたびっくり" })).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "階" })).toBeVisible();
+  await map(page).click();
+  await expect(page.getByText("ピンを指してください")).toBeVisible();
+  await expect(page.getByRole("group", { name: "階" })).toHaveCount(0);
 });

@@ -35,6 +35,8 @@ type FloorMapProps = {
   mapRef?: Ref<MapRef> | undefined
   /** 地図の上に重ねるもの（ピン、レイヤーなど） */
   children?: ReactNode
+  /** false にすると階のスライダーを出さず、地図だけを表示する。既定は true */
+  showFloorSlider?: boolean | undefined
   className?: string | undefined
 }
 
@@ -42,7 +44,7 @@ type FloorMapProps = {
  * 8 つの階の図面を表示し、エレベーターのスライダーで階を切り替える地図。
  * 登録用マップ（#6）と閲覧用マップ（#10）が共通で使い、タップしたときの動きは使う側が決める
  */
-export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, mapRef, children, className }: FloorMapProps) {
+export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, mapRef, children, showFloorSlider = true, className }: FloorMapProps) {
   const colors = useMemo(() => themeColors(), [])
 
   const mapStyle = useMemo<StyleSpecification>(
@@ -111,7 +113,9 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
           {children}
         </Map>
       </div>
-      <ElevatorSlider groups={buildings} labels={floorLabels} value={floor} onChange={onFloorChange} className="self-center" />
+      {showFloorSlider && (
+        <ElevatorSlider groups={buildings} labels={floorLabels} value={floor} onChange={onFloorChange} className="self-center" />
+      )}
     </div>
   )
 }
