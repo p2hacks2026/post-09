@@ -6,6 +6,7 @@ import { StepIndicator } from '@app/components/step-indicator'
 import { Textarea } from '@app/components/textarea'
 import type { FloorId } from '@app/features/floor-map/floors'
 import { PlacementMap } from '@app/features/floor-map/placement-map'
+import { cn } from '@app/lib/utils'
 
 const steps = ['エリア', 'ピン', 'コメント'] as const
 const kinds = ['abunai', 'kaiketsu'] as const satisfies readonly ComponentProps<typeof BikkuriButton>['variant'][]
@@ -84,13 +85,12 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
             value={comment}
             onChange={(e) => setComment(e.target.value)}
           />
-          {comment !== '' && (
-            <div className="flex justify-center gap-4">
-              {kinds.map((kind) => (
-                <BikkuriButton key={kind} variant={kind} disabled={!isValidComment(comment)} onClick={register} />
-              ))}
-            </div>
-          )}
+          {/* 入力を始めたときに地図が縮まないよう、ボタンの場所は先に取っておき、入力するまで見えなくする */}
+          <div className={cn('flex justify-center gap-4', comment === '' && 'invisible')}>
+            {kinds.map((kind) => (
+              <BikkuriButton key={kind} variant={kind} disabled={!isValidComment(comment)} onClick={register} />
+            ))}
+          </div>
         </>
       )}
     </main>
