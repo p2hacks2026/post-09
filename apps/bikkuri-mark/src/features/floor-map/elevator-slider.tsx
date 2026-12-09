@@ -85,7 +85,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
                 className="absolute inset-x-0 border-x-2 border-line"
                 style={{ bottom: first.bottom, height: last.bottom + STOP_HEIGHT - first.bottom }}
               />
-              {/* エレベーターのかご。扉の合わせ目の線を描く */}
+              {/* エレベーターのかご */}
               <div
                 aria-hidden="true"
                 className="absolute inset-x-1 flex justify-center border-2 border-foreground bg-background"
@@ -98,9 +98,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
                     ? `opacity ${FADE_MS}ms ${FADE_MS}ms, bottom 200ms`
                     : `opacity ${FADE_MS}ms, bottom 0ms ${FADE_MS}ms`,
                 }}
-              >
-                <div className="my-1 w-px bg-foreground" />
-              </div>
+              />
             </div>
           )
         })}
