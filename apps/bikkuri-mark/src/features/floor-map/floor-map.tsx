@@ -5,23 +5,11 @@ import type { MapLayerMouseEvent, StyleSpecification } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useMemo, type ReactNode, type Ref } from 'react'
 import { cn } from '@app/lib/utils'
+import { floorPadding } from './floor-padding'
 import { ElevatorSlider } from './elevator-slider'
 import { themeColors } from './theme-colors'
 import { buildings, floorBounds, floorLabels, floorPlan, roomLabelPoints, type FloorId } from './floors'
 
-
-const FLOOR_MARGIN = 24
-/** 地図の右端に重ねたスライダーが占める幅（px）。スライダーの幅 48px と、右の余白 8px */
-const SLIDER_SPACE = 48 + 8
-
-/**
- * 階の全体を地図に収めるときの余白。スライダーを出しているときは、図面がその下に入らないよう右を広げる。
- * @param showFloorSlider 階のスライダーを出しているか
- * @returns fitBounds の padding
- */
-export function floorPadding(showFloorSlider: boolean) {
-  return { top: FLOOR_MARGIN, bottom: FLOOR_MARGIN, left: FLOOR_MARGIN, right: FLOOR_MARGIN + (showFloorSlider ? SLIDER_SPACE : 0) }
-}
 
 type FloorMapProps = {
   /** 表示する階 */
