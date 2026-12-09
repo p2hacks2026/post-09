@@ -31,18 +31,21 @@ type PlacementMapProps = {
 
 /**
  * シールを貼った位置に「！」を置く地図（#6）。
- * 1 回目のタップで拡大する範囲を丸で示してそこへ拡大し、そのあとのタップで「！」を置く。置いたあとにタップすると「！」が移る
+ * 1 回目のタップで、拡大する範囲を拡大の動きの間だけ丸で示してそこへ拡大し、そのあとのタップで「！」を置く。置いたあとにタップすると「！」が移る
  */
 export function PlacementMap({ initialFloor = '1', onChange, className }: PlacementMapProps) {
   const mapRef = useRef<MapRef>(null)
   const moving = useRef(false)
   const [floor, setFloor] = useState<FloorId>(initialFloor)
+  // 1 回目のタップで拡大したか。丸は拡大の動きの間だけ出すので、丸の表示とは別に持つ
+  const [zoomed, setZoomed] = useState(false)
   const [area, setArea] = useState<[number, number] | null>(null)
   const [placed, setPlaced] = useState<[number, number] | null>(null)
   const colors = useMemo(() => themeColors(), [])
 
   const changeFloor = (next: FloorId) => {
     setFloor(next)
+    setZoomed(false)
     setArea(null)
     setPlaced(null)
     onChange?.(null)
@@ -53,10 +56,11 @@ export function PlacementMap({ initialFloor = '1', onChange, className }: Placem
     // ダブルタップでは click が 2 回起きる。拡大の途中のタップで「！」を置かないよう、受け付けない
     if (moving.current) return
     const point: [number, number] = [e.lngLat.lng, e.lngLat.lat]
-    if (!area) {
+    if (!zoomed) {
       const [cx, cy] = toMeters(...point)
       const [west, south] = toLngLat(cx - AREA_RADIUS, cy - AREA_RADIUS)
       const [east, north] = toLngLat(cx + AREA_RADIUS, cy + AREA_RADIUS)
+      setZoomed(true)
       setArea(point)
       moving.current = true
       mapRef.current?.fitBounds([west, south, east, north], { padding: 48, duration: 400 })
@@ -73,6 +77,7 @@ export function PlacementMap({ initialFloor = '1', onChange, className }: Placem
       onTap={tap}
       onMoveEnd={() => {
         moving.current = false
+        setArea(null)
       }}
       mapRef={mapRef}
       className={className}
