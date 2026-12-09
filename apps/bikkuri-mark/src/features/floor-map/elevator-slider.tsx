@@ -85,7 +85,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
                 className="absolute inset-x-0 border-x-2 border-line"
                 style={{ bottom: first.bottom, height: last.bottom + STOP_HEIGHT - first.bottom }}
               />
-              {/* エレベーターのかご。扉の合わせ目の線を描く */}
+              {/* エレベーターのかご */}
               <div
                 aria-hidden="true"
                 className="absolute inset-x-1 flex justify-center border-2 border-foreground bg-background"
@@ -98,9 +98,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
                     ? `opacity ${FADE_MS}ms ${FADE_MS}ms, bottom 200ms`
                     : `opacity ${FADE_MS}ms, bottom 0ms ${FADE_MS}ms`,
                 }}
-              >
-                <div className="my-1 w-px bg-foreground" />
-              </div>
+              />
             </div>
           )
         })}
@@ -117,8 +115,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
             />
           )
         })}
-      </div>
-      <div className="relative w-12" style={{ height }}>
+        {/* 階の名前は昇降路の中に出し、かごの上に重ねる。スライダーの幅を昇降路の分だけに抑えるため */}
         {stops.map((stop) => (
           <button
             key={stop.floor}
@@ -126,7 +123,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
             aria-pressed={stop.floor === value}
             onClick={() => onChange(stop.floor)}
             className={cn(
-              'absolute inset-x-0 flex items-center px-2 text-sm',
+              'absolute inset-x-0 z-10 flex items-center justify-center text-sm',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               stop.floor === value ? 'font-bold text-foreground' : 'text-muted-foreground hover:text-foreground',
             )}

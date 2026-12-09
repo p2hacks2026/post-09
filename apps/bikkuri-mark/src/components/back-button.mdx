@@ -1,0 +1,38 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as BackButtonStories from './back-button.stories'
+
+<Meta of={BackButtonStories} />
+
+# BackButton
+
+戻るボタンは、前の表示に戻る操作を受け付けるコンポーネントです。
+
+<Canvas of={BackButtonStories.All} />
+
+## 状態
+
+| 状態 | 表示 |
+|---|---|
+| 通常 | 左に曲がる矢印のアイコン |
+| ホバー | 背景を `--surface-hover` にする |
+| 押している間 | 背景を `--surface-hover` にする。ホバーのないスマートフォンでも、押したことが分かるようにする |
+| フォーカス | キーボードで選んだときに、フォーカスリングを表示する（`:focus-visible`） |
+| 無効 | 不透明度を下げる（`disabled:opacity-50`） |
+
+## アクセシビリティ
+
+- アクセシブルネームは既定で「戻る」。`aria-label` を渡すと置き換わる。
+- 押せる範囲は 44px 四方。
+
+## 実装
+
+- 押すと `onClick` を呼ぶ。ブラウザの履歴は戻さない。
+- `button` 要素の props を `children` 以外すべて受け取り、そのまま渡す。`type` の既定は `button`。
+
+### 寸法と色
+
+| 項目 | 値 |
+|---|---|
+| アイコン | 24px、線の太さ 2px、`--foreground` |
+
+<Controls of={BackButtonStories.Default} />

@@ -37,7 +37,7 @@ function StepMark({ done }: { done: boolean }) {
     <svg
       viewBox="0 0 12 40"
       aria-hidden="true"
-      className={cn('h-10 w-3', done ? 'fill-foreground stroke-none' : 'fill-background stroke-line')}
+      className={cn('h-10 w-3 transition-[fill,stroke] duration-200 motion-reduce:transition-none', done ? 'fill-foreground stroke-none' : 'fill-background stroke-line')}
       strokeWidth={1.5}
     >
       <rect x="1" y="1" width="10" height="26" />

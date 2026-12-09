@@ -11,6 +11,8 @@
   --line: var(--gray-500);
   --ring: var(--gray-900);
   --surface-hover: var(--gray-200);
+  /* PC などの広い画面で、スマートフォンの幅に収めた画面の左右に見える部分 */
+  --backdrop: var(--gray-200);
 }
 
 /* :root の変数を bg-background や text-foreground などのクラスで使えるようにする */
@@ -21,4 +23,5 @@
   --color-line: var(--line);
   --color-ring: var(--ring);
   --color-surface-hover: var(--surface-hover);
+  --color-backdrop: var(--backdrop);
 }

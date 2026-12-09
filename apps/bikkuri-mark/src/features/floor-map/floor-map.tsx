@@ -5,20 +5,11 @@ import type { MapLayerMouseEvent, StyleSpecification } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useMemo, type ReactNode, type Ref } from 'react'
 import { cn } from '@app/lib/utils'
+import { floorPadding } from './floor-padding'
 import { ElevatorSlider } from './elevator-slider'
 import { themeColors } from './theme-colors'
-import { buildings, floorBounds, floorIds, floorLabels, floorPlan, roomLabelPoints, toLngLat, type FloorId } from './floors'
+import { buildings, floorBounds, floorLabels, floorPlan, roomLabelPoints, type FloorId } from './floors'
 
-const allBounds = (() => {
-  const each = floorIds.map(floorBounds)
-  const margin = toLngLat(40, 40)
-  return [
-    Math.min(...each.map((b) => b[0])) - margin[0],
-    Math.min(...each.map((b) => b[1])) - margin[1],
-    Math.max(...each.map((b) => b[2])) + margin[0],
-    Math.max(...each.map((b) => b[3])) + margin[1],
-  ] as [number, number, number, number]
-})()
 
 type FloorMapProps = {
   /** 表示する階 */
@@ -35,6 +26,8 @@ type FloorMapProps = {
   mapRef?: Ref<MapRef> | undefined
   /** 地図の上に重ねるもの（ピン、レイヤーなど） */
   children?: ReactNode
+  /** false にすると階のスライダーを出さず、地図だけを表示する。既定は true */
+  showFloorSlider?: boolean | undefined
   className?: string | undefined
 }
 
@@ -42,7 +35,7 @@ type FloorMapProps = {
  * 8 つの階の図面を表示し、エレベーターのスライダーで階を切り替える地図。
  * 登録用マップ（#6）と閲覧用マップ（#10）が共通で使い、タップしたときの動きは使う側が決める
  */
-export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, mapRef, children, className }: FloorMapProps) {
+export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, mapRef, children, showFloorSlider = true, className }: FloorMapProps) {
   const colors = useMemo(() => themeColors(), [])
 
   const mapStyle = useMemo<StyleSpecification>(
@@ -55,14 +48,14 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
   )
 
   return (
-    <div className={cn('flex gap-3', className)}>
-      <div className="relative h-[60vh] min-h-80 flex-1 border-2 border-line">
+    // 高さは使う側が className で変えられる。画面に収めるときは flex-1 などで残りの高さに合わせる
+    <div className={cn('flex h-[60vh] min-h-80', className)}>
+      <div className="relative flex-1 border-2 border-line">
         <Map
           ref={mapRef}
           workerUrl={workerUrl}
           mapStyle={mapStyle}
-          initialViewState={{ bounds: floorBounds(floor), fitBoundsOptions: { padding: 24 } }}
-          maxBounds={allBounds}
+          initialViewState={{ bounds: floorBounds(floor), fitBoundsOptions: { padding: floorPadding(showFloorSlider) } }}
           maxZoom={22}
           dragRotate={false}
           pitchWithRotate={false}
@@ -109,8 +102,18 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
           </Source>
           {children}
         </Map>
+        {/* 地図の右端に重ねる。図面がスライダーの下に入らないよう、階の全体を収めるときは右に余白を空ける（floorPadding） */}
+        <div
+          inert={!showFloorSlider}
+          className={cn(
+            'absolute inset-y-0 right-0 flex items-center pr-2',
+            'transition-[opacity,visibility] duration-300 motion-reduce:transition-none',
+            showFloorSlider ? 'visible opacity-100' : 'invisible opacity-0',
+          )}
+        >
+          <ElevatorSlider groups={buildings} labels={floorLabels} value={floor} onChange={onFloorChange} />
+        </div>
       </div>
-      <ElevatorSlider groups={buildings} labels={floorLabels} value={floor} onChange={onFloorChange} className="self-center" />
     </div>
   )
 }

@@ -20,7 +20,7 @@ export function BikkuriButton({ variant, className, type = 'button', ...props }:
       type={type}
       className={cn(
         'inline-flex size-28 flex-col items-center justify-center gap-1 border-2 border-line bg-background text-foreground',
-        'hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        'hover:bg-surface-hover active:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         'disabled:opacity-50',
         className,
       )}
