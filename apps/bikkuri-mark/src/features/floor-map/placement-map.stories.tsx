@@ -5,7 +5,9 @@ import { floorIds } from './floors'
 import { PlacementMap } from './placement-map'
 
 const meta = {
-  title: '画面の部品/PlacementMap',
+  title: 'UI/PlacementMap',
+  // 説明ページは placement-map.mdx に書くので、自動の説明ページは作らない
+  tags: ['!autodocs'],
   component: PlacementMap,
   args: {
     floor: '1',
