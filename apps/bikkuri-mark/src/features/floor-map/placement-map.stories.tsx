@@ -1,15 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 import { floorIds } from './floors'
-import { FloorMap } from './floor-map'
-import { samplePins } from './pins'
+import { PlacementMap } from './placement-map'
 
 const meta = {
-  title: '画面の部品/FloorMap',
-  component: FloorMap,
-  args: { pins: samplePins, initialFloor: '1' },
+  title: '画面の部品/PlacementMap',
+  component: PlacementMap,
+  args: { initialFloor: '1', onChange: fn() },
   argTypes: {
     initialFloor: { control: 'select', options: floorIds },
-    pins: { control: false, description: '地図に置くピン。例: `samplePins`' },
   },
   parameters: { layout: 'fullscreen' },
   decorators: [
@@ -19,12 +18,10 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof FloorMap>
+} satisfies Meta<typeof PlacementMap>
 
 export default meta
 
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
-
-export const NoPins: Story = { args: { pins: [] } }
