@@ -34,7 +34,9 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
   // キーボードが開いて表示領域が縮んだら、びっくりボタンまで見えるように画面全体を押し上げる
   useEffect(() => {
     const scroll = () => {
-      if (document.activeElement instanceof HTMLTextAreaElement) buttonsRef.current?.scrollIntoView({ block: 'end' })
+      if (!(document.activeElement instanceof HTMLTextAreaElement)) return
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      buttonsRef.current?.scrollIntoView({ block: 'end', behavior: reduceMotion ? 'auto' : 'smooth' })
     }
     window.addEventListener('resize', scroll)
     return () => window.removeEventListener('resize', scroll)
