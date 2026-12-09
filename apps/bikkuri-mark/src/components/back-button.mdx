@@ -5,14 +5,14 @@ import * as BackButtonStories from './back-button.stories'
 
 # BackButton
 
-戻るボタンは、ステップを 1 つ前に戻すときと、前の画面に戻るときに押すコンポーネントです。今はワイヤーフレームで、画面のどこに置くかと見た目は仮のものです。
+戻るボタンは、画面の中で選んだものを取り消して、前の表示に戻すときに押すコンポーネントです。今はワイヤーフレームで、画面のどこに置くかと見た目は仮のものです。
 
 <Canvas of={BackButtonStories.All} />
 
 ## 用途
 
-- 登録の画面（[#11](https://github.com/p2hacks2026/post-09/issues/11)）で、ステップを 1 つ前に戻すときに使う。
-- 戻ったときに何を消すか、どこへ戻すかは、ボタンを置いた画面が決める。
+- 登録の画面（[#11](https://github.com/p2hacks2026/post-09/issues/11)）で、エリアを選び直すときに使う。
+- 押したときに何を消し、どの表示に戻すかは、ボタンを置いた画面が決める。
 
 ## 状態
 
@@ -21,7 +21,7 @@ import * as BackButtonStories from './back-button.stories'
 | 通常 | 左に曲がる矢印のアイコンだけを表示する |
 | ホバー | 背景を `--surface-hover` にする |
 | フォーカス | キーボードで選んだときに、フォーカスリングを表示する（`:focus-visible`） |
-| 無効 | 不透明度を下げる（`disabled:opacity-50`）。戻る先がないとき（最初のステップなど）に使う |
+| 無効 | 不透明度を下げる（`disabled:opacity-50`） |
 
 ## アクセシビリティ
 
