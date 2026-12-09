@@ -3,7 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- ソフトウェアキーボードが開いたときは、見えている範囲だけを縮め、レイアウトは縮めない。
+         iOS の Safari と同じく、入力欄が見えるように画面全体が押し上がる。Android の Firefox は指定しないとレイアウトごと縮める -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-visual" />
     <title>bikkuri-mark</title>
   </head>
   <body>
