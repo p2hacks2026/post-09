@@ -1,5 +1,5 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { Layer, Map, Marker, Source, type MapRef } from '@vis.gl/react-maplibre'
+import { Layer, Map, Source, type MapRef } from '@vis.gl/react-maplibre'
 import type { MapLayerMouseEvent, StyleSpecification } from 'maplibre-gl'
 // Vite では maplibre-gl がワーカーのファイルを見つけられないので、URL を渡す（docs/notes/floor-map/maplibre-findings.md の 2）
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
@@ -7,7 +7,7 @@ import { useMemo, type ReactNode, type Ref } from 'react'
 import { cn } from '@app/lib/utils'
 import { ElevatorSlider } from './elevator-slider'
 import { themeColors } from './theme-colors'
-import { buildings, floorBounds, floorIds, floorLabels, floorPlan, roomLabels, toLngLat, type FloorId } from './floors'
+import { buildings, floorBounds, floorIds, floorLabels, floorPlan, roomLabelPoints, toLngLat, type FloorId } from './floors'
 
 const allBounds = (() => {
   const each = floorIds.map(floorBounds)
@@ -97,12 +97,16 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
               paint={{ 'line-color': colors.line, 'line-width': 1.5 }}
             />
           </Source>
-          {/* 地図に文字を描くにはフォントのファイル（glyphs）が要るので、部屋番号は DOM で置く。タップは地図に通す */}
-          {roomLabels(floor).map((room) => (
-            <Marker key={room.name} longitude={room.center[0]} latitude={room.center[1]} style={{ pointerEvents: 'none' }}>
-              <span className="text-xs text-muted-foreground">{room.name}</span>
-            </Marker>
-          ))}
+          <Source id="room-labels" type="geojson" data={roomLabelPoints}>
+            <Layer
+              id="room-label"
+              type="symbol"
+              filter={['==', ['get', 'level'], floor]}
+              // スタイルに glyphs を書かないので、text-font は端末のフォント名として読まれる。部屋番号は数字と R だけ
+              layout={{ 'text-field': ['get', 'name'], 'text-font': ['sans-serif'], 'text-size': 12 }}
+              paint={{ 'text-color': colors.muted }}
+            />
+          </Source>
           {children}
         </Map>
       </div>

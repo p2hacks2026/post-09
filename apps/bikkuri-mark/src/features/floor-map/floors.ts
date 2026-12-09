@@ -1,4 +1,4 @@
-import type { Feature, FeatureCollection, Polygon } from 'geojson'
+import type { Feature, FeatureCollection, Point, Polygon } from 'geojson'
 
 /** 階の ID。研究棟の 1 階は 6、2 階は 7、3 階は R と呼ぶ（部屋番号とエレベーターの案内に合わせる） */
 export const floorIds = ['1', '2', '3', '4', '5', '6', '7', 'R'] as const
@@ -98,16 +98,20 @@ export function floorBounds(level: FloorId): [number, number, number, number] {
   return [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)]
 }
 
-/** 階の部屋の名前と中心 [経度, 緯度] */
-export function roomLabels(level: FloorId): { name: string; center: [number, number] }[] {
-  return floorPlan.features
-    .filter((f) => f.properties.level === level && f.properties.kind === 'room')
+/** 部屋番号を描く位置。部屋ごとに、名前と階を持つ点を中心に置く */
+export const roomLabelPoints: FeatureCollection<Point, { level: FloorId; name: string }> = {
+  type: 'FeatureCollection',
+  features: floorPlan.features
+    .filter((f) => f.properties.kind === 'room')
     .map((f) => {
-      const ring = f.geometry.coordinates[0] ?? []
       // 四角形の部屋だけなので、頂点の平均を中心にする。閉じるための最後の頂点は数えない
-      const corners = ring.slice(0, -1)
+      const corners = (f.geometry.coordinates[0] ?? []).slice(0, -1)
       const lng = corners.reduce((n, [x = 0]) => n + x, 0) / corners.length
       const lat = corners.reduce((n, [, y = 0]) => n + y, 0) / corners.length
-      return { name: f.properties.name, center: [lng, lat] }
-    })
+      return {
+        type: 'Feature',
+        properties: { level: f.properties.level, name: f.properties.name },
+        geometry: { type: 'Point', coordinates: [lng, lat] },
+      }
+    }),
 }
