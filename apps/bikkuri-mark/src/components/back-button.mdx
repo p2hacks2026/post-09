@@ -1,0 +1,42 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as BackButtonStories from './back-button.stories'
+
+<Meta of={BackButtonStories} />
+
+# BackButton
+
+戻るボタンは、ステップを 1 つ前に戻すときと、前の画面に戻るときに押すコンポーネントです。今はワイヤーフレームで、画面のどこに置くかと見た目は仮のものです。
+
+<Canvas of={BackButtonStories.All} />
+
+## 用途
+
+- 登録の画面（[#11](https://github.com/p2hacks2026/post-09/issues/11)）で、ステップを 1 つ前に戻すときに使う。
+- 戻ったときに何を消すか、どこへ戻すかは、ボタンを置いた画面が決める。
+
+## 状態
+
+| 状態 | 表示 |
+|---|---|
+| 通常 | 左に曲がる矢印のアイコンだけを表示する |
+| ホバー | 背景を `--surface-hover` にする |
+| フォーカス | キーボードで選んだときに、フォーカスリングを表示する（`:focus-visible`） |
+| 無効 | 不透明度を下げる（`disabled:opacity-50`）。戻る先がないとき（最初のステップなど）に使う |
+
+## アクセシビリティ
+
+- 文字を表示しないので、アクセシブルネームとして「戻る」を付ける。`aria-label` を渡すと置き換わる。
+- 押せる範囲は 44px 四方。
+
+## 実装
+
+- `button` 要素の props をすべて受け取り、`children` 以外をそのまま渡す。`type` の既定は `button`。
+
+### 寸法と色
+
+| 項目 | 値 |
+|---|---|
+| 押せる範囲 | 44px 四方 |
+| アイコン | 24px、線の太さ 2px、`--foreground` |
+
+<Controls of={BackButtonStories.Default} />
