@@ -5,37 +5,33 @@ import * as BackButtonStories from './back-button.stories'
 
 # BackButton
 
-戻るボタンは、前の表示に戻る操作を表すコンポーネントです。今はワイヤーフレームで、見た目は仮のものです。
+戻るボタンは、前の表示に戻る操作を受け付けるコンポーネントです。
 
 <Canvas of={BackButtonStories.All} />
-
-## 用途
-
-- 前の表示に戻る操作に使う。押すと `onClick` を呼ぶだけで、何を取り消してどこへ戻すかは、ボタンを置いた画面が決める。
 
 ## 状態
 
 | 状態 | 表示 |
 |---|---|
-| 通常 | 左に曲がる矢印のアイコンだけを表示する |
+| 通常 | 左に曲がる矢印のアイコン |
 | ホバー | 背景を `--surface-hover` にする |
 | フォーカス | キーボードで選んだときに、フォーカスリングを表示する（`:focus-visible`） |
 | 無効 | 不透明度を下げる（`disabled:opacity-50`） |
 
 ## アクセシビリティ
 
-- 文字を表示しないので、アクセシブルネームとして「戻る」を付ける。`aria-label` を渡すと置き換わる。
+- アクセシブルネームは既定で「戻る」。`aria-label` を渡すと置き換わる。
 - 押せる範囲は 44px 四方。
 
 ## 実装
 
-- `button` 要素の props をすべて受け取り、`children` 以外をそのまま渡す。`type` の既定は `button`。
+- 押すと `onClick` を呼ぶ。ブラウザの履歴は戻さない。
+- `button` 要素の props を `children` 以外すべて受け取り、そのまま渡す。`type` の既定は `button`。
 
 ### 寸法と色
 
 | 項目 | 値 |
 |---|---|
-| 押せる範囲 | 44px 四方 |
 | アイコン | 24px、線の太さ 2px、`--foreground` |
 
 <Controls of={BackButtonStories.Default} />
