@@ -7,6 +7,7 @@ const steps = (page: Page, completed: number) =>
 
 // MapLibre は地図の canvas に role="region" と名前 "Map" を付ける
 const map = (page: Page) => page.getByRole("region", { name: "Map" });
+const comment = (page: Page) => page.getByRole("textbox", { name: "コメント" });
 
 // 拡大の動きの途中のタップは受け付けないので、「！」が置かれるまでタップし直す
 async function selectAreaAndPlace(page: Page) {
@@ -18,31 +19,41 @@ async function selectAreaAndPlace(page: Page) {
   }).toPass();
 }
 
-test("エリア、ピン、コメントを入力して種類を押すと、閲覧画面に遷移する", async ({ page }) => {
+test("ステップごとに画面が切り替わり、びっくりボタンを押すと閲覧画面に遷移する", async ({ page }) => {
   await page.goto(storyURL);
-  await expect(steps(page, 0)).toBeVisible();
-  await selectAreaAndPlace(page);
-  await expect(steps(page, 2)).toBeVisible();
-  await page.getByRole("textbox", { name: "コメント" }).fill("ホワイトボードの横に油性ペン");
+  await expect(page.getByText("どの辺ですか？")).toBeVisible();
+  await map(page).click();
+  await expect(page.getByText("ピンを指してください")).toBeVisible();
+  await expect(comment(page)).toHaveCount(0);
+  await expect(async () => {
+    await map(page).click();
+    await expect(page.getByRole("img", { name: "置いたびっくり" })).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await expect(comment(page)).toBeVisible();
+  await expect(page.getByText("ピンを指してください")).toHaveCount(0);
+  await comment(page).fill("ホワイトボードの横に油性ペン");
   await expect(steps(page, 3)).toBeVisible();
   await page.getByRole("button", { name: "危ないよ" }).click();
   await expect(page).toHaveURL(/\/\?mark=demo$/);
 });
 
-test("エリアを選び直すと、エリアと「！」を消し、コメントは残す", async ({ page }) => {
+test("戻ると、エリアと「！」を消してエリアの画面に戻り、コメントは残す", async ({ page }) => {
   await page.goto(storyURL);
   await selectAreaAndPlace(page);
-  await page.getByRole("textbox", { name: "コメント" }).fill("油性ペン");
+  await comment(page).fill("油性ペン");
   await page.getByRole("button", { name: "戻る" }).click();
+  await expect(page.getByText("どの辺ですか？")).toBeVisible();
   await expect(steps(page, 0)).toBeVisible();
   await expect(page.getByRole("img", { name: "置いたびっくり" })).toHaveCount(0);
-  await expect(page.getByRole("textbox", { name: "コメント" })).toHaveValue("油性ペン");
+  await selectAreaAndPlace(page);
+  await expect(comment(page)).toHaveValue("油性ペン");
 });
 
-test("階を切り替えると、エリアと「！」を消す", async ({ page }) => {
+test("階を切り替えると、エリアと「！」を消してエリアの画面に戻る", async ({ page }) => {
   await page.goto(storyURL);
   await selectAreaAndPlace(page);
   await page.getByRole("button", { name: "2", exact: true }).click();
+  await expect(page.getByText("どの辺ですか？")).toBeVisible();
   await expect(steps(page, 0)).toBeVisible();
   await expect(page.getByRole("img", { name: "置いたびっくり" })).toHaveCount(0);
 });

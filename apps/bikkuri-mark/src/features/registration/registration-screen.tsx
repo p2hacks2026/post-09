@@ -1,4 +1,4 @@
-import { useState, type ComponentProps } from 'react'
+import { useEffect, useState, type ComponentProps } from 'react'
 import { isValidComment } from '@shared/entity/mark/comment'
 import { BackButton } from '@app/components/back-button'
 import { BikkuriButton } from '@app/components/bikkuri-button'
@@ -10,24 +10,41 @@ import { PlacementMap } from '@app/features/floor-map/placement-map'
 const steps = ['エリア', 'ピン', 'コメント'] as const
 const kinds = ['abunai', 'kaiketsu'] as const satisfies readonly ComponentProps<typeof BikkuriButton>['variant'][]
 
+/** 「！」を置いてから、コメントの画面に移るまでの時間（ms）。置いた位置を見せてから移る */
+const PLACE_DELAY = 800
+
+type Screen = 'area' | 'pin' | 'comment'
+
 type RegistrationScreenProps = {
   /** シールの ID。URL の `/register/<ID>` の `<ID>` */
   id: string
 }
 
-/** シールを貼った場所とびっくりを登録する画面（docs/spec/画面/登録画面.md）。保存の API はまだ呼ばない */
+/**
+ * シールを貼った場所とびっくりを登録する画面（docs/spec/画面/登録画面.md）。保存の API はまだ呼ばない。
+ * エリア、ピン、コメントのステップごとに画面を切り替える
+ */
 export function RegistrationScreen({ id }: RegistrationScreenProps) {
+  const [screen, setScreen] = useState<Screen>('area')
   const [floor, setFloor] = useState<FloorId>('1')
   const [area, setArea] = useState<[number, number] | null>(null)
   const [placed, setPlaced] = useState<[number, number] | null>(null)
   const [comment, setComment] = useState('')
 
+  // 「！」を置き直すたびに待ち直す。待つ間に戻ったり階を変えたりしたら、移らない
+  useEffect(() => {
+    if (screen !== 'pin' || !placed) return
+    const timer = setTimeout(() => setScreen('comment'), PLACE_DELAY)
+    return () => clearTimeout(timer)
+  }, [screen, placed])
+
   // ステップは順に完了するので、前のステップが済んでいないときは後ろのステップを完了と数えない
   const completed = !area ? null : !placed ? 'エリア' : comment === '' ? 'ピン' : 'コメント'
 
-  const clearArea = () => {
+  const reselectArea = () => {
     setArea(null)
     setPlaced(null)
+    setScreen('area')
   }
 
   const register = () => {
@@ -38,33 +55,42 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
       <header className="relative flex min-h-11 items-center justify-center">
-        {area && <BackButton onClick={clearArea} className="absolute left-0" />}
+        {screen !== 'area' && <BackButton onClick={reselectArea} className="absolute left-0" />}
         <StepIndicator steps={steps} completed={completed} />
       </header>
-      {!placed && <p className="text-center text-lg">{area ? 'ピンを指してください' : 'どの辺ですか？'}</p>}
+      {screen === 'area' && <p className="text-center text-lg">どの辺ですか？</p>}
+      {screen === 'pin' && <p className="text-center text-lg">ピンを指してください</p>}
+      {/* 画面を切り替えても拡大した表示を保つため、地図は同じ位置に置いたままにする */}
       <PlacementMap
         floor={floor}
         area={area}
         placed={placed}
         onFloorChange={(next) => {
           setFloor(next)
-          clearArea()
+          reselectArea()
         }}
-        onAreaChange={setArea}
+        onAreaChange={(next) => {
+          setArea(next)
+          setScreen('pin')
+        }}
         onPlace={setPlaced}
       />
-      <Textarea
-        aria-label="コメント"
-        placeholder="詳細を教えてください"
-        value={comment}
-        onChange={(e) => setComment(e.target.value)}
-      />
-      {comment !== '' && (
-        <div className="flex justify-center gap-4">
-          {kinds.map((kind) => (
-            <BikkuriButton key={kind} variant={kind} disabled={!isValidComment(comment)} onClick={register} />
-          ))}
-        </div>
+      {screen === 'comment' && (
+        <>
+          <Textarea
+            aria-label="コメント"
+            placeholder="詳細を教えてください"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+          />
+          {comment !== '' && (
+            <div className="flex justify-center gap-4">
+              {kinds.map((kind) => (
+                <BikkuriButton key={kind} variant={kind} disabled={!isValidComment(comment)} onClick={register} />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </main>
   )
