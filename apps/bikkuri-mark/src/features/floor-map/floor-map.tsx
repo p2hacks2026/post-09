@@ -121,8 +121,9 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
           showFloorSlider ? 'visible grid-cols-[1fr] opacity-100' : 'invisible grid-cols-[0fr] opacity-0',
         )}
       >
-        <div className="flex min-w-0 items-center overflow-hidden pr-1 pl-3">
-          <ElevatorSlider groups={buildings} labels={floorLabels} value={floor} onChange={onFloorChange} />
+        {/* 余白は縮める枠ではなく中に置く。枠に置くと、幅を 0 にしても余白の分が残る */}
+        <div className="flex min-w-0 items-center overflow-hidden">
+          <ElevatorSlider groups={buildings} labels={floorLabels} value={floor} onChange={onFloorChange} className="pr-1 pl-3" />
         </div>
       </div>
     </div>

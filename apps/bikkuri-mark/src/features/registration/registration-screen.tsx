@@ -83,7 +83,7 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
         className="mt-4 h-auto min-h-0 flex-1"
       />
       <Collapse open={screen === 'comment'}>
-        <div className="flex flex-col gap-4 px-1 pt-4 pb-1">
+        <div className="flex flex-col gap-4 pt-4 pb-1">
           <Textarea
             aria-label="コメント"
             placeholder="詳細を教えてください"
@@ -123,7 +123,8 @@ function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
         open ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0',
       )}
     >
-      <div className="min-h-0 overflow-hidden">{children}</div>
+      {/* 中身のフォーカスリングが切れないよう、切り取る範囲を左右に 4px 広げる。中身の位置は変えない */}
+      <div className="-mx-1 min-h-0 overflow-hidden px-1">{children}</div>
     </div>
   )
 }
