@@ -26,16 +26,16 @@ bikkuri-mark は、NFC タグの入ったシールを貼った人が、貼った
 |---|---|
 | ID | シールのリンクに含まれる ID |
 | 階 | シールを貼った階 |
-| 位置 | 図面の上の位置。[経度, 緯度] で表す（[PlacementMap](../../src/features/floor-map/placement-map.mdx)） |
-| びっくりの種類 | [BikkuriButton](../../src/components/bikkuri-button.mdx) の種類のどれか |
+| 位置 | 図面の上の位置。[経度, 緯度] で表す（[PlacementMap](../../../src/features/floor-map/placement-map.mdx)） |
+| びっくりの種類 | [BikkuriButton](../../../src/components/bikkuri-button.mdx) の種類のどれか |
 | コメント | 1〜140 字の文字列 |
 
 ## 画面
 
 | 画面 | 内容 | 仕様 |
 |---|---|---|
-| 登録画面 | シールを貼った場所とびっくりを登録する | [登録画面.md](登録画面.md)（[#11](https://github.com/p2hacks2026/post-09/issues/11)） |
-| 閲覧画面 | 登録されたびっくりを地図の上で見る | [閲覧画面.md](閲覧画面.md)（[#13](https://github.com/p2hacks2026/post-09/issues/13)） |
+| 登録画面 | シールを貼った場所とびっくりを登録する | [登録画面](../登録画面/index.md)（[#11](https://github.com/p2hacks2026/post-09/issues/11)） |
+| 閲覧画面 | 登録されたびっくりを地図の上で見る | [閲覧画面](../閲覧画面/index.md)（[#13](https://github.com/p2hacks2026/post-09/issues/13)） |
 
 ## URL
 

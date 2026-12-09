@@ -1,15 +1,15 @@
 # 登録画面
 
-シールを貼った人が、貼った場所とびっくりを登録する画面です（[#11](https://github.com/p2hacks2026/post-09/issues/11)）。URL は `/register/<ID>` です。未登録のシールのリンク（`/mark/<ID>`）を開くと、この URL に移ります（[仕組み.md](仕組み.md)）。スマートフォンの画面で使います。
+シールを貼った人が、貼った場所とびっくりを登録する画面です（[#11](https://github.com/p2hacks2026/post-09/issues/11)）。URL は `/register/<ID>` です。未登録のシールのリンク（`/mark/<ID>`）を開くと、この URL に移ります（[仕組みと画面](../仕組み/index.md)）。スマートフォンの画面で使います。
 
 ## 入力
 
 | 入力 | 受け取り方 |
 |---|---|
 | ID | URL の `<ID>` |
-| 階と位置 | 利用者が地図の上で選ぶ（[PlacementMap](../../src/features/floor-map/placement-map.mdx)） |
-| コメント | 利用者が入力する（[Textarea](../../src/components/textarea.mdx)） |
-| びっくりの種類 | 利用者が種類のボタンを押して選ぶ（[BikkuriButton](../../src/components/bikkuri-button.mdx)） |
+| 階と位置 | 利用者が地図の上で選ぶ（[PlacementMap](../../../src/features/floor-map/placement-map.mdx)） |
+| コメント | 利用者が入力する（[Textarea](../../../src/components/textarea.mdx)） |
+| びっくりの種類 | 利用者が種類のボタンを押して選ぶ（[BikkuriButton](../../../src/components/bikkuri-button.mdx)） |
 
 ## 出力
 
@@ -20,7 +20,7 @@
 
 ### ステップ
 
-次の 3 つのステップを順に進める。進み具合は [StepIndicator](../../src/components/step-indicator.mdx) で示す。
+次の 3 つのステップを順に進める。進み具合は [StepIndicator](../../../src/components/step-indicator.mdx) で示す。
 
 | ステップ | 利用者がすること | 完了する条件 |
 |---|---|---|

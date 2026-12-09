@@ -1,6 +1,6 @@
 # 閲覧画面
 
-登録されたびっくりを、地図の上で見る画面です（[#13](https://github.com/p2hacks2026/post-09/issues/13)）。URL は `/` です（[仕組み.md](仕組み.md)）。スマートフォンの画面で使います。
+登録されたびっくりを、地図の上で見る画面です（[#13](https://github.com/p2hacks2026/post-09/issues/13)）。URL は `/` です（[仕組みと画面](../仕組み/index.md)）。スマートフォンの画面で使います。
 
 ## 入力
 
@@ -8,7 +8,7 @@
 |---|---|
 | 登録されたすべてのシール | サーバーから読む |
 | 開いた状態で出すシールの ID | URL のクエリ `mark`。省略できる |
-| 表示する階 | 利用者がスライダーで選ぶ（[ElevatorSlider](../../src/features/floor-map/elevator-slider.mdx)） |
+| 表示する階 | 利用者がスライダーで選ぶ（[ElevatorSlider](../../../src/features/floor-map/elevator-slider.mdx)） |
 | 出すびっくりの種類 | 利用者が選ぶ |
 
 ## 出力
@@ -20,7 +20,7 @@
 
 ### 地図
 
-- 地図と階の切り替えは、登録画面の地図と共通の部品（`FloorMap`、`FloorPin`）を使う。マーカーをタップしたときの動きは閲覧画面で作る（[PlacementMap](../../src/features/floor-map/placement-map.mdx)）
+- 地図と階の切り替えは、登録画面の地図と共通の部品（`FloorMap`、`FloorPin`）を使う。マーカーをタップしたときの動きは閲覧画面で作る（[PlacementMap](../../../src/features/floor-map/placement-map.mdx)）
 - 最初に表示する階は `mark` で指定したシールの階にする。指定がないとき、またはその ID のシールが登録されていないときは、本部棟の 1 階にする
 
 ### マーカー
