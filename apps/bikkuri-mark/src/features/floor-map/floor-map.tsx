@@ -70,6 +70,9 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
           // ピンチでの拡大と縮小は使わない。トラックパッドのピンチはホイールのイベントとして届くので、scrollZoom も止める
           touchZoomRotate={false}
           scrollZoom={false}
+          // ドラッグでの移動と、Shift を押しながらのドラッグで囲んだ範囲への拡大も使わない
+          dragPan={false}
+          boxZoom={false}
           // タップは使う側の操作に使うので、ダブルタップでの拡大は止める
           doubleClickZoom={false}
           attributionControl={false}
