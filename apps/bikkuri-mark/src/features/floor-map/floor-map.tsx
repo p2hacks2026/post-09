@@ -7,18 +7,8 @@ import { useMemo, type ReactNode, type Ref } from 'react'
 import { cn } from '@app/lib/utils'
 import { ElevatorSlider } from './elevator-slider'
 import { themeColors } from './theme-colors'
-import { buildings, floorBounds, floorIds, floorLabels, floorPlan, roomLabelPoints, toLngLat, type FloorId } from './floors'
+import { buildings, floorBounds, floorLabels, floorPlan, roomLabelPoints, type FloorId } from './floors'
 
-const allBounds = (() => {
-  const each = floorIds.map(floorBounds)
-  const margin = toLngLat(40, 40)
-  return [
-    Math.min(...each.map((b) => b[0])) - margin[0],
-    Math.min(...each.map((b) => b[1])) - margin[1],
-    Math.max(...each.map((b) => b[2])) + margin[0],
-    Math.max(...each.map((b) => b[3])) + margin[1],
-  ] as [number, number, number, number]
-})()
 
 type FloorMapProps = {
   /** 表示する階 */
@@ -65,7 +55,6 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
           workerUrl={workerUrl}
           mapStyle={mapStyle}
           initialViewState={{ bounds: floorBounds(floor), fitBoundsOptions: { padding: 24 } }}
-          maxBounds={allBounds}
           maxZoom={22}
           dragRotate={false}
           pitchWithRotate={false}

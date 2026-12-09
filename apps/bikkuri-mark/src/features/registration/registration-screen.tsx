@@ -58,7 +58,7 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
   return (
     // 画面の高さに収め、スクロールを出さない。地図が残りの高さを使う
     // 画面の高さに収め、スクロールを出さない。地図が残りの高さを使う
-    <main className="mx-auto flex h-dvh max-w-md flex-col p-4">
+    <main className="flex h-dvh flex-col p-4">
       <header className="relative flex min-h-11 items-center justify-center">
         <BackButton onClick={reselectArea} inert={screen === 'area'} className={cn('absolute left-0', fade(screen !== 'area'))} />
         <StepIndicator steps={steps} completed={completed} />
