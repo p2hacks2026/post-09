@@ -70,6 +70,7 @@ pnpm dev
 | [docs/develop/error-responses.md](docs/develop/error-responses.md) | エラーの応答（problem document）の形と、場合ごとのステータス |
 | [docs/develop/lint-rules.md](docs/develop/lint-rules.md) | `pnpm lint` が確かめること |
 | [docs/develop/testing.md](docs/develop/testing.md) | どの層にどのテストを書くかと、テストの書き方 |
+| [docs/develop/routing.md](docs/develop/routing.md) | 画面のルートの足し方、パスの引数とクエリの読み方、画面の移り方 |
 | [docs/develop/storybook.md](docs/develop/storybook.md) | Storybook の起動、配信のされ方、story とデザインシステムの説明のページの足し方 |
 | [docs/develop/ci.md](docs/develop/ci.md) | GitHub Actions で実行する検査とテスト |
 | [docs/develop/deploy.md](docs/develop/deploy.md) | GitHub 連携（Workers Builds）でのデプロイの設定、デプロイの前後に確かめること |
