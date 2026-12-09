@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { isValidComment } from '@shared/entity/mark/comment'
 import { BackButton } from '@app/components/back-button'
 import { BikkuriButton } from '@app/components/bikkuri-button'
@@ -28,6 +28,17 @@ type RegistrationScreenProps = {
  */
 export function RegistrationScreen({ id }: RegistrationScreenProps) {
   const [screen, setScreen] = useState<Screen>('area')
+  const height = useKeyboardSafeHeight()
+  const buttonsRef = useRef<HTMLDivElement>(null)
+
+  // キーボードが開いて表示領域が縮んだら、びっくりボタンまで見えるように画面全体を押し上げる
+  useEffect(() => {
+    const scroll = () => {
+      if (document.activeElement instanceof HTMLTextAreaElement) buttonsRef.current?.scrollIntoView({ block: 'end' })
+    }
+    window.addEventListener('resize', scroll)
+    return () => window.removeEventListener('resize', scroll)
+  }, [])
   const [floor, setFloor] = useState<FloorId>('1')
   const [area, setArea] = useState<[number, number] | null>(null)
   const [placed, setPlaced] = useState<[number, number] | null>(null)
@@ -56,9 +67,8 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
   }
 
   return (
-    // 画面の高さに収め、スクロールを出さない。地図が残りの高さを使う
-    // 画面の高さに収め、スクロールを出さない。地図が残りの高さを使う
-    <main className="flex h-dvh flex-col p-4">
+    // 画面の高さに収め、スクロールを出さない。地図が残りの高さを使う。高さはキーボードが開いても変えない
+    <main className="flex flex-col p-4" style={{ height }}>
       <header className="relative flex min-h-11 items-center justify-center">
         <BackButton onClick={reselectArea} inert={screen === 'area'} className={cn('absolute left-0', fade(screen !== 'area'))} />
         <StepIndicator steps={steps} completed={completed} />
@@ -93,7 +103,7 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
             onChange={(e) => setComment(e.target.value)}
           />
           {/* 入力を始めたときに地図が縮まないよう、ボタンの場所は先に取っておき、入力するまで見えなくする */}
-          <div className={cn('flex justify-center gap-4', fade(comment !== ''))}>
+          <div ref={buttonsRef} className={cn('flex justify-center gap-4', fade(comment !== ''))}>
             {kinds.map((kind) => (
               <BikkuriButton key={kind} variant={kind} disabled={!isValidComment(comment)} onClick={register} />
             ))}
@@ -129,4 +139,20 @@ function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
       <div className="-mx-1 min-h-0 overflow-hidden px-1">{children}</div>
     </div>
   )
+}
+
+/**
+ * 画面の高さ（px）。キーボードを開くとレイアウトごと縮めるブラウザ（Android の Firefox など）でも、
+ * 入力中は高さを変えず、地図を縮めない。入力していないときの変化（画面の回転など）には合わせる
+ */
+function useKeyboardSafeHeight() {
+  const [height, setHeight] = useState(() => window.innerHeight)
+  useEffect(() => {
+    const update = () => {
+      if (!(document.activeElement instanceof HTMLTextAreaElement)) setHeight(window.innerHeight)
+    }
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [])
+  return height
 }

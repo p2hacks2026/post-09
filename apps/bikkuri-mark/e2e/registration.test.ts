@@ -57,3 +57,22 @@ test("ピンの画面では、階のスライダーを出さない", async ({ pa
   await expect(page.getByText("ピンを指してください")).toBeVisible();
   await expect(page.getByRole("group", { name: "階" })).toBeHidden();
 });
+
+// ソフトウェアキーボードが開くとレイアウトごと縮めるブラウザ（Android の Firefox など）を、表示領域の高さを縮めて再現する
+test("キーボードが開くと、地図を縮めずに画面全体を押し上げて、びっくりボタンを見せる", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(registerURL);
+  await selectAreaAndPlace(page);
+  await comment(page).fill("油性ペン");
+  // コメントの欄が広がる動きの間は地図の高さが変わるので、止まってから測る
+  let before = 0;
+  await expect(async () => {
+    const height = (await map(page).boundingBox())?.height ?? 0;
+    await page.waitForTimeout(100);
+    expect((await map(page).boundingBox())?.height).toBe(height);
+    before = height;
+  }).toPass();
+  await page.setViewportSize({ width: 390, height: 500 });
+  await expect(page.getByRole("button", { name: "かいけつして" })).toBeInViewport();
+  await expect.poll(async () => (await map(page).boundingBox())?.height).toBe(before);
+});
