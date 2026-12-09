@@ -11,6 +11,7 @@ import { floorBounds, toLngLat, toMeters, type FloorId } from './floors'
 const AREA_RADIUS = 10
 const AREA_OPACITY = 0.35
 const FADE_MS = 200
+const FLOOR_PADDING = { padding: 24, duration: 300 }
 
 const emptyArea: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
@@ -47,7 +48,7 @@ type PlacementMapProps = {
 /**
  * シールを貼った位置に「！」を置く地図（#6）。
  * 1 回目のタップで、拡大する範囲を拡大の動きの間だけ丸で示してそこへ拡大し、そのあとのタップで「！」を置く。
- * 状態は使う側が持つ。area を null に戻すと、階の全体の表示に戻る
+ * 状態は使う側が持つ。area を null に戻すと、階の全体の表示に戻る。拡大する前は、地図の大きさが変わっても階の範囲がすべて見える
  */
 export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange, onPlace, className }: PlacementMapProps) {
   const mapRef = useRef<MapRef>(null)
@@ -61,7 +62,7 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
     if (!map) return
     moving.current = true
     if (area) map.fitBounds(areaBounds(area), { padding: 48, duration: 400 })
-    else map.fitBounds(floorBounds(floor), { padding: 24, duration: 300 })
+    else map.fitBounds(floorBounds(floor), FLOOR_PADDING)
   }, [floor, area])
 
   const tap = (e: MapLayerMouseEvent) => {
@@ -84,6 +85,10 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
       onMoveEnd={() => {
         moving.current = false
         setShowArea(false)
+      }}
+      // 拡大する前は、画面の幅が変わっても階の範囲がすべて見えるよう、収め直す
+      onResize={() => {
+        if (!area) mapRef.current?.fitBounds(floorBounds(floor), { ...FLOOR_PADDING, duration: 0 })
       }}
       mapRef={mapRef}
       className={className}
