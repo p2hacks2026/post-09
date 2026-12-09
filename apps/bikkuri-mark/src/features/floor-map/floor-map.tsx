@@ -10,6 +10,19 @@ import { themeColors } from './theme-colors'
 import { buildings, floorBounds, floorLabels, floorPlan, roomLabelPoints, type FloorId } from './floors'
 
 
+const FLOOR_MARGIN = 24
+/** 地図の右端に重ねたスライダーが占める幅（px）。スライダーの幅 48px と、右の余白 8px */
+const SLIDER_SPACE = 48 + 8
+
+/**
+ * 階の全体を地図に収めるときの余白。スライダーを出しているときは、図面がその下に入らないよう右を広げる。
+ * @param showFloorSlider 階のスライダーを出しているか
+ * @returns fitBounds の padding
+ */
+export function floorPadding(showFloorSlider: boolean) {
+  return { top: FLOOR_MARGIN, bottom: FLOOR_MARGIN, left: FLOOR_MARGIN, right: FLOOR_MARGIN + (showFloorSlider ? SLIDER_SPACE : 0) }
+}
+
 type FloorMapProps = {
   /** 表示する階 */
   floor: FloorId
@@ -54,7 +67,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
           ref={mapRef}
           workerUrl={workerUrl}
           mapStyle={mapStyle}
-          initialViewState={{ bounds: floorBounds(floor), fitBoundsOptions: { padding: 24 } }}
+          initialViewState={{ bounds: floorBounds(floor), fitBoundsOptions: { padding: floorPadding(showFloorSlider) } }}
           maxZoom={22}
           dragRotate={false}
           pitchWithRotate={false}
@@ -101,18 +114,16 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
           </Source>
           {children}
         </Map>
-      </div>
-      {/* 出し入れするときは幅を補間し、地図の幅が滑らかに変わるようにする */}
-      <div
-        inert={!showFloorSlider}
-        className={cn(
-          'grid transition-[grid-template-columns,opacity,visibility] duration-300 ease-out motion-reduce:transition-none',
-          showFloorSlider ? 'visible grid-cols-[1fr] opacity-100' : 'invisible grid-cols-[0fr] opacity-0',
-        )}
-      >
-        {/* 余白は縮める枠ではなく中に置く。枠に置くと、幅を 0 にしても余白の分が残る */}
-        <div className="flex min-w-0 items-center overflow-hidden">
-          <ElevatorSlider groups={buildings} labels={floorLabels} value={floor} onChange={onFloorChange} className="pr-1 pl-3" />
+        {/* 地図の右端に重ねる。図面がスライダーの下に入らないよう、階の全体を収めるときは右に余白を空ける（floorPadding） */}
+        <div
+          inert={!showFloorSlider}
+          className={cn(
+            'absolute inset-y-0 right-0 flex items-center pr-2',
+            'transition-[opacity,visibility] duration-300 motion-reduce:transition-none',
+            showFloorSlider ? 'visible opacity-100' : 'invisible opacity-0',
+          )}
+        >
+          <ElevatorSlider groups={buildings} labels={floorLabels} value={floor} onChange={onFloorChange} />
         </div>
       </div>
     </div>

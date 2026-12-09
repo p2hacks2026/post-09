@@ -2,7 +2,7 @@ import { Layer, Marker, Source, type MapRef } from '@vis.gl/react-maplibre'
 import type { Feature, FeatureCollection, Polygon } from 'geojson'
 import type { MapLayerMouseEvent } from 'maplibre-gl'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { FloorMap } from './floor-map'
+import { FloorMap, floorPadding } from './floor-map'
 import { FloorPin, PIN_DOT_SIZE } from './floor-pin'
 import { themeColors } from './theme-colors'
 import { floorBounds, toLngLat, toMeters, type FloorId } from './floors'
@@ -11,7 +11,6 @@ import { floorBounds, toLngLat, toMeters, type FloorId } from './floors'
 const AREA_RADIUS = 10
 const AREA_OPACITY = 0.35
 const FADE_MS = 200
-const FLOOR_PADDING = { padding: 24, duration: 300 }
 
 const emptyArea: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
@@ -52,7 +51,7 @@ type PlacementMapProps = {
  * 1 回目のタップで、拡大する範囲を拡大の動きの間だけ丸で示してそこへ拡大し、そのあとのタップで「！」を置く。
  * 状態は使う側が持つ。area を null に戻すと、階の全体の表示に戻る。拡大する前は、地図の大きさが変わっても階の範囲がすべて見える
  */
-export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange, onPlace, showFloorSlider, className }: PlacementMapProps) {
+export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange, onPlace, showFloorSlider = true, className }: PlacementMapProps) {
   const mapRef = useRef<MapRef>(null)
   const moving = useRef(false)
   const [showArea, setShowArea] = useState(false)
@@ -64,8 +63,8 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
     if (!map) return
     moving.current = true
     if (area) map.fitBounds(areaBounds(area), { padding: 48, duration: 400 })
-    else map.fitBounds(floorBounds(floor), FLOOR_PADDING)
-  }, [floor, area])
+    else map.fitBounds(floorBounds(floor), { padding: floorPadding(showFloorSlider), duration: 300 })
+  }, [floor, area, showFloorSlider])
 
   const tap = (e: MapLayerMouseEvent) => {
     // ダブルタップでは click が 2 回起きる。拡大の途中のタップで「！」を置かないよう、受け付けない
@@ -90,7 +89,7 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
       }}
       // 拡大する前は、画面の幅が変わっても階の範囲がすべて見えるよう、収め直す
       onResize={() => {
-        if (!area) mapRef.current?.fitBounds(floorBounds(floor), { ...FLOOR_PADDING, duration: 0 })
+        if (!area) mapRef.current?.fitBounds(floorBounds(floor), { padding: floorPadding(showFloorSlider), duration: 0 })
       }}
       mapRef={mapRef}
       showFloorSlider={showFloorSlider}
