@@ -67,10 +67,12 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
           dragRotate={false}
           pitchWithRotate={false}
           touchPitch={false}
+          // ピンチでの拡大と縮小は使わない。トラックパッドのピンチはホイールのイベントとして届くので、scrollZoom も止める
+          touchZoomRotate={false}
+          scrollZoom={false}
           // タップは使う側の操作に使うので、ダブルタップでの拡大は止める
           doubleClickZoom={false}
           attributionControl={false}
-          onLoad={(e) => e.target.touchZoomRotate.disableRotation()}
           // exactOptionalPropertyTypes のため、渡されていない関数は props に入れない
           {...(onMoveEnd && { onMoveEnd })}
           {...(onResize && { onResize })}
