@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { isValidComment } from '@shared/entity/mark/comment'
+import { markKinds } from '@shared/entity/mark/mark'
 import { BackButton } from '@app/components/back-button'
 import { BikkuriButton } from '@app/components/bikkuri-button'
 import { StepIndicator } from '@app/components/step-indicator'
@@ -10,7 +11,6 @@ import { PlacementMap } from '@app/features/floor-map/placement-map'
 import { cn } from '@app/lib/utils'
 
 const steps = ['エリア', 'ピン', 'コメント'] as const
-const kinds = ['abunai', 'kaiketsu'] as const satisfies readonly ComponentProps<typeof BikkuriButton>['variant'][]
 
 /** 「！」を置いてから、コメントの画面に移るまでの時間（ms）。置いた位置を見せてから移る */
 const PLACE_DELAY = 800
@@ -106,7 +106,7 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
           />
           {/* 入力を始めたときに地図が縮まないよう、ボタンの場所は先に取っておき、入力するまで見えなくする */}
           <div ref={buttonsRef} className={cn('flex justify-center gap-4', fade(comment !== ''))}>
-            {kinds.map((kind) => (
+            {markKinds.map((kind) => (
               <BikkuriButton key={kind} variant={kind} disabled={!isValidComment(comment)} onClick={register} />
             ))}
           </div>
