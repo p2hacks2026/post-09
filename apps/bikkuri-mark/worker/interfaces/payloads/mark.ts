@@ -30,8 +30,8 @@ export const markPayload = z
     }),
     position: z.tuple([z.number(), z.number()]).openapi({
       description:
-        "図面上の位置 [x, y]。図面（`src/features/floor-map/floors.ts`）の座標で、単位はメートル。x は図面の右、y は図面の上に向かって増える。緯度・経度ではない。どちらも有限の数",
-      example: [12.5, 30],
+        "図面上の位置 [x, y]。地図（`PlacementMap`）が返す座標を、画面でもサーバーでも変換せずに使う。図面は `src/features/floor-map/floors.ts` の `toLngLat` で地図の座標に置いており、実在の場所の緯度・経度とは対応しない。どちらも有限の数",
+      example: [0.0001, 0.0002],
     }),
     kind: z.enum(markKinds).openapi({
       description: "びっくりの種類。`abunai` は「危ないよ」、`kaiketsu` は「かいけつして」",

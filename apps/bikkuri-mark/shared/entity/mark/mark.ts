@@ -13,7 +13,7 @@ export const MAX_ID_LENGTH = 256;
 export interface Mark {
   id: string;
   floor: FloorId;
-  /** 図面上の位置 [x, y]（メートル）。緯度・経度ではない */
+  /** 図面上の位置 [x, y]。地図で選んだ位置の座標で、実在の緯度・経度とは対応しない */
   position: [number, number];
   kind: MarkKind;
   comment: string;
