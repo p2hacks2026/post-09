@@ -101,6 +101,30 @@ export function floorBounds(level: FloorId): [number, number, number, number] {
   return [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)]
 }
 
+/**
+ * 階が属する棟の番号（buildings の添字）
+ * @param level 階
+ * @returns 棟の番号
+ */
+export function buildingOf(level: FloorId): number {
+  return buildings.findIndex((floors) => (floors as readonly FloorId[]).includes(level))
+}
+
+/**
+ * 棟のすべての階を合わせて囲む範囲 [西, 南, 東, 北]
+ * @param building 棟の番号（buildings の添字）
+ * @returns 範囲
+ */
+export function buildingBounds(building: number): [number, number, number, number] {
+  const all = (buildings[building] ?? []).map(floorBounds)
+  return [
+    Math.min(...all.map((b) => b[0])),
+    Math.min(...all.map((b) => b[1])),
+    Math.max(...all.map((b) => b[2])),
+    Math.max(...all.map((b) => b[3])),
+  ]
+}
+
 /** 部屋番号を描く位置。部屋ごとに、名前と階を持つ点を中心に置く */
 export const roomLabelPoints: FeatureCollection<Point, { level: FloorId; name: string }> = {
   type: 'FeatureCollection',

@@ -4,7 +4,7 @@ import type { MapLayerMouseEvent } from 'maplibre-gl'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FloorMap } from './floor-map'
 import { floorPadding } from './floor-padding'
-import { FloorPin, PIN_DOT_SIZE } from './floor-pin'
+import { FloorPin, STICKER_SIZE } from './floor-pin'
 import { themeColors } from './theme-colors'
 import { floorBounds, toLngLat, toMeters, type FloorId } from './floors'
 
@@ -113,8 +113,8 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
           longitude={placed[0]}
           latitude={placed[1]}
           anchor="bottom"
-          // 点の半径だけ下げ、点の中心を座標に合わせる
-          offset={[0, PIN_DOT_SIZE / 2]}
+          // シールの丸の半径だけ下げ、丸の中心を座標に合わせる
+          offset={[0, STICKER_SIZE / 2]}
         >
           <FloorPin label="置いたびっくり" />
         </Marker>

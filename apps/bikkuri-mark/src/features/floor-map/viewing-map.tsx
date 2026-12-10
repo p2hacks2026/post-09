@@ -1,0 +1,140 @@
+import { Marker, type MapRef } from '@vis.gl/react-maplibre'
+import { useEffect, useRef } from 'react'
+import type { MarkKind } from '@shared/entity/mark/mark'
+import { BikkuriMarker } from './bikkuri-marker'
+import { FloorMap } from './floor-map'
+import { floorPadding } from './floor-padding'
+import { BORDER, CLOSED_PIN_HEIGHT, OPEN_WIDTH, STICKER_SIZE } from './floor-pin'
+import { buildingBounds, buildingOf, type FloorId } from './floors'
+
+/**
+ * 地図に範囲を収めるときの余白。マーカーは座標から上に伸びるので、図面の上端のマーカーが閉じたまま地図の上にはみ出さないよう、
+ * 上の余白を閉じた形の高さの分だけ広げる
+ */
+const padding = { ...floorPadding(true), top: floorPadding(true).top + CLOSED_PIN_HEIGHT }
+
+/** 開いたマーカーを地図に収めるときに、地図の端から空ける幅（px） */
+const OPEN_MARGIN = 8
+
+/**
+ * 範囲が、枠から余白を除いた内側からはみ出す量。はみ出さなければ 0、手前にはみ出すと負になる
+ * @param start 範囲の始まり（px）
+ * @param end 範囲の終わり（px）
+ * @param frameStart 枠の始まり（px）
+ * @param frameEnd 枠の終わり（px）
+ * @returns はみ出す量（px）
+ */
+function overflow(start: number, end: number, frameStart: number, frameEnd: number) {
+  if (start < frameStart + OPEN_MARGIN) return start - (frameStart + OPEN_MARGIN)
+  if (end > frameEnd - OPEN_MARGIN) return end - (frameEnd - OPEN_MARGIN)
+  return 0
+}
+
+/**
+ * 開いたマーカーは上と左右に広がり、地図の端では切れてコメントが読めなくなるので、地図を動かして収める。
+ * 四角は広がる途中なので、画面の上の今の大きさは使わず、広がり終えたときの大きさを、中身の高さと開いた幅から計算する。
+ * こうすると、四角が広がるのと同時に地図を動かせる
+ * @param map 地図
+ * @param marker 開いたマーカーの要素
+ */
+function fitInside(map: MapRef | null, marker: HTMLElement | null) {
+  const body = marker?.querySelector<HTMLElement>('[data-pin-body]')
+  const content = marker?.querySelector<HTMLElement>('[data-pin-content]')
+  if (!map || !marker || !body || !content) return
+  const frame = map.getContainer().getBoundingClientRect()
+  const now = marker.getBoundingClientRect()
+  // シールの丸の位置と、四角の中心の位置は、広げても変わらない。変わるのは四角の幅と高さだけ
+  const center = (now.left + now.right) / 2
+  const openHeight = content.offsetHeight + BORDER * 2
+  const box = {
+    left: center - OPEN_WIDTH / 2,
+    right: center + OPEN_WIDTH / 2,
+    top: now.bottom - (now.height - body.offsetHeight) - openHeight,
+    bottom: now.bottom,
+  }
+  const dx = overflow(box.left, box.right, frame.left, frame.right)
+  const dy = overflow(box.top, box.bottom, frame.top, frame.bottom)
+  if (dx !== 0 || dy !== 0) map.panBy([dx, dy], { duration: 300 })
+}
+
+/** 地図に表示する、登録されたびっくり */
+export type ViewingMark = {
+  id: string
+  floor: FloorId
+  /** [経度, 緯度] */
+  position: [number, number]
+  kind: MarkKind
+  comment: string
+}
+
+type ViewingMapProps = {
+  /** 表示する階 */
+  floor: FloorId
+  /** 表示するびっくり。表示中の階のものだけを地図に置く */
+  marks: ViewingMark[]
+  /** 開いているびっくりの ID。null ならどれも開いていない */
+  openId: string | null
+  /** スライダーで階を選んだときに呼ぶ */
+  onFloorChange: (floor: FloorId) => void
+  /** マーカーを開いたときはその ID を、閉じたときは null を渡す */
+  onOpenChange: (id: string | null) => void
+  className?: string
+}
+
+/**
+ * 登録されたびっくりを見る地図（#10）。マーカーをタップすると開いてコメントを表示し、同時に開けるのは 1 つ。
+ * 状態は使う側が持つ。階をスライダーで切り替えると、開いていたマーカーを閉じる
+ */
+export function ViewingMap({ floor, marks, openId, onFloorChange, onOpenChange, className }: ViewingMapProps) {
+  const mapRef = useRef<MapRef>(null)
+  const openRef = useRef<HTMLDivElement>(null)
+  // 同じ棟の中で階を切り替えても地図が動かないよう、階ではなく棟のすべての階を合わせた範囲に収める。棟をまたいだときだけ動かす
+  const building = buildingOf(floor)
+
+  useEffect(() => {
+    mapRef.current?.fitBounds(buildingBounds(building), { padding, duration: 300 })
+  }, [building])
+
+  // 初期表示で開いているときは、地図の初期化が終わる前に測っても位置が定まっていないので、onLoad でも収める
+  useEffect(() => {
+    fitInside(mapRef.current, openRef.current)
+  }, [openId])
+
+  return (
+    <FloorMap
+      floor={floor}
+      onFloorChange={(next) => {
+        onFloorChange(next)
+        onOpenChange(null)
+      }}
+      onLoad={() => fitInside(mapRef.current, openRef.current)}
+      onResize={() => mapRef.current?.fitBounds(buildingBounds(building), { padding, duration: 0 })}
+      mapRef={mapRef}
+      bounds={buildingBounds(building)}
+      padding={padding}
+      className={className}
+    >
+      {marks
+        .filter((mark) => mark.floor === floor)
+        .map((mark) => {
+          const open = mark.id === openId
+          return (
+            <Marker
+              key={mark.id}
+              longitude={mark.position[0]}
+              latitude={mark.position[1]}
+              anchor="bottom"
+              // シールの丸の半径だけ下げ、丸の中心を座標に合わせる
+              offset={[0, STICKER_SIZE / 2]}
+              // 開いたマーカーがほかのマーカーの下に隠れないよう、前に出す
+              style={{ zIndex: open ? 1 : 0 }}
+            >
+              <div ref={open ? openRef : undefined}>
+                <BikkuriMarker kind={mark.kind} comment={mark.comment} open={open} onToggle={() => onOpenChange(open ? null : mark.id)} />
+              </div>
+            </Marker>
+          )
+        })}
+    </FloorMap>
+  )
+}

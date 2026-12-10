@@ -1,6 +1,6 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Layer, Map, Source, type MapRef } from '@vis.gl/react-maplibre'
-import type { MapLayerMouseEvent, StyleSpecification } from 'maplibre-gl'
+import type { MapLayerMouseEvent, PaddingOptions, StyleSpecification } from 'maplibre-gl'
 // Vite では maplibre-gl がワーカーのファイルを見つけられないので、URL を渡す（docs/notes/floor-map/maplibre-findings.md の 2）
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useMemo, type ReactNode, type Ref } from 'react'
@@ -18,6 +18,8 @@ type FloorMapProps = {
   onFloorChange: (floor: FloorId) => void
   /** 地図をタップしたときに呼ぶ */
   onTap?: ((e: MapLayerMouseEvent) => void) | undefined
+  /** 地図の初期化が終わり、初期表示の位置に収まったときに呼ぶ */
+  onLoad?: (() => void) | undefined
   /** 拡大や移動が終わったときに呼ぶ */
   onMoveEnd?: (() => void) | undefined
   /** 地図の大きさが変わったとき（画面の幅が変わったときなど）に呼ぶ */
@@ -26,6 +28,10 @@ type FloorMapProps = {
   mapRef?: Ref<MapRef> | undefined
   /** 地図の上に重ねるもの（ピン、レイヤーなど） */
   children?: ReactNode
+  /** 初期表示で地図に収める範囲 [西, 南, 東, 北]。既定は表示する階の範囲 */
+  bounds?: [number, number, number, number] | undefined
+  /** 階の全体を収めるときの余白。既定は floorPadding(showFloorSlider) */
+  padding?: PaddingOptions | undefined
   /** false にすると階のスライダーを出さず、地図だけを表示する。既定は true */
   showFloorSlider?: boolean | undefined
   className?: string | undefined
@@ -35,7 +41,7 @@ type FloorMapProps = {
  * 8 つの階の図面を表示し、エレベーターのスライダーで階を切り替える地図。
  * 登録用マップ（#6）と閲覧用マップ（#10）が共通で使い、タップしたときの動きは使う側が決める
  */
-export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, mapRef, children, showFloorSlider = true, className }: FloorMapProps) {
+export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onResize, mapRef, children, bounds, padding, showFloorSlider = true, className }: FloorMapProps) {
   const colors = useMemo(() => themeColors(), [])
 
   const mapStyle = useMemo<StyleSpecification>(
@@ -55,7 +61,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
           ref={mapRef}
           workerUrl={workerUrl}
           mapStyle={mapStyle}
-          initialViewState={{ bounds: floorBounds(floor), fitBoundsOptions: { padding: floorPadding(showFloorSlider) } }}
+          initialViewState={{ bounds: bounds ?? floorBounds(floor), fitBoundsOptions: { padding: padding ?? floorPadding(showFloorSlider) } }}
           maxZoom={22}
           dragRotate={false}
           pitchWithRotate={false}
@@ -70,6 +76,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
           doubleClickZoom={false}
           attributionControl={false}
           // exactOptionalPropertyTypes のため、渡されていない関数は props に入れない
+          {...(onLoad && { onLoad })}
           {...(onMoveEnd && { onMoveEnd })}
           {...(onResize && { onResize })}
           {...(onTap && { onClick: onTap })}
