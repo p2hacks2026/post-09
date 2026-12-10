@@ -3,8 +3,23 @@ import { expect, test, type Page } from "@playwright/test";
 // 閲覧画面はスマートフォンで使う
 test.use({ viewport: { width: 390, height: 844 } });
 
-// びっくりは API の代わりに、閲覧画面のサンプル（src/features/viewing/viewing-screen.tsx）を使う。
-// 1 階には危ないよの pen と、かいけつしての door がある
+// 地図の座標は、図面の座標（メートル）を経度と緯度にしたもの（src/features/floor-map/floors.ts の toLngLat）
+const EARTH_RADIUS = 6378137;
+const at = (x: number, y: number) => [x, y].map((m) => (m / EARTH_RADIUS) * (180 / Math.PI));
+
+// GET /api/v1/marks は、この一覧を返すようにする。1 階には危ないよの pen と、かいけつしての door がある
+const marks = [
+  { id: "pen", floor: "1", position: at(35, 16), kind: "abunai", comment: "油性ペンが置きっぱなしで、キャップが外れている" },
+  { id: "door", floor: "1", position: at(94, 4), kind: "kaiketsu", comment: "ドアが重くて開けにくい" },
+  { id: "stairs", floor: "2", position: at(59, 20), kind: "kaiketsu", comment: "照明が暗くて、夜は足元がほとんど見えない" },
+  { id: "shelf", floor: "6", position: at(180, 20), kind: "abunai", comment: "棚の上の段ボールが今にも落ちそう" },
+  { id: "exit", floor: "R", position: at(165, 20), kind: "kaiketsu", comment: "非常口の案内の明かりが消えている" },
+];
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/v1/marks", (route) => route.fulfill({ json: { marks } }));
+});
+
 const floorButton = (page: Page, label: string) =>
   page.getByRole("group", { name: "階" }).getByRole("button", { name: label, exact: true });
 const marker = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -116,4 +131,12 @@ test("mark で開いたマーカーの四角は、コメントが収まる高さ
     const [box, text] = await Promise.all([pin.boundingBox(), comment.boundingBox()]);
     return box && text ? box.height >= text.height : false;
   }).toBe(true);
+});
+
+test("シールの一覧を取得できないと、/errors/unavailable に移る", async ({ page }) => {
+  await page.route("**/api/v1/marks", (route) =>
+    route.fulfill({ status: 500, contentType: "application/problem+json", json: { type: "about:blank", title: "Internal Server Error", status: 500 } }),
+  );
+  await page.goto("/");
+  await expect(page).toHaveURL("/errors/unavailable");
 });
