@@ -1,0 +1,38 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as InlineMessageStories from './inline-message.stories'
+
+<Meta of={InlineMessageStories} />
+
+# InlineMessage
+
+インラインメッセージは、操作した要素の近くに、操作の失敗を 1 行で伝えるコンポーネントです。
+
+<Canvas of={InlineMessageStories.Default} />
+
+## 使い方
+
+- 失敗した操作のボタンのすぐ上に置く。
+- メッセージがないときも 1 行分の場所を取る。メッセージを出してもほかの要素の位置を変えず、押そうとしていたボタンがずれないようにする。
+- メッセージは 1 行に収める。
+
+<Canvas of={InlineMessageStories.Empty} />
+
+## アクセシビリティ
+
+- `role="alert"` の要素をメッセージがないときも置いておき、メッセージを出したときに読み上げさせる。
+- 先頭のアイコンは飾りで、読み上げない。
+
+## 実装
+
+- `message` が `null` のときは、アイコンも文字も出さない。
+- `p` 要素の props を `children` 以外すべて受け取り、そのまま渡す。
+
+### 寸法と色
+
+| 項目 | 値 |
+|---|---|
+| 高さ | 最小 24px |
+| 文字 | 14px、`--foreground` |
+| アイコン | 直径 20px の円。背景 `--foreground`、「！」は `--background` |
+
+<Controls of={InlineMessageStories.Default} />

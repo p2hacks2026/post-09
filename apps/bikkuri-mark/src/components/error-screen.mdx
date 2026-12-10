@@ -1,0 +1,37 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as ErrorScreenStories from './error-screen.stories'
+
+<Meta of={ErrorScreenStories} />
+
+# ErrorScreen
+
+エラー画面は、画面全体を使って、続けられないエラーを伝えるコンポーネントです。
+
+<Canvas of={ErrorScreenStories.Default} />
+
+## 使い方
+
+- 利用者がその画面でこれ以上操作できないときに使う。送り直せるなど、その場で続けられる失敗には [InlineMessage](?path=/docs/ui-inlinemessage--docs) を使う。
+- 見出しで何が起きたかを伝え、説明で見出しを補う。説明では見出しを言い直さない。
+- 次の操作のリンクを 1 つ置く。
+
+## アクセシビリティ
+
+- 見出しは `h1`。
+- 先頭の「！」は飾りで、読み上げない。
+
+## 実装
+
+- `action` には、ルーターの `Link` などのリンクの要素を 1 つ渡す。ボタンの形の見た目はこのコンポーネントが付ける。
+- `main` 要素の props を `children` と `title` 以外すべて受け取り、そのまま渡す。
+
+### 寸法と色
+
+| 項目 | 値 |
+|---|---|
+| 「！」 | 60px、太字 |
+| 見出し | 20px、太字 |
+| 説明 | 14px |
+| リンク | 線の太さ 2px。背景 `--foreground`、文字 `--background` |
+
+<Controls of={ErrorScreenStories.Default} />
