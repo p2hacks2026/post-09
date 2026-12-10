@@ -8,11 +8,11 @@ const storyURL = "/storybook/iframe.html?id=ui-viewingmap--default&viewMode=stor
 const marker = (page: Page, name: string) => page.getByRole("button", { name });
 const pen = (page: Page) => page.getByText("ホワイトボードの横に油性ペンが置いてある");
 const door = (page: Page) => page.getByText("ドアが重くて開けにくい");
-// 開いたマーカーの四角（コメントの親）が、枠の線も含めて地図の中にあることを確かめる
+// 開いたマーカーの四角が、枠の線も含めて地図の中にあることを確かめる。コメントの親は中身を並べる要素で、その親が四角
 async function expectInsideMap(page: Page, comment: Locator) {
   const map = page.getByRole("region", { name: "Map" });
   await expect(async () => {
-    const box = await comment.locator("..").boundingBox();
+    const box = await comment.locator("../..").boundingBox();
     const mapBox = await map.boundingBox();
     if (!box || !mapBox) throw new Error("見つからない");
     expect(box.x).toBeGreaterThanOrEqual(mapBox.x);
@@ -69,3 +69,31 @@ test("初期表示で開いているマーカーのコメントが、地図の�
   await page.goto(`${storyURL}&args=openId:pen`);
   await expectInsideMap(page, pen(page));
 });
+
+// 地図を動かす量は、開いたあとの四角の高さから決める。高さを見誤ると、四角が地図からはみ出すか、地図を動かしすぎる。
+// 高さの違うコメントを図面の上端で開き、はみ出すものだけを、はみ出した分だけ動かすことを確かめる
+for (const [length, char] of [[20, "う"], [70, "い"], [120, "え"], [140, "あ"]] as const) {
+  test(`図面の上端で ${length} 字のマーカーを開くと、四角が地図に収まり、地図を動かしすぎない`, async ({ page }) => {
+    await page.goto("/storybook/iframe.html?id=ui-viewingmap--top-edge&viewMode=story");
+    const comment = page.getByText(char.repeat(length));
+    // 同じ種類のマーカーが並ぶので、コメントを指すボタンで選ぶ
+    const button = page.locator(`button[aria-controls="${await comment.getAttribute("id")}"]`);
+    const bottomBefore = await bottomOf(button);
+    await button.click();
+    await expectInsideMap(page, comment);
+    const map = page.getByRole("region", { name: "Map" });
+    // 地図は 300ms かけて動くので、動き終わるまで測り直す
+    await expect(async () => {
+      const mapTop = (await map.boundingBox())?.y ?? 0;
+      const boxTop = (await comment.locator("../..").boundingBox())?.y ?? 0;
+      if (Math.abs((await bottomOf(button)) - bottomBefore) < 0.5) expect(boxTop - mapTop).toBeGreaterThanOrEqual(8);
+      else expect(boxTop - mapTop).toBeCloseTo(8, 0);
+    }).toPass({ timeout: 5000 });
+  });
+}
+
+async function bottomOf(locator: Locator) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("見つからない");
+  return box.y + box.height;
+}

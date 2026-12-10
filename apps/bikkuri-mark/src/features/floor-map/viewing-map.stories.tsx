@@ -57,3 +57,18 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+/**
+ * 図面の上端に、高さの違うコメントのびっくりを並べる。開いた四角が地図の上にはみ出すときだけ、はみ出した分だけ地図を動かす。
+ * スマートフォンの幅では、20 字と 70 字ははみ出さず、120 字と 140 字ははみ出す（はみ出す量が違う）
+ */
+export const TopEdge: Story = {
+  args: {
+    marks: [
+      { id: 'short', floor: '1', position: at('1', 0.15, 0.95), kind: 'abunai', comment: 'う'.repeat(20) },
+      { id: 'half', floor: '1', position: at('1', 0.38, 0.95), kind: 'abunai', comment: 'い'.repeat(70) },
+      { id: 'most', floor: '1', position: at('1', 0.62, 0.95), kind: 'abunai', comment: 'え'.repeat(120) },
+      { id: 'full', floor: '1', position: at('1', 0.85, 0.95), kind: 'abunai', comment: 'あ'.repeat(140) },
+    ],
+  },
+}
