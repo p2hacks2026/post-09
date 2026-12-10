@@ -19,7 +19,7 @@ API の仕様は Markdown の文書に書かず、ルートの定義だけで決
 ## シール
 
 - シールの NFC タグには、そのシールの ID を含む URL `/mark/<ID>` を書き込む。書き込んだ URL はあとから変えられない
-- ID はシールごとに異なる。形式はシールを発行するときに決める
+- ID はシールごとに異なるランダムな文字列で、ほかのシールの ID から推測できない。形式は API の定義の `Mark` の `id` で決める
 - スマートフォンをシールにかざすと、ブラウザで `/mark/<ID>` が開く
 
 ## シールの状態
@@ -43,7 +43,7 @@ API の仕様は Markdown の文書に書かず、ルートの定義だけで決
 | びっくりの種類 | [BikkuriButton](../../src/components/bikkuri-button.mdx) で選べる種類のいずれか |
 | コメント | びっくりの内容を説明する文 |
 
-値として許すもの（ID とコメントの字数、階と種類の値、位置の表し方）は、API の定義の `Mark`（[worker/interfaces/payloads/mark.ts](../../worker/interfaces/payloads/mark.ts)）で決める。保存のしかたは [シールのデータ](データ/シール.md) で決める。
+値として許すもの（ID の形式、コメントの字数、階と種類の値、位置の表し方）は、API の定義の `Mark`（[worker/interfaces/payloads/mark.ts](../../worker/interfaces/payloads/mark.ts)）で決める。保存のしかたは [シールのデータ](データ/シール.md) で決める。
 
 ## URL
 

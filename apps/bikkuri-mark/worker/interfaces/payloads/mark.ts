@@ -13,16 +13,16 @@ export const markIdParam = z.object({
     .max(MAX_ID_LENGTH)
     .openapi({
       param: { name: "id", in: "path" },
-      description: "シールの ID。デコードした文字列の長さを UTF-16 のコード単位で数える。大文字と小文字を区別し、正規化せずに完全一致で照合する",
-      example: "abc123",
+      description: "シールの ID。形式は `Mark` の `id` と同じ",
+      example: "k7m2x9qa4hzp",
     }),
 });
 
 export const markPayload = z
   .object({
     id: z.string().min(1).max(MAX_ID_LENGTH).openapi({
-      description: "シールの ID。シールの NFC タグに書き込んだ URL `/mark/<ID>` の `<ID>`。長さは UTF-16 のコード単位で数える",
-      example: "abc123",
+      description: "シールの ID。シールの NFC タグに書き込んだ URL `/mark/<ID>` の `<ID>`。`23456789abcdefghjkmnpqrstuvwxyz` の 31 字から選んだ 12 字",
+      example: "k7m2x9qa4hzp",
     }),
     floor: z.enum(floorIds).openapi({
       description: "階。`1`〜`5` は本部棟の 1〜5 階、`6` と `7` は研究棟の 1 階と 2 階（R6、R7）、`R` は研究棟の 3 階（RF）",
