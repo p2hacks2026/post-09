@@ -54,6 +54,6 @@ import * as BikkuriMarkerStories from './bikkuri-marker.stories'
 
 - 種類は `kind`、コメントは `comment` で渡す。`kind` は読み上げの名前にだけ使い、見た目は変えない。種類を足すときは `src/components/bikkuri-kinds.ts` に足す。
 - 開いているかは使う側が持つ。`open` で渡し、開閉の操作を受けたときは `onToggle` を呼ぶ。
-- 地図に置くときは、シールの丸の中心がびっくりの位置に来るように置く。
+- 地図に置くときは、`@vis.gl/react-maplibre` の `Marker` に、`anchor="bottom"` と `offset={[0, STICKER_SIZE / 2]}` を渡す（`STICKER_SIZE` は `floor-pin.tsx` にある）。マーカーの下端はシールの丸の下端なので、丸の半径だけ下にずらすと、丸の中心がびっくりの位置に来る。[ViewingMap](?path=/docs/ui-viewingmap--docs) もこのとおりに置いている。
 
 <Controls of={BikkuriMarkerStories.Default} />
