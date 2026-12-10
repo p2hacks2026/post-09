@@ -25,7 +25,7 @@ type PinShapeProps = {
 /**
  * 「！」の形。縦長の四角と、下の辺の右寄りから出る吹き出しの尻尾と、下のシールの丸を描く（#14 の画像）。
  * 開くと四角がテキストボックスに広がる。尻尾とシールの丸の位置は広げても変わらない。
- * 開くときは四角を 300ms で広げてから中身を 200ms で表示し、閉じるときは中身を消してから四角を縮める（登録画面の動きと同じ長さ）
+ * 動きの長さは、登録画面の欄が開く動き（300ms）とフェード（200ms）にそろえている
  */
 export function PinShape({ open = false, children, className }: PinShapeProps) {
   const contentRef = useRef<HTMLSpanElement>(null)

@@ -20,7 +20,8 @@ test("開いたマーカーのコメントは選択でき、選択しても閉�
   await page.goto("/storybook/iframe.html?id=ui-bikkurimarker--open&viewMode=story");
   const marker = page.getByRole("button", { name: "危ないよのびっくり" });
   const comment = page.getByText("油性ペンが置きっぱなしで、キャップが外れている");
-  // スマートフォンでは長押しで選ぶ。長押しと同じく、選び終えた時点で文字が選択されているドラッグで選ぶ
+  // スマートフォンでは長押しで選び、そのあとにクリックは起きない。ダブルクリックは選ぶ前に 1 回目のクリックが起きて閉じてしまうので、
+  // 長押しと同じく、クリックが起きる時点で文字が選択されているドラッグで選ぶ
   const box = await comment.boundingBox();
   if (!box) throw new Error("見つからない");
   await page.mouse.move(box.x + 2, box.y + box.height / 2);
