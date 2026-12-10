@@ -1,20 +1,14 @@
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps } from 'react'
 import { cn } from '@app/lib/utils'
-
-// 種類ごとの「！」の形は決まっていないので、どの種類も同じ「！」を表示し、下に出す名前で見分ける
-const kinds = {
-  abunai: { label: '危ないよ', mark: '！' },
-  kaiketsu: { label: 'かいけつして', mark: '！' },
-} satisfies Record<string, { label: string; mark: ReactNode }>
+import { bikkuriKinds, type BikkuriKind } from './bikkuri-kinds'
 
 type BikkuriButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
   /** びっくりの種類 */
-  variant: keyof typeof kinds
+  variant: BikkuriKind
 }
 
 /** びっくりの種類を 1 つ選んで確定するボタン */
 export function BikkuriButton({ variant, className, type = 'button', ...props }: BikkuriButtonProps) {
-  const kind = kinds[variant]
   return (
     <button
       type={type}
@@ -26,10 +20,11 @@ export function BikkuriButton({ variant, className, type = 'button', ...props }:
       )}
       {...props}
     >
+      {/* 種類ごとの「！」の形は決まっていないので、どの種類も同じ「！」を表示し、下に出す名前で見分ける */}
       <span aria-hidden="true" className="text-5xl leading-none font-bold">
-        {kind.mark}
+        ！
       </span>
-      <span className="text-xs text-muted-foreground">{kind.label}</span>
+      <span className="text-xs text-muted-foreground">{bikkuriKinds[variant]}</span>
     </button>
   )
 }
