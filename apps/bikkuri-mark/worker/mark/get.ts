@@ -1,8 +1,18 @@
-import { Effect } from "effect";
+import { Data, Effect } from "effect";
 import type { Db } from "@worker/db/client";
-import { MarkNotFoundError } from "@worker/mark/errors";
 import { findMark } from "@worker/mark/service/marks";
 
+export class MarkNotFoundError extends Data.TaggedError("MarkNotFoundError")<{
+  id: string;
+}> {}
+
+/**
+ * 1 枚のシールを取得する。
+ *
+ * @param db - D1 の Drizzle のクライアント
+ * @param id - シールの ID
+ * @returns 登録されたシールで成功する Effect。未登録なら `MarkNotFoundError` で失敗する
+ */
 export const getMark = (db: Db, id: string) => {
   return Effect.gen(function* () {
     const mark = yield* findMark(db, id);

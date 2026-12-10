@@ -4,10 +4,9 @@ import { describe, expect, it } from "vitest";
 import type { Mark } from "@shared/entity/mark/mark";
 import { createDb } from "@worker/db/client";
 import { DatabaseError } from "@worker/error/database";
-import { getMark } from "@worker/mark/get";
+import { getMark, MarkNotFoundError } from "@worker/mark/get";
 import { listMarks } from "@worker/mark/list";
-import { MarkAlreadyRegisteredError, MarkNotFoundError } from "@worker/mark/errors";
-import { registerMark } from "@worker/mark/register";
+import { MarkAlreadyRegisteredError, registerMark } from "@worker/mark/register";
 
 // 同じファイルのテストでは D1 のデータが残るので、テストごとに違う ID を使う
 // 成功したときは undefined を返す
