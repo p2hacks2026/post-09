@@ -130,8 +130,6 @@ if (res.ok) {
 - `worker/interfaces/handlers/platform.ts`
 - `worker/interfaces/handlers/platform.test.ts`
 
-画面の `src/App.tsx` のボタンもこの API を呼んでいるので、合わせて直します。
-
 ## 環境変数
 
 環境変数は `wrangler.jsonc` の `vars` に書き、`worker/interfaces/bindings.ts` の `envSchema` で検証します。`envValidation` はリクエストのたびに検証し、通らなければ API に進まずに 500 を返します。ハンドラーの `c.env` の型は `envSchema` から作られます。
