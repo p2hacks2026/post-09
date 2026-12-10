@@ -30,7 +30,7 @@ export const markPayload = z
     }),
     position: z.tuple([z.number(), z.number()]).openapi({
       description:
-        "図面上の位置 [x, y]。地図の座標で、x は地図の経度、y は緯度にあたる。図面は、東西と南北をメートルで測った平面を、原点が経度・緯度 0 度になるよう `src/features/floor-map/floors.ts` の `toLngLat` で地図に置いたもので、実在の場所とは対応しない。`PlacementMap` が返す座標は、この値になっている。どちらも有限の数",
+        "図面上の位置 [x, y]。地図の座標で、x は地図の経度、y は緯度にあたる。図面は、東西と南北をメートルで測った平面を、原点が経度・緯度 0 度になるよう `src/features/floor-map/floors.ts` の `toLngLat` で地図に置いたもので、実在の場所とは対応しない。どちらも有限の数",
       example: [0.0001, 0.0002],
     }),
     kind: z.enum(markKinds).openapi({

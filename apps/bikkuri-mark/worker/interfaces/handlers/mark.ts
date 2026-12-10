@@ -16,7 +16,6 @@ const markHandlers = {
       path: "/marks",
       tags: ["Mark API"],
       summary: "登録されたすべてのシールを取得する",
-      description: "閲覧画面がマーカーを表示するために呼ぶ。",
       responses: {
         200: {
           description: "登録されたすべてのシール。登録がなければ空の配列",
@@ -33,7 +32,6 @@ const markHandlers = {
       path: "/marks/{id}",
       tags: ["Mark API"],
       summary: "1 枚のシールを取得する",
-      description: "登録画面が、開いた時点でシールが登録済みかを確かめるために呼ぶ。未登録のシールには 404 を返す。",
       request: { params: markIdParam },
       responses: {
         200: {
@@ -53,8 +51,6 @@ const markHandlers = {
       tags: ["Mark API"],
       summary: "シールを登録する",
       description: [
-        "登録画面が、びっくりの種類のボタンを押したときに呼ぶ。登録は 1 つのシールにつき 1 回だけで、登録したシールは変更も削除もできない。",
-        "",
         "- 409 のときは、保存済みの内容を変えない",
         "- 同時に同じ ID を登録したときは、先に保存したほうに 201、保存できなかったほうに 409 を返す",
       ].join("\n"),

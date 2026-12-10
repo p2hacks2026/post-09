@@ -62,13 +62,13 @@ API の仕様は Markdown の文書に書かず、ルートの定義だけで決
 | 登録済み | `/?mark=<ID>` |
 
 - 登録が完了したら `/?mark=<ID>` に遷移する
-- `/mark/<ID>` からのリダイレクトと、登録完了後の遷移では、ブラウザの履歴を置き換える。履歴に残すと、戻る操作で元の URL に戻ったときに再びリダイレクトされ、それより前に戻れなくなる
-- `/mark/<ID>` は、サーバーが HTTP のリダイレクト（302）で返す。HTTP のリダイレクトでは `/mark/<ID>` が履歴に残らないので、上の履歴の要件を満たす。登録完了後の遷移は登録画面の中で行う
+- `/mark/<ID>` からのリダイレクトと、登録完了後の遷移では、ブラウザの履歴を置き換える
+- `/mark/<ID>` は、サーバーが HTTP のリダイレクト（302）で返す。登録完了後の遷移は登録画面の中で行う
 - リダイレクト先の `<ID>` は URL エンコードする。ID が字数の上限（API の定義の `Mark` の `id`）を超えるときは、シールの状態を確かめずに `/register/<ID>` にリダイレクトする
 
 ## API
 
-画面は次の API で、シールを読み書きする。ルートの定義は [worker/interfaces/handlers/mark.ts](../../worker/interfaces/handlers/mark.ts)、入力と応答のスキーマは [worker/interfaces/payloads/mark.ts](../../worker/interfaces/payloads/mark.ts) にある。次の表は案内で、API ごとの仕様はルートの定義で決める。
+画面がシールを読み書きする API の一覧。API ごとの仕様は、ルートの定義（[worker/interfaces/handlers/mark.ts](../../worker/interfaces/handlers/mark.ts)）と、入力と応答のスキーマ（[worker/interfaces/payloads/mark.ts](../../worker/interfaces/payloads/mark.ts)）で決める。
 
 | API | 内容 |
 |---|---|
