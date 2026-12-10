@@ -130,7 +130,7 @@ test("通信に失敗したら、ボタンの位置を変えずにメッセー�
   const before = await kindButton(page).boundingBox();
   const mapBefore = await map(page).boundingBox();
   await kindButton(page).click();
-  await expect(page.getByRole("alert")).toContainText("ネットワークにつながっているかを確かめて");
+  await expect(page.getByRole("alert")).toHaveText("登録できませんでした。電波をご確認ください");
   expect(await kindButton(page).boundingBox()).toEqual(before);
   expect(await map(page).boundingBox()).toEqual(mapBefore);
   await expect(comment(page)).toHaveValue("油性ペン");
@@ -145,6 +145,25 @@ test("409 以外のエラーなら、保存に失敗したメッセージを出�
     route.fulfill({ status: 500, contentType: "application/problem+json", json: { type: "about:blank", title: "Internal Server Error", status: 500 } }),
   );
   await kindButton(page).click();
-  await expect(page.getByRole("alert")).toContainText("時間をおいて、もう一度ボタンを押してください");
+  await expect(page.getByRole("alert")).toHaveText("登録できませんでした。後でお試しください");
   await expect(kindButton(page)).toBeEnabled();
+});
+
+// 1 行に収まらない文字は省略されて読めなくなるので、狭い画面でも省略されないことを確かめる
+test("幅 360px の画面でも、通信と保存の失敗のメッセージを省略せずに 1 行で表示する", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await fillUntilComment(page);
+  const message = page.getByRole("alert").locator("span").last();
+  const isTruncated = () => message.evaluate((el) => el.scrollWidth > el.clientWidth);
+  await page.route("**/api/v1/marks", (route) => route.abort());
+  await kindButton(page).click();
+  await expect(page.getByRole("alert")).toHaveText("登録できませんでした。電波をご確認ください");
+  expect(await isTruncated()).toBe(false);
+  await page.unroute("**/api/v1/marks");
+  await page.route("**/api/v1/marks", (route) =>
+    route.fulfill({ status: 500, contentType: "application/problem+json", json: { type: "about:blank", title: "Internal Server Error", status: 500 } }),
+  );
+  await kindButton(page).click();
+  await expect(page.getByRole("alert")).toHaveText("登録できませんでした。後でお試しください");
+  expect(await isTruncated()).toBe(false);
 });
