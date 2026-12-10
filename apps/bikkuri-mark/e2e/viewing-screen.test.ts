@@ -104,3 +104,14 @@ test("開いたマーカーが階のスライダーにかかるときは、地�
     return box && slider ? box.x + box.width <= slider.x : false;
   }).toBe(true);
 });
+
+test("mark で開いたマーカーの四角は、コメントが収まる高さに広げる", async ({ page }) => {
+  await page.goto("/?mark=pen");
+  const comment = pen(page);
+  await expect(comment).toBeVisible();
+  const pin = page.locator("[data-pin-body]", { has: comment });
+  await expect.poll(async () => {
+    const [box, text] = await Promise.all([pin.boundingBox(), comment.boundingBox()]);
+    return box && text ? box.height >= text.height : false;
+  }).toBe(true);
+});

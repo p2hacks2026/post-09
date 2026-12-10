@@ -31,10 +31,16 @@ export function PinShape({ open = false, children, className }: PinShapeProps) {
   const contentRef = useRef<HTMLSpanElement>(null)
   const [contentHeight, setContentHeight] = useState(0)
 
-  // 広げたあとの高さを決めるため、中身を開いた幅で並べて高さを測る。中身は閉じている間も置いておき、見えなくするだけにする
+  // 広げたあとの高さを決めるため、中身を開いた幅で並べて高さを測る。中身は閉じている間も置いておき、見えなくするだけにする。
+  // 地図のマーカーはページに入る前に描かれ、そのときに測ると 0 になるので、大きさが変わるたびに測り直す
   useLayoutEffect(() => {
-    if (contentRef.current) setContentHeight(contentRef.current.offsetHeight)
-  }, [children])
+    const content = contentRef.current
+    if (!content) return
+    setContentHeight(content.offsetHeight)
+    const observer = new ResizeObserver(() => setContentHeight(content.offsetHeight))
+    observer.observe(content)
+    return () => observer.disconnect()
+  }, [])
 
   const size = open ? { width: OPEN_WIDTH, height: contentHeight + BORDER * 2 } : CLOSED
 
