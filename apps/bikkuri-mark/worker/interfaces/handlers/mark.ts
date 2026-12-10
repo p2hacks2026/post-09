@@ -16,11 +16,7 @@ const markHandlers = {
       path: "/marks",
       tags: ["Mark API"],
       summary: "登録されたすべてのシールを取得する",
-      description: [
-        "閲覧画面がマーカーを表示するために呼ぶ。",
-        "",
-        "- 並び順は保証しない",
-      ].join("\n"),
+      description: "閲覧画面がマーカーを表示するために呼ぶ。",
       responses: {
         200: {
           description: "登録されたすべてのシール。登録がなければ空の配列",
