@@ -57,3 +57,17 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+/**
+ * E2E で、地図を動かす量がコメントの長さで変わることを確かめるための配置。図面の上端に、はみ出さない長さ（70 字）と、
+ * 140 字よりはみ出す量の少ない長さ（120 字）を置く。使い方の例ではないので、サイドバーには出さない（tags の !dev）
+ */
+export const TopEdge: Story = {
+  tags: ['!dev'],
+  args: {
+    marks: [
+      { id: 'half', floor: '1', position: at('1', 0.3, 0.95), kind: 'abunai', comment: 'い'.repeat(70) },
+      { id: 'most', floor: '1', position: at('1', 0.7, 0.95), kind: 'abunai', comment: 'え'.repeat(120) },
+    ],
+  },
+}
