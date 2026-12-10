@@ -33,7 +33,10 @@ type AreaFeature = Feature<Polygon, AreaProperties>
 const EARTH_RADIUS = 6378137
 const toDegrees = (meters: number) => (meters / EARTH_RADIUS) * (180 / Math.PI)
 
-/** 図面の座標（メートル。x は東、y は北）を [経度, 緯度] にする */
+/**
+ * 図面の座標（メートル。x は東、y は北）を [経度, 緯度] にする。
+ * 登録したシールの位置はこの値のまま保存しているので、式を変えると保存済みの位置がずれる
+ */
 export function toLngLat(x: number, y: number): [number, number] {
   return [toDegrees(x), toDegrees(y)]
 }
