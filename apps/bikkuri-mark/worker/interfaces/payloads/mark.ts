@@ -29,8 +29,9 @@ export const markPayload = z
       example: "1",
     }),
     position: z.tuple([z.number(), z.number()]).openapi({
-      description: "図面上の位置 [経度, 緯度]。どちらも有限の数",
-      example: [0.0001, 0.0002],
+      description:
+        "図面上の位置 [x, y]。図面（`src/features/floor-map/floors.ts`）の座標で、単位はメートル。x は図面の右、y は図面の上に向かって増える。緯度・経度ではない。どちらも有限の数",
+      example: [12.5, 30],
     }),
     kind: z.enum(markKinds).openapi({
       description: "びっくりの種類。`abunai` は「危ないよ」、`kaiketsu` は「かいけつして」",
