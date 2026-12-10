@@ -20,13 +20,15 @@ export function BikkuriMarker({ kind, comment, open, onToggle, className }: Bikk
   const commentId = useId()
   return (
     <span className={cn('relative block', className)}>
-      <PinShape>{open ? <span id={commentId}>{comment}</span> : undefined}</PinShape>
+      <PinShape open={open}>
+        <span id={commentId}>{comment}</span>
+      </PinShape>
       {/* ボタンの中に置いた文字は読み上げの名前に吸収されるので、コメントはボタンの外に置き、ボタンを形の上に重ねる */}
       <button
         type="button"
         aria-label={`${bikkuriKinds[kind]}のびっくり`}
         aria-expanded={open}
-        aria-controls={open ? commentId : undefined}
+        aria-controls={commentId}
         onClick={onToggle}
         className="absolute inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       />

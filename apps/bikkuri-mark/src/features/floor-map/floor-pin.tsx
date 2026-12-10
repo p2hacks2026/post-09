@@ -1,37 +1,76 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '@app/lib/utils'
 
 /** シールの丸の直径（px）。丸の中心がピンの座標になるよう、地図に置くときにこの半分だけ下にずらす */
 export const STICKER_SIZE = 14
 
+/** 閉じた四角の大きさ（px、枠線を含む） */
+const CLOSED = { width: 20, height: 44 }
+/** 開いた四角の幅（px、枠線を含む） */
+const OPEN_WIDTH = 224
+const BORDER = 1
+
 type PinShapeProps = {
-  /** 渡すと、四角を上と左右に広げ、その中に表示する */
+  /** true にすると、四角を上と左右に広げ、中身を表示する */
+  open?: boolean
+  /** 開いたときに四角の中に表示するもの */
   children?: ReactNode
   className?: string
 }
 
 /**
  * 「！」の形。縦長の四角と、下の辺の右寄りから出る吹き出しの尻尾と、下のシールの丸を描く（#14 の画像）。
- * 中身を渡すと四角がテキストボックスに広がる。尻尾とシールの丸の位置は広げても変わらない
+ * 開くと四角がテキストボックスに広がる。尻尾とシールの丸の位置は広げても変わらない。
+ * 開くときは四角を 300ms で広げてから中身を 200ms で表示し、閉じるときは中身を消してから四角を縮める（登録画面の動きと同じ長さ）
  */
-export function PinShape({ children, className }: PinShapeProps) {
-  const open = children !== undefined
+export function PinShape({ open = false, children, className }: PinShapeProps) {
+  const contentRef = useRef<HTMLSpanElement>(null)
+  const [contentHeight, setContentHeight] = useState(0)
+
+  // 広げたあとの高さを決めるため、中身を開いた幅で並べて高さを測る。中身は閉じている間も置いておき、見えなくするだけにする
+  useLayoutEffect(() => {
+    if (contentRef.current) setContentHeight(contentRef.current.offsetHeight)
+  }, [children])
+
+  const size = open ? { width: OPEN_WIDTH, height: contentHeight + BORDER * 2 } : CLOSED
+
   return (
     <span className={cn('flex flex-col items-center', className)}>
-      <span
-        className={cn(
-          'relative block rounded-[1.5px] border border-foreground bg-background',
-          open ? 'w-56 p-3 text-left text-sm leading-5 text-foreground wrap-anywhere' : 'h-11 w-5',
-        )}
-      >
-        {children}
+      {/* 尻尾は四角の外に描くので、四角の overflow-hidden で切れないよう、四角と同じ大きさの入れ物に置く */}
+      <span className="relative block">
+        <span
+          style={size}
+          className={cn(
+            'block overflow-hidden rounded-[1.5px] border border-foreground bg-background',
+            'transition-[width,height] duration-300 ease-out motion-reduce:transition-none',
+            // 開くときはすぐ広げ、閉じるときは中身が消えてから縮める
+            open ? 'delay-0' : 'delay-200',
+          )}
+        >
+          <span
+            ref={contentRef}
+            // 広げている間に文字が並び直さないよう、中身は開いた幅に固定する
+            style={{ width: OPEN_WIDTH - BORDER * 2 }}
+            className={cn(
+              'block p-3 text-left text-sm leading-5 text-foreground wrap-anywhere',
+              'transition-[opacity,visibility] duration-200 motion-reduce:transition-none',
+              open ? 'visible opacity-100 delay-300' : 'invisible opacity-0 delay-0',
+            )}
+          >
+            {children}
+          </span>
+        </span>
         {/*
           尻尾は左の辺が垂直で、右の辺が斜めに下の辺へ戻る三角。左の辺は四角の中心から 5.5px 右（閉じた四角の幅の約 78%）に置き、
           斜めの辺は角の丸みが始まる手前（約 92%）で下の辺に戻す。
-          top-full は下の枠線の上端なので、枠線の太さの分を背景で塗り、尻尾の付け根の枠線を隠す。
+          下の枠線に重ねて置き、枠線の太さの分を背景で塗り、尻尾の付け根の枠線を隠す。
           枠線を小数の太さにすると、ブラウザが整数に丸めて尻尾の線と食い違うので、どちらも 1px にする
         */}
-        <svg aria-hidden="true" viewBox="0 0 4 6" className="absolute top-full left-[calc(50%+5px)] h-[6px] w-[4px] overflow-visible">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 4 6"
+          className="absolute top-[calc(100%-1px)] left-[calc(50%+5px)] h-[6px] w-[4px] overflow-visible"
+        >
           <path d="M0.5 0 V5 L3.3 0.5 V0 Z" className="fill-background" />
           {/* 付け根の両側で下の枠線と重なるよう、枠線の上を左右に延ばして 1 本の折れ線にする。線の端が枠線から飛び出さない */}
           <path d="M-0.5 0.5 H0.5 V5 L3.3 0.5 H3.5" fill="none" strokeWidth={1} strokeLinejoin="miter" className="stroke-foreground" />

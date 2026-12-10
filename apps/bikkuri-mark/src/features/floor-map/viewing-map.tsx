@@ -75,9 +75,20 @@ export function ViewingMap({ floor, marks, openId, onFloorChange, onOpenChange, 
     mapRef.current?.fitBounds(floorBounds(floor), { padding: floorPadding(true), duration: 300 })
   }, [floor])
 
+  // 開いたマーカーは四角が広がる途中なので、広がり終わってから大きさを測って収める。動きを止める設定では、すぐに収める。
   // 初期表示で開いているときは、地図の初期化が終わる前に測っても位置が定まっていないので、onLoad でも収める
   useEffect(() => {
-    fitInside(mapRef.current, openRef.current)
+    const marker = openRef.current
+    if (!marker) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      fitInside(mapRef.current, marker)
+      return
+    }
+    const onEnd = (e: TransitionEvent) => {
+      if (e.propertyName === 'height') fitInside(mapRef.current, marker)
+    }
+    marker.addEventListener('transitionend', onEnd)
+    return () => marker.removeEventListener('transitionend', onEnd)
   }, [openId])
 
   return (
