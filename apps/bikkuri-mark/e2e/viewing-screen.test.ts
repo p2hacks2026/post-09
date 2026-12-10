@@ -75,3 +75,32 @@ test("開いていたマーカーの種類を隠すと、そのマーカーを�
   await filter(page, "危ないよ").click();
   await expect(marker(page, "危ないよのびっくり")).toHaveAttribute("aria-expanded", "false");
 });
+
+test("開いたマーカーは、階のスライダーの下に描く", async ({ page }) => {
+  await page.goto("/");
+  await marker(page, "かいけつしてのびっくり").click();
+  await expect(page.getByText("ドアが重くて開けにくい")).toBeVisible();
+  const box = await floorButton(page, "4").boundingBox();
+  if (!box) throw new Error("階のボタンが見つからない");
+  // ボタンの数字だけはマーカーより前に出るので、ボタンではなく、スライダーと四角の重なる順を比べる。重なっていなければ -1 になる
+  const order = await page.locator("html").evaluate((el, [x, y]) => {
+    const stack = el.ownerDocument.elementsFromPoint(x, y);
+    return {
+      slider: stack.findIndex((e) => e.getAttribute("role") === "group"),
+      pin: stack.findIndex((e) => e.hasAttribute("data-pin-body")),
+    };
+  }, [box.x + box.width / 2, box.y + box.height / 2]);
+  expect(order.pin === -1 || order.pin > order.slider).toBe(true);
+});
+
+test("開いたマーカーが階のスライダーにかかるときは、地図を動かしてスライダーの左に収める", async ({ page }) => {
+  await page.goto("/");
+  await marker(page, "かいけつしてのびっくり").click();
+  await expect(page.getByText("ドアが重くて開けにくい")).toBeVisible();
+  const slider = await page.getByRole("group", { name: "階" }).boundingBox();
+  const pin = page.locator("[data-pin-body]", { has: page.getByText("ドアが重くて開けにくい") });
+  await expect.poll(async () => {
+    const box = await pin.boundingBox();
+    return box && slider ? box.x + box.width <= slider.x : false;
+  }).toBe(true);
+});
