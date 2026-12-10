@@ -1,16 +1,19 @@
 import { createRoute } from "@hono/zod-openapi";
-import { problemResponse } from "@worker/error/problem";
+import { createDb } from "@worker/db/client";
+import type { DatabaseError } from "@worker/error/database";
+import { problem, problemResponse } from "@worker/error/problem";
 import { markIdParam, markListPayload, markPayload } from "@worker/interfaces/payloads/mark";
-import { createHandler } from "./handler";
+import { getMark } from "@worker/mark/get";
+import { listMarks } from "@worker/mark/list";
+import { registerMark } from "@worker/mark/register";
+import { createEffectHandler } from "./handler";
 
-// ルートの定義を API の仕様として先に置く（docs/spec/index.md の「文書の構成」）。
-// ハンドラーはまだ実装していないので、例外を投げて 500 を返す
-const notImplemented = () => {
-  throw new Error("未実装です");
+const logDatabaseError = (error: DatabaseError) => {
+  console.error(error.cause);
 };
 
 const markHandlers = {
-  listMarksHandler: createHandler(
+  listMarksHandler: createEffectHandler(
     createRoute({
       method: "get",
       path: "/marks",
@@ -24,9 +27,26 @@ const markHandlers = {
         500: problemResponse("保存先の読み込みに失敗した"),
       },
     }),
-    notImplemented,
+    (h) => {
+      return h
+        .input((c) => {
+          return { db: createDb(c.env.DB) };
+        })
+        .run((input) => {
+          return listMarks(input.db);
+        })
+        .onSuccess((marks, c) => {
+          return c.json({ marks }, 200);
+        })
+        .onError({
+          DatabaseError: (error, c) => {
+            logDatabaseError(error);
+            return problem(c, 500);
+          },
+        });
+    },
   ),
-  getMarkHandler: createHandler(
+  getMarkHandler: createEffectHandler(
     createRoute({
       method: "get",
       path: "/marks/{id}",
@@ -42,9 +62,29 @@ const markHandlers = {
         500: problemResponse("保存先の読み込みに失敗した"),
       },
     }),
-    notImplemented,
+    (h) => {
+      return h
+        .input((c) => {
+          return { db: createDb(c.env.DB), id: c.req.valid("param").id };
+        })
+        .run((input) => {
+          return getMark(input.db, input.id);
+        })
+        .onSuccess((mark, c) => {
+          return c.json(mark, 200);
+        })
+        .onError({
+          MarkNotFoundError: (_error, c) => {
+            return problem(c, 404);
+          },
+          DatabaseError: (error, c) => {
+            logDatabaseError(error);
+            return problem(c, 500);
+          },
+        });
+    },
   ),
-  registerMarkHandler: createHandler(
+  registerMarkHandler: createEffectHandler(
     createRoute({
       method: "post",
       path: "/marks",
@@ -66,7 +106,27 @@ const markHandlers = {
         500: problemResponse("保存先への書き込みに失敗した"),
       },
     }),
-    notImplemented,
+    (h) => {
+      return h
+        .input((c) => {
+          return { db: createDb(c.env.DB), mark: c.req.valid("json") };
+        })
+        .run((input) => {
+          return registerMark(input.db, input.mark);
+        })
+        .onSuccess((mark, c) => {
+          return c.json(mark, 201);
+        })
+        .onError({
+          MarkAlreadyRegisteredError: (_error, c) => {
+            return problem(c, 409);
+          },
+          DatabaseError: (error, c) => {
+            logDatabaseError(error);
+            return problem(c, 500);
+          },
+        });
+    },
   ),
 };
 
