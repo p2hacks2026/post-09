@@ -10,6 +10,8 @@ const floorButton = (page: Page, label: string) =>
 const marker = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const markers = (page: Page) => page.getByRole("button", { name: /のびっくり$/ });
 const pen = (page: Page) => page.getByText("油性ペンが置きっぱなしで、キャップが外れている");
+// e2e は DOM の型を読まない設定で型検査されるので、history には要素からたどる
+const historyLength = (page: Page) => page.locator("html").evaluate((el) => el.ownerDocument.defaultView?.history.length);
 
 test("mark で指定したシールの階を表示し、そのマーカーを開いておく", async ({ page }) => {
   await page.goto("/?mark=shelf");
@@ -28,13 +30,13 @@ for (const url of ["/", "/?mark=unknown"]) {
 
 test("マーカーを開くと URL を /?mark=<ID> に、閉じると / に置き換え、履歴は増やさない", async ({ page }) => {
   await page.goto("/");
-  const length = await page.evaluate(() => history.length);
+  const length = await historyLength(page);
   await marker(page, "危ないよのびっくり").click();
   await expect(page).toHaveURL("/?mark=pen");
   await pen(page).click();
   await expect(pen(page)).toBeHidden();
   await expect(page).toHaveURL("/");
-  expect(await page.evaluate(() => history.length)).toBe(length);
+  expect(await historyLength(page)).toBe(length);
 });
 
 test("階を切り替えると、開いていたマーカーを閉じて URL を / にする", async ({ page }) => {
