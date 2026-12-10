@@ -2,7 +2,9 @@
 
 ## パスとエラー
 
-API はすべて `/api/v1` の下に置きます。`wrangler.jsonc` の `assets.run_worker_first` で、`/api/` で始まるリクエストは静的ファイルより先に Worker が受け取ります。それ以外のパスは静的ファイルを返し、該当するファイルがなければ `index.html` を返します。
+API はすべて `/api/v1` の下に置きます。`wrangler.jsonc` の `assets.run_worker_first` で、`/api/` と `/mark/` で始まるリクエストは静的ファイルより先に Worker が受け取ります。それ以外のパスは静的ファイルを返し、該当するファイルがなければ `index.html` を返します。
+
+`/mark/<ID>` は API ではなく、シールの NFC タグに書き込む URL です。`worker/index.ts` が API とは別の Hono（`worker/interfaces/handlers/mark-redirect.ts`）に振り分け、画面へのリダイレクト（302）だけを返します。失敗したときも、この節の problem document ではなく、エラーページ（`/errors/unavailable`）へのリダイレクトを返します。
 
 エラーの応答は、RFC 9457 の problem document にそろえています。`Content-Type` は `application/problem+json` で、本文は次の形です。
 
