@@ -46,9 +46,9 @@ export function PinShape({ children, className }: PinShapeProps) {
 function Sticker() {
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" width={STICKER_SIZE} height={STICKER_SIZE} className="mt-[5px] overflow-visible">
-      {/* 丸の右上をまっすぐな線で切り取り、その線と、中心に向かって反った曲線のあいだを、めくれた紙の裏として塗る */}
+      {/* 丸いシールの右上を、まっすぐな折り目で手前に折り返した形。折り返した部分は、切り取った円の一部を折り目について裏返したものなので、同じ半径の円弧で描く */}
       <path d="M7.75 0.8 A7.2 7.2 0 1 0 15.2 8 Z" strokeWidth={1.2} strokeLinejoin="round" className="fill-background stroke-foreground" />
-      <path d="M7.75 0.8 L15.2 8 Q8.2 7.6 7.75 0.8 Z" className="fill-foreground" />
+      <path d="M7.75 0.8 L15.2 8 A7.2 7.2 0 0 1 7.75 0.8 Z" className="fill-foreground" />
     </svg>
   )
 }
