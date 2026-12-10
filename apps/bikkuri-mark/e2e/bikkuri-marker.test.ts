@@ -28,6 +28,7 @@ test("開いたマーカーのコメントは選択でき、選択しても閉�
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 5 });
   await page.mouse.up();
-  expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).not.toBe("");
+  // e2e の型検査には DOM の型を入れていないので、window は書かず、要素の ownerDocument から選択を取る
+  expect(await comment.evaluate((el) => el.ownerDocument.getSelection()?.toString() ?? "")).not.toBe("");
   await expect(marker).toHaveAttribute("aria-expanded", "true");
 });
