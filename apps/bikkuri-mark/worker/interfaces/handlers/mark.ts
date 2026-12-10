@@ -20,7 +20,7 @@ const markHandlers = {
         "閲覧画面がマーカーを表示するために呼ぶ。",
         "",
         "- 並び順は保証しない",
-        "- 階や種類での絞り込みはしない。クエリ文字列は読まず、付いていても無視する",
+        "- 階や種類での絞り込みはしない",
       ].join("\n"),
       responses: {
         200: {
@@ -38,11 +38,7 @@ const markHandlers = {
       path: "/marks/{id}",
       tags: ["Mark API"],
       summary: "1 枚のシールを取得する",
-      description: [
-        "登録画面が、開いた時点でシールが登録済みかを確かめるために呼ぶ。未登録のシールには 404 を返す。",
-        "",
-        "- ID が 256 字を超えるときは、保存先を読まずに 422 を返す",
-      ].join("\n"),
+      description: "登録画面が、開いた時点でシールが登録済みかを確かめるために呼ぶ。未登録のシールには 404 を返す。",
       request: { params: markIdParam },
       responses: {
         200: {
@@ -66,8 +62,6 @@ const markHandlers = {
         "",
         "- 409 のときは、保存済みの内容を変えない",
         "- 同時に同じ ID を登録したときは、先に保存したほうに 201、保存できなかったほうに 409 を返す",
-        "- 本文が形に合わないときは、同じ ID が登録済みでも、保存先を読まずに 422 を返す",
-        "- 本文のうち、形にない項目は無視する",
       ].join("\n"),
       request: {
         body: { required: true, content: { "application/json": { schema: markPayload } } },
