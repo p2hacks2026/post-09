@@ -7,8 +7,8 @@ export const STICKER_SIZE = 14
 /** 閉じた四角の大きさ（px、枠線を含む） */
 const CLOSED = { width: 20, height: 44 }
 /** 開いた四角の幅（px、枠線を含む） */
-const OPEN_WIDTH = 224
-const BORDER = 1
+export const OPEN_WIDTH = 224
+export const BORDER = 1
 
 type PinShapeProps = {
   /** true にすると、四角を上と左右に広げ、中身を表示する */
@@ -39,6 +39,7 @@ export function PinShape({ open = false, children, className }: PinShapeProps) {
       {/* 尻尾は四角の外に描くので、四角の overflow-hidden で切れないよう、四角と同じ大きさの入れ物に置く */}
       <span className="relative block">
         <span
+          data-pin-body
           style={size}
           className={cn(
             'block overflow-hidden rounded-[1.5px] border border-foreground bg-background',
@@ -49,6 +50,7 @@ export function PinShape({ open = false, children, className }: PinShapeProps) {
         >
           <span
             ref={contentRef}
+            data-pin-content
             // 広げている間に文字が並び直さないよう、中身は開いた幅に固定する
             style={{ width: OPEN_WIDTH - BORDER * 2 }}
             className={cn(

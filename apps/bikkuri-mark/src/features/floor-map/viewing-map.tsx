@@ -4,7 +4,7 @@ import type { BikkuriKind } from '@app/components/bikkuri-kinds'
 import { BikkuriMarker } from './bikkuri-marker'
 import { FloorMap } from './floor-map'
 import { floorPadding } from './floor-padding'
-import { STICKER_SIZE } from './floor-pin'
+import { BORDER, OPEN_WIDTH, STICKER_SIZE } from './floor-pin'
 import { floorBounds, type FloorId } from './floors'
 
 /** 開いたマーカーを地図に収めるときに、地図の端から空ける幅（px） */
@@ -25,14 +25,27 @@ function overflow(start: number, end: number, frameStart: number, frameEnd: numb
 }
 
 /**
- * 開いたマーカーは上と左右に広がり、地図の端では切れてコメントが読めなくなるので、地図を動かして収める
+ * 開いたマーカーは上と左右に広がり、地図の端では切れてコメントが読めなくなるので、地図を動かして収める。
+ * 四角は広がる途中なので、画面の上の大きさではなく、広がり終えたときの大きさを計算して測る。
+ * こうすると、四角が広がるのと同時に地図を動かせる
  * @param map 地図
  * @param marker 開いたマーカーの要素
  */
 function fitInside(map: MapRef | null, marker: HTMLElement | null) {
-  if (!map || !marker) return
+  const body = marker?.querySelector<HTMLElement>('[data-pin-body]')
+  const content = marker?.querySelector<HTMLElement>('[data-pin-content]')
+  if (!map || !marker || !body || !content) return
   const frame = map.getContainer().getBoundingClientRect()
-  const box = marker.getBoundingClientRect()
+  const now = marker.getBoundingClientRect()
+  // シールの丸の位置と、四角の中心の位置は、広げても変わらない。変わるのは四角の幅と高さだけ
+  const center = (now.left + now.right) / 2
+  const openHeight = content.offsetHeight + BORDER * 2
+  const box = {
+    left: center - OPEN_WIDTH / 2,
+    right: center + OPEN_WIDTH / 2,
+    top: now.bottom - (now.height - body.offsetHeight) - openHeight,
+    bottom: now.bottom,
+  }
   const dx = overflow(box.left, box.right, frame.left, frame.right)
   const dy = overflow(box.top, box.bottom, frame.top, frame.bottom)
   if (dx !== 0 || dy !== 0) map.panBy([dx, dy], { duration: 300 })
@@ -75,20 +88,9 @@ export function ViewingMap({ floor, marks, openId, onFloorChange, onOpenChange, 
     mapRef.current?.fitBounds(floorBounds(floor), { padding: floorPadding(true), duration: 300 })
   }, [floor])
 
-  // 開いたマーカーは四角が広がる途中なので、広がり終わってから大きさを測って収める。動きを止める設定では、すぐに収める。
   // 初期表示で開いているときは、地図の初期化が終わる前に測っても位置が定まっていないので、onLoad でも収める
   useEffect(() => {
-    const marker = openRef.current
-    if (!marker) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      fitInside(mapRef.current, marker)
-      return
-    }
-    const onEnd = (e: TransitionEvent) => {
-      if (e.propertyName === 'height') fitInside(mapRef.current, marker)
-    }
-    marker.addEventListener('transitionend', onEnd)
-    return () => marker.removeEventListener('transitionend', onEnd)
+    fitInside(mapRef.current, openRef.current)
   }, [openId])
 
   return (
