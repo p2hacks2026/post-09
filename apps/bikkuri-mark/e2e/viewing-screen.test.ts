@@ -1,0 +1,75 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// 閲覧画面はスマートフォンで使う
+test.use({ viewport: { width: 390, height: 844 } });
+
+// びっくりは API の代わりに、閲覧画面のサンプル（src/features/viewing/viewing-screen.tsx）を使う。
+// 1 階には危ないよの pen と、かいけつしての door がある
+const floorButton = (page: Page, label: string) =>
+  page.getByRole("group", { name: "階" }).getByRole("button", { name: label, exact: true });
+const marker = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const markers = (page: Page) => page.getByRole("button", { name: /のびっくり$/ });
+const pen = (page: Page) => page.getByText("油性ペンが置きっぱなしで、キャップが外れている");
+
+test("mark で指定したシールの階を表示し、そのマーカーを開いておく", async ({ page }) => {
+  await page.goto("/?mark=shelf");
+  await expect(floorButton(page, "R6")).toHaveAttribute("aria-pressed", "true");
+  await expect(marker(page, "危ないよのびっくり")).toHaveAttribute("aria-expanded", "true");
+});
+
+for (const url of ["/", "/?mark=unknown"]) {
+  test(`${url} では本部棟の 1 階を表示し、どのマーカーも開かない`, async ({ page }) => {
+    await page.goto(url);
+    await expect(floorButton(page, "1")).toHaveAttribute("aria-pressed", "true");
+    await expect(markers(page)).toHaveCount(2);
+    for (const m of await markers(page).all()) await expect(m).toHaveAttribute("aria-expanded", "false");
+  });
+}
+
+test("マーカーを開くと URL を /?mark=<ID> に、閉じると / に置き換え、履歴は増やさない", async ({ page }) => {
+  await page.goto("/");
+  const length = await page.evaluate(() => history.length);
+  await marker(page, "危ないよのびっくり").click();
+  await expect(page).toHaveURL("/?mark=pen");
+  await pen(page).click();
+  await expect(pen(page)).toBeHidden();
+  await expect(page).toHaveURL("/");
+  expect(await page.evaluate(() => history.length)).toBe(length);
+});
+
+test("階を切り替えると、開いていたマーカーを閉じて URL を / にする", async ({ page }) => {
+  await page.goto("/?mark=pen");
+  await expect(pen(page)).toBeVisible();
+  await floorButton(page, "2").click();
+  await expect(page).toHaveURL("/");
+  await floorButton(page, "1").click();
+  await expect(pen(page)).toBeHidden();
+});
+
+const filter = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+
+test("最初はすべての種類を表示する", async ({ page }) => {
+  await page.goto("/");
+  await expect(filter(page, "危ないよ")).toHaveAttribute("aria-pressed", "true");
+  await expect(filter(page, "かいけつして")).toHaveAttribute("aria-pressed", "true");
+  await expect(marker(page, "危ないよのびっくり")).toBeVisible();
+  await expect(marker(page, "かいけつしてのびっくり")).toBeVisible();
+});
+
+test("絞り込みのボタンを押すと、その種類のマーカーを隠し、もう一度押すと戻す", async ({ page }) => {
+  await page.goto("/");
+  await filter(page, "かいけつして").click();
+  await expect(marker(page, "かいけつしてのびっくり")).toBeHidden();
+  await expect(marker(page, "危ないよのびっくり")).toBeVisible();
+  await filter(page, "かいけつして").click();
+  await expect(marker(page, "かいけつしてのびっくり")).toBeVisible();
+});
+
+test("開いていたマーカーの種類を隠すと、そのマーカーを閉じて URL を / にする", async ({ page }) => {
+  await page.goto("/?mark=pen");
+  await expect(pen(page)).toBeVisible();
+  await filter(page, "危ないよ").click();
+  await expect(page).toHaveURL("/");
+  await filter(page, "危ないよ").click();
+  await expect(marker(page, "危ないよのびっくり")).toHaveAttribute("aria-expanded", "false");
+});
