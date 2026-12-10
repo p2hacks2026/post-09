@@ -18,6 +18,8 @@ type FloorMapProps = {
   onFloorChange: (floor: FloorId) => void
   /** 地図をタップしたときに呼ぶ */
   onTap?: ((e: MapLayerMouseEvent) => void) | undefined
+  /** 地図の初期化が終わり、初期表示の位置に収まったときに呼ぶ */
+  onLoad?: (() => void) | undefined
   /** 拡大や移動が終わったときに呼ぶ */
   onMoveEnd?: (() => void) | undefined
   /** 地図の大きさが変わったとき（画面の幅が変わったときなど）に呼ぶ */
@@ -35,7 +37,7 @@ type FloorMapProps = {
  * 8 つの階の図面を表示し、エレベーターのスライダーで階を切り替える地図。
  * 登録用マップ（#6）と閲覧用マップ（#10）が共通で使い、タップしたときの動きは使う側が決める
  */
-export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, mapRef, children, showFloorSlider = true, className }: FloorMapProps) {
+export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onResize, mapRef, children, showFloorSlider = true, className }: FloorMapProps) {
   const colors = useMemo(() => themeColors(), [])
 
   const mapStyle = useMemo<StyleSpecification>(
@@ -70,6 +72,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onMoveEnd, onResize, map
           doubleClickZoom={false}
           attributionControl={false}
           // exactOptionalPropertyTypes のため、渡されていない関数は props に入れない
+          {...(onLoad && { onLoad })}
           {...(onMoveEnd && { onMoveEnd })}
           {...(onResize && { onResize })}
           {...(onTap && { onClick: onTap })}
