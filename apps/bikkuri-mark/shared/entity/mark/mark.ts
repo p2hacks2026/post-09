@@ -6,9 +6,6 @@ export type FloorId = (typeof floorIds)[number];
 export const markKinds = ["abunai", "kaiketsu"] as const;
 export type MarkKind = (typeof markKinds)[number];
 
-/** シールの ID の最大の長さ（UTF-16 のコード単位） */
-export const MAX_ID_LENGTH = 256;
-
 /** 登録されたシール */
 export interface Mark {
   id: string;

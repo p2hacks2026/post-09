@@ -1,6 +1,7 @@
 import { z } from "@hono/zod-openapi";
 import { isValidComment } from "@shared/entity/mark/comment";
-import { floorIds, markKinds, MAX_ID_LENGTH } from "@shared/entity/mark/mark";
+import { MARK_ID_LENGTH, MARK_ID_PATTERN } from "@shared/entity/mark/id";
+import { floorIds, markKinds } from "@shared/entity/mark/mark";
 
 // コメントは書記素で 140 字まで。書記素 1 字は UTF-16 で何単位にもなりうるので、書記素で数える前に、
 // 巨大な文字列を UTF-16 の長さで断る。140 字の絵文字の組み合わせ（1 字で十数単位）が収まる大きさにする
@@ -9,8 +10,8 @@ const MAX_COMMENT_UTF16_LENGTH = 4096;
 export const markIdParam = z.object({
   id: z
     .string()
-    .min(1)
-    .max(MAX_ID_LENGTH)
+    .length(MARK_ID_LENGTH)
+    .regex(MARK_ID_PATTERN)
     .openapi({
       param: { name: "id", in: "path" },
       description: "シールの ID。形式は `Mark` の `id` と同じ",
@@ -20,7 +21,7 @@ export const markIdParam = z.object({
 
 export const markPayload = z
   .object({
-    id: z.string().min(1).max(MAX_ID_LENGTH).openapi({
+    id: z.string().length(MARK_ID_LENGTH).regex(MARK_ID_PATTERN).openapi({
       description: "シールの ID。シールの NFC タグに書き込んだ URL `/mark/<ID>` の `<ID>`。`23456789abcdefghjkmnpqrstuvwxyz` の 31 字から選んだ 12 字",
       example: "k7m2x9qa4hzp",
     }),
