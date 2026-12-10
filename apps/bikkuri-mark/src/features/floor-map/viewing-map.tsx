@@ -4,8 +4,14 @@ import type { BikkuriKind } from '@app/components/bikkuri-kinds'
 import { BikkuriMarker } from './bikkuri-marker'
 import { FloorMap } from './floor-map'
 import { floorPadding } from './floor-padding'
-import { BORDER, OPEN_WIDTH, STICKER_SIZE } from './floor-pin'
-import { floorBounds, type FloorId } from './floors'
+import { BORDER, CLOSED_PIN_HEIGHT, OPEN_WIDTH, STICKER_SIZE } from './floor-pin'
+import { buildingBounds, buildingOf, type FloorId } from './floors'
+
+/**
+ * 地図に範囲を収めるときの余白。マーカーは座標から上に伸びるので、図面の上端のマーカーが閉じたまま地図の上にはみ出さないよう、
+ * 上の余白を閉じた形の高さの分だけ広げる
+ */
+const padding = { ...floorPadding(true), top: floorPadding(true).top + CLOSED_PIN_HEIGHT }
 
 /** 開いたマーカーを地図に収めるときに、地図の端から空ける幅（px） */
 const OPEN_MARGIN = 8
@@ -82,11 +88,12 @@ type ViewingMapProps = {
 export function ViewingMap({ floor, marks, openId, onFloorChange, onOpenChange, className }: ViewingMapProps) {
   const mapRef = useRef<MapRef>(null)
   const openRef = useRef<HTMLDivElement>(null)
+  // 同じ棟の中で階を切り替えても地図が動かないよう、階ではなく棟のすべての階を合わせた範囲に収める。棟をまたいだときだけ動かす
+  const building = buildingOf(floor)
 
-  // 状態を外で持つので、階が変わったら、地図をその階の全体に合わせる
   useEffect(() => {
-    mapRef.current?.fitBounds(floorBounds(floor), { padding: floorPadding(true), duration: 300 })
-  }, [floor])
+    mapRef.current?.fitBounds(buildingBounds(building), { padding, duration: 300 })
+  }, [building])
 
   // 初期表示で開いているときは、地図の初期化が終わる前に測っても位置が定まっていないので、onLoad でも収める
   useEffect(() => {
@@ -101,8 +108,10 @@ export function ViewingMap({ floor, marks, openId, onFloorChange, onOpenChange, 
         onOpenChange(null)
       }}
       onLoad={() => fitInside(mapRef.current, openRef.current)}
-      onResize={() => mapRef.current?.fitBounds(floorBounds(floor), { padding: floorPadding(true), duration: 0 })}
+      onResize={() => mapRef.current?.fitBounds(buildingBounds(building), { padding, duration: 0 })}
       mapRef={mapRef}
+      bounds={buildingBounds(building)}
+      padding={padding}
       className={className}
     >
       {marks

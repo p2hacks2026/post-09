@@ -97,3 +97,35 @@ async function bottomOf(locator: Locator) {
   if (!box) throw new Error("見つからない");
   return box.y + box.height;
 }
+
+// 図面が地図の高さいっぱいに収まる横向きの画面では、図面の上端のびっくりが、閉じたままでも地図の上にはみ出しやすい
+test("横向きの画面でも、図面の上端に置いた閉じたマーカーは、地図の中にすべて見える", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/storybook/iframe.html?id=ui-viewingmap--top-edge&viewMode=story");
+  const mapBox = await page.getByRole("region", { name: "Map" }).boundingBox();
+  const markers = page.getByRole("button", { name: /のびっくり$/ });
+  await expect(markers).toHaveCount(2);
+  await expect(async () => {
+    for (const box of await Promise.all((await markers.all()).map((m) => m.boundingBox()))) {
+      if (!box || !mapBox) throw new Error("見つからない");
+      expect(box.y).toBeGreaterThanOrEqual(mapBox.y);
+    }
+  }).toPass({ timeout: 3000 });
+});
+
+// 同じ棟の中で階を切り替えるたびに地図の位置や縮尺が変わると、どの階のどこを見ているかを見失う。
+// 研究棟の R6 と RF は図面の範囲が違うので、階ごとの範囲に収めると地図が動く
+test("同じ棟の中で階を切り替えても地図は動かず、同じ座標のびっくりは同じ場所に表示する", async ({ page }) => {
+  await page.goto("/storybook/iframe.html?id=ui-viewingmap--top-edge&viewMode=story");
+  await floorButton(page, "R6").click();
+  const marker = page.getByRole("button", { name: "かいけつしてのびっくり" });
+  await expect(marker).toBeVisible();
+  // 棟を切り替えると地図は 300ms かけて動くので、動き終わるのを待ってから測る
+  await page.waitForTimeout(500);
+  const before = await marker.boundingBox();
+  await floorButton(page, "RF").click();
+  await page.waitForTimeout(500);
+  const after = await marker.boundingBox();
+  expect(after?.x).toBeCloseTo(before?.x ?? 0, 0);
+  expect(after?.y).toBeCloseTo(before?.y ?? 0, 0);
+});

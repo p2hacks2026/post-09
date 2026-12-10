@@ -59,8 +59,10 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 /**
- * E2E で、地図を動かす量がコメントの長さで変わることを確かめるための配置。図面の上端に、はみ出さない長さ（70 字）と、
- * 140 字よりはみ出す量の少ない長さ（120 字）を置く。使い方の例ではないので、サイドバーには出さない（tags の !dev）
+ * E2E で確かめるための配置。使い方の例ではないので、サイドバーには出さない（tags の !dev）。
+ * 1 階の図面の上端に、はみ出さない長さ（70 字）と、140 字よりはみ出す量の少ない長さ（120 字）を置く。
+ * 研究棟の R6 と RF の同じ座標にびっくりを置き、同じ棟で図面の範囲の違う階に切り替えても地図が動かないことを確かめる
+ * （本部棟の 1〜5 階は図面の範囲が同じなので、地図が動くかを見分けられない）
  */
 export const TopEdge: Story = {
   tags: ['!dev'],
@@ -68,6 +70,8 @@ export const TopEdge: Story = {
     marks: [
       { id: 'half', floor: '1', position: at('1', 0.3, 0.95), kind: 'abunai', comment: 'い'.repeat(70) },
       { id: 'most', floor: '1', position: at('1', 0.7, 0.95), kind: 'abunai', comment: 'え'.repeat(120) },
+      { id: 'r6', floor: '6', position: at('R', 0.5, 0.5), kind: 'kaiketsu', comment: 'R6 のびっくり' },
+      { id: 'rf', floor: 'R', position: at('R', 0.5, 0.5), kind: 'kaiketsu', comment: 'RF の同じ座標のびっくり' },
     ],
   },
 }
