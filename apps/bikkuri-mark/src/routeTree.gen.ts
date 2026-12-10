@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ErrorsKindRouteImport } from './routes/errors.$kind'
 import { Route as RegisterIdRouteImport } from './routes/register.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ErrorsKindRoute = ErrorsKindRouteImport.update({
+  id: '/errors/$kind',
+  path: '/errors/$kind',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterIdRoute = RegisterIdRouteImport.update({
@@ -25,27 +31,31 @@ const RegisterIdRoute = RegisterIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/errors/$kind': typeof ErrorsKindRoute
   '/register/$id': typeof RegisterIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/errors/$kind': typeof ErrorsKindRoute
   '/register/$id': typeof RegisterIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/errors/$kind': typeof ErrorsKindRoute
   '/register/$id': typeof RegisterIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/register/$id'
+  fullPaths: '/' | '/errors/$kind' | '/register/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/register/$id'
-  id: '__root__' | '/' | '/register/$id'
+  to: '/' | '/errors/$kind' | '/register/$id'
+  id: '__root__' | '/' | '/errors/$kind' | '/register/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ErrorsKindRoute: typeof ErrorsKindRoute
   RegisterIdRoute: typeof RegisterIdRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/errors/$kind': {
+      id: '/errors/$kind'
+      path: '/errors/$kind'
+      fullPath: '/errors/$kind'
+      preLoaderRoute: typeof ErrorsKindRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register/$id': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ErrorsKindRoute: ErrorsKindRoute,
   RegisterIdRoute: RegisterIdRoute,
 }
 export const routeTree = rootRouteImport
