@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // テストごとに新しい ID で開き、前の実行で手元の D1 に登録したシールとぶつからないようにする
 const MARK_ID_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";
@@ -101,6 +101,19 @@ async function fillUntilComment(page: Page) {
 
 const kindButton = (page: Page) => page.getByRole("button", { name: "危ないよ" });
 
+async function settledBox(locator: Locator) {
+  let previous = await locator.boundingBox();
+  await expect
+    .poll(async () => {
+      const current = await locator.boundingBox();
+      const settled = JSON.stringify(current) === JSON.stringify(previous);
+      previous = current;
+      return settled;
+    })
+    .toBe(true);
+  return previous;
+}
+
 test("送信中は、種類のボタンを押せない", async ({ page }) => {
   await fillUntilComment(page);
   let respond = () => {};
@@ -127,10 +140,9 @@ test("同じ ID のシールが登録済みなら、/errors/mark-already-registe
 test("通信に失敗したら、ボタンの位置を変えずにメッセージを出し、入力を残して送り直せる", async ({ page }) => {
   await fillUntilComment(page);
   await page.route("**/api/v1/marks", (route) => route.abort());
-  // click は押す前にボタンを画面内へスクロールするので、その前に画面内に入れておき、メッセージによるずれだけを測る
-  await kindButton(page).scrollIntoViewIfNeeded();
-  const before = await kindButton(page).boundingBox();
-  const mapBefore = await map(page).boundingBox();
+  // コメントの画面を開く動きの途中で測ると、そのあとの動きをメッセージによるずれと取り違えるので、止まってから測る
+  const before = await settledBox(kindButton(page));
+  const mapBefore = await settledBox(map(page));
   await kindButton(page).click();
   await expect(page.getByRole("alert").getByText("送れなかった…電波を確かめてもう一回！", { exact: true })).toBeVisible();
   expect(await kindButton(page).boundingBox()).toEqual(before);
