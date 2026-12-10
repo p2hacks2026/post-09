@@ -44,6 +44,7 @@ import * as BikkuriMarkerStories from './bikkuri-marker.stories'
 - マーカーはボタンで、読み上げの名前は `<種類の名前>のびっくり`（例: 「危ないよのびっくり」）。種類の名前は [BikkuriButton](?path=/docs/ui-bikkuributton--docs) と同じものを使う。
 - 開いているかを `aria-expanded` で伝える。開いているときは、`aria-controls` でコメントを指す。
 - コメントはボタンの外に置き、ボタンの名前とは別に読み上げられるようにする。
+- 開いている間は、コメントの文字を選択できる。開いた四角をタップすると閉じる。ただし、文字を選択した直後のタップでは閉じない。キーボードでは、ボタンで開閉する。
 
 ## 実装
 

@@ -19,18 +19,38 @@ type BikkuriMarkerProps = {
 export function BikkuriMarker({ kind, comment, open, onToggle, className }: BikkuriMarkerProps) {
   const commentId = useId()
   return (
-    <span className={cn('relative block', className)}>
+    <span
+      className={cn('relative block', className)}
+      // 開いている間は、ボタンの代わりに開いた四角がタップを受けて閉じる。文字を選択した直後のタップでは閉じない
+      onClick={() => {
+        if (!open) return
+        if (window.getSelection()?.isCollapsed === false) return
+        onToggle()
+      }}
+    >
       <PinShape open={open}>
-        <span id={commentId}>{comment}</span>
+        <span id={commentId} className="select-text">
+          {comment}
+        </span>
       </PinShape>
-      {/* ボタンの中に置いた文字は読み上げの名前に吸収されるので、コメントはボタンの外に置き、ボタンを形の上に重ねる */}
+      {/*
+        ボタンの中に置いた文字は読み上げの名前に吸収されるので、コメントはボタンの外に置き、ボタンを形の上に重ねる。
+        開いている間はボタンがポインターの操作を受けないようにし、コメントを選択できるようにする。キーボードではボタンで閉じられる
+      */}
       <button
         type="button"
         aria-label={`${bikkuriKinds[kind]}のびっくり`}
         aria-expanded={open}
         aria-controls={commentId}
-        onClick={onToggle}
-        className="absolute inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        onClick={(e) => {
+          // 外側の四角でも閉じる処理をするので、二重に切り替えないよう止める
+          e.stopPropagation()
+          onToggle()
+        }}
+        className={cn(
+          'absolute inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          open && 'pointer-events-none',
+        )}
       />
     </span>
   )

@@ -4,14 +4,16 @@ import { fn } from 'storybook/test'
 import { bikkuriKindIds } from '@app/components/bikkuri-kinds'
 import { BikkuriMarker } from './bikkuri-marker'
 
-const longComment = 'あ'.repeat(140)
+/** 上限の 140 字のコメント */
+const longComment =
+  '床がいつも水で濡れていて、とても滑りやすい。床の色が濃いので、濡れていても見た目ではほとんど分からない。今朝も急いでいた人が転びそうになって、持っていたマグカップを落としかけていた。ポットに水を入れて運ぶときにこぼれるらしい。滑り止めのマットを敷くか、注意の貼り紙を出してほしい。'
 
 const meta = {
   title: 'UI/BikkuriMarker',
   // 説明ページは bikkuri-marker.mdx に書くので、自動の説明ページは作らない
   tags: ['!autodocs'],
   component: BikkuriMarker,
-  args: { kind: 'abunai', comment: 'ホワイトボードの横に油性ペンが置いてある', open: false, onToggle: fn() },
+  args: { kind: 'abunai', comment: '油性ペンが置きっぱなしで、キャップが外れている', open: false, onToggle: fn() },
   argTypes: {
     kind: { control: 'select', options: bikkuriKindIds },
   },

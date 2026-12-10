@@ -11,12 +11,14 @@ function at(floor: FloorId, x: number, y: number): [number, number] {
 }
 
 const marks: ViewingMark[] = [
-  { id: 'pen', floor: '1', position: at('1', 0.3, 0.4), kind: 'abunai', comment: 'ホワイトボードの横に油性ペンが置いてある' },
+  { id: 'pen', floor: '1', position: at('1', 0.3, 0.4), kind: 'abunai', comment: '油性ペンが置きっぱなしで、キャップが外れている' },
   // 開いた pen の四角と重ならないよう、pen より下に置く
   { id: 'door', floor: '1', position: at('1', 0.8, 0.1), kind: 'kaiketsu', comment: 'ドアが重くて開けにくい' },
   // 地図の上端の近くに置き、開くと地図の外にはみ出す位置にする
-  { id: 'long', floor: '1', position: at('1', 0.5, 0.95), kind: 'abunai', comment: 'あ'.repeat(140) },
-  { id: 'stairs', floor: '2', position: at('2', 0.5, 0.5), kind: 'kaiketsu', comment: '階段の照明が暗くて、夜は足元がほとんど見えない。手すりも一部ぐらついているので、上り下りのときに危ない。早めに直してほしい。' },
+  { id: 'long', floor: '1', position: at('1', 0.5, 0.95), kind: 'abunai', comment:
+      '床がいつも水で濡れていて、とても滑りやすい。床の色が濃いので、濡れていても見た目ではほとんど分からない。今朝も急いでいた人が転びそうになって、持っていたマグカップを落としかけていた。ポットに水を入れて運ぶときにこぼれるらしい。滑り止めのマットを敷くか、注意の貼り紙を出してほしい。',
+  },
+  { id: 'stairs', floor: '2', position: at('2', 0.5, 0.5), kind: 'kaiketsu', comment: '照明が暗くて、夜は足元がほとんど見えない。手すりも一部ぐらついているので、上り下りのときに危ない。早めに直してほしい。' },
 ]
 
 const meta = {
@@ -68,10 +70,12 @@ export const TopEdge: Story = {
   tags: ['!dev'],
   args: {
     marks: [
-      { id: 'half', floor: '1', position: at('1', 0.3, 0.95), kind: 'abunai', comment: 'い'.repeat(70) },
-      { id: 'most', floor: '1', position: at('1', 0.7, 0.95), kind: 'abunai', comment: 'え'.repeat(120) },
-      { id: 'r6', floor: '6', position: at('R', 0.5, 0.5), kind: 'kaiketsu', comment: 'R6 のびっくり' },
-      { id: 'rf', floor: 'R', position: at('R', 0.5, 0.5), kind: 'kaiketsu', comment: 'RF の同じ座標のびっくり' },
+      { id: 'half', floor: '1', position: at('1', 0.3, 0.95), kind: 'abunai', comment: 'プロジェクターの映像が柱に隠れて、後ろの席からは半分しか見えない。座ってから気づくことが多いので、席の近くに案内の表示があるととても助かる。' },
+      { id: 'most', floor: '1', position: at('1', 0.7, 0.95), kind: 'abunai', comment:
+          '自動ドアが反応するまでに少し時間がかかって、気づかずに進むと開ききる前のドアにぶつかりそうになる。台車を押しているときや、両手に荷物を持っているときは特に危ない。昼休みは通る人も多いので、誰かがけがをする前に、センサーの向きを直してほしい。',
+      },
+      { id: 'r6', floor: '6', position: at('R', 0.5, 0.5), kind: 'kaiketsu', comment: '棚の上の段ボールが今にも落ちそう' },
+      { id: 'rf', floor: 'R', position: at('R', 0.5, 0.5), kind: 'kaiketsu', comment: '非常口の案内の明かりが消えている' },
     ],
   },
 }

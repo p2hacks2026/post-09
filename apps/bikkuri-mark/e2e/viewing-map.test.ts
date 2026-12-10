@@ -6,7 +6,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 const storyURL = "/storybook/iframe.html?id=ui-viewingmap--default&viewMode=story";
 
 const marker = (page: Page, name: string) => page.getByRole("button", { name });
-const pen = (page: Page) => page.getByText("ホワイトボードの横に油性ペンが置いてある");
+const pen = (page: Page) => page.getByText("油性ペンが置きっぱなしで、キャップが外れている");
 const door = (page: Page) => page.getByText("ドアが重くて開けにくい");
 // 開いたマーカーの四角が、枠の線も含めて地図の中にあることを確かめる。コメントの親は中身を並べる要素で、その親が四角
 async function expectInsideMap(page: Page, comment: Locator) {
@@ -35,7 +35,7 @@ test("マーカーをタップすると開き、もう一度タップすると�
   await page.goto(storyURL);
   await marker(page, "危ないよのびっくり").first().click();
   await expect(pen(page)).toBeVisible();
-  await marker(page, "危ないよのびっくり").first().click();
+  await pen(page).click();
   await expect(pen(page)).toBeHidden();
 });
 
@@ -61,7 +61,7 @@ test("階を切り替えると、開いていたマーカーは閉じる", async
 test("地図の端のマーカーを開いても、140 字のコメントが地図の中にすべて見える", async ({ page }) => {
   await page.goto(storyURL);
   await marker(page, "危ないよのびっくり").last().click();
-  await expectInsideMap(page, page.getByText("あ".repeat(140)));
+  await expectInsideMap(page, page.getByText(/^床がいつも水で濡れていて/));
 });
 
 // 閲覧画面は ?mark=<ID> で開いたびっくりを初期表示で開くので、最初から開いているときも地図に収める
@@ -72,10 +72,10 @@ test("初期表示で開いているマーカーのコメントが、地図の�
 
 // 地図を動かす量は、開いたあとの四角の高さから決める。高さを見誤ると、四角が地図からはみ出すか、地図を動かしすぎる。
 // 図面の上端で、はみ出さない長さ（70 字）と、140 字よりはみ出す量の少ない長さ（120 字）を開いて確かめる
-for (const [length, char] of [[70, "い"], [120, "え"]] as const) {
+for (const [length, opening] of [[70, "プロジェクターの映像が"], [120, "自動ドアが反応する"]] as const) {
   test(`図面の上端で ${length} 字のマーカーを開くと、四角が地図に収まり、地図を動かしすぎない`, async ({ page }) => {
     await page.goto("/storybook/iframe.html?id=ui-viewingmap--top-edge&viewMode=story");
-    const comment = page.getByText(char.repeat(length));
+    const comment = page.getByText(new RegExp(`^${opening}`));
     // 同じ種類のマーカーが並ぶので、コメントを指すボタンで選ぶ
     const button = page.locator(`button[aria-controls="${await comment.getAttribute("id")}"]`);
     const bottomBefore = await bottomOf(button);
