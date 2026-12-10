@@ -1,11 +1,12 @@
 import type { ComponentProps, ReactNode } from 'react'
+import type { MarkKind } from '@shared/entity/mark/mark'
 import { cn } from '@app/lib/utils'
 
 // 種類ごとの「！」の形は決まっていないので、どの種類も同じ「！」を表示し、下に出す名前で見分ける
 const kinds = {
   abunai: { label: '危ないよ', mark: '！' },
   kaiketsu: { label: 'かいけつして', mark: '！' },
-} satisfies Record<string, { label: string; mark: ReactNode }>
+} satisfies Record<MarkKind, { label: string; mark: ReactNode }>
 
 type BikkuriButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
   /** びっくりの種類 */
