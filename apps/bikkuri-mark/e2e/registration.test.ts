@@ -1,6 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const registerURL = "/register/demo";
+// テストごとに新しい ID で開き、前の実行で手元の D1 に登録したシールとぶつからないようにする
+const MARK_ID_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";
+const newMarkId = () => Array.from({ length: 12 }, () => MARK_ID_ALPHABET[Math.floor(Math.random() * MARK_ID_ALPHABET.length)]).join("");
+let id = "";
+let registerURL = "";
+test.beforeEach(() => {
+  id = newMarkId();
+  registerURL = `/register/${id}`;
+});
 
 const steps = (page: Page, completed: number) =>
   page.getByRole("img", { name: `3 ステップ中 ${completed} ステップ完了`, exact: true });
@@ -35,7 +43,10 @@ test("ステップごとに画面が切り替わり、びっくりボタンを�
   await comment(page).fill("ホワイトボードの横に油性ペン");
   await expect(steps(page, 3)).toBeVisible();
   await page.getByRole("button", { name: "危ないよ" }).click();
-  await expect(page).toHaveURL(/\/\?mark=demo$/);
+  await expect(page).toHaveURL(`/?mark=${id}`);
+  // 手元の D1 にはほかのテストで登録したシールも残るので、開いているマーカーに絞る
+  await expect(page.getByRole("button", { name: "危ないよのびっくり", expanded: true })).toBeVisible();
+  await expect(page.getByText("ホワイトボードの横に油性ペン")).toBeVisible();
 });
 
 test("戻ると、エリアと「！」を消してエリアの画面に戻り、コメントは残す", async ({ page }) => {
@@ -75,4 +86,65 @@ test("キーボードが開くと、地図を縮めずに画面全体を押し�
   await page.setViewportSize({ width: 390, height: 500 });
   await expect(page.getByRole("button", { name: "かいけつして" })).toBeInViewport();
   await expect.poll(async () => (await map(page).boundingBox())?.height).toBe(before);
+});
+
+test("ID が形式に合わないと、/errors/invalid-mark-id に移る", async ({ page }) => {
+  await page.goto("/register/demo");
+  await expect(page).toHaveURL("/errors/invalid-mark-id");
+});
+
+async function fillUntilComment(page: Page) {
+  await page.goto(registerURL);
+  await selectAreaAndPlace(page);
+  await comment(page).fill("油性ペン");
+}
+
+const kindButton = (page: Page) => page.getByRole("button", { name: "危ないよ" });
+
+test("送信中は、種類のボタンを押せない", async ({ page }) => {
+  await fillUntilComment(page);
+  let respond = () => {};
+  await page.route("**/api/v1/marks", (route) => new Promise<void>((resolve) => (respond = () => void route.continue().then(resolve))));
+  await kindButton(page).click();
+  await expect(kindButton(page)).toBeDisabled();
+  await expect(page.getByRole("button", { name: "かいけつして" })).toBeDisabled();
+  respond();
+  await expect(page).toHaveURL(`/?mark=${id}`);
+});
+
+test("同じ ID のシールが登録済みなら、/errors/mark-already-registered に移り、戻っても登録画面に戻らない", async ({ page }) => {
+  const res = await page.request.post("/api/v1/marks", {
+    data: { id, floor: "1", position: [0.0001, 0.0001], kind: "abunai", comment: "先に登録したびっくり" },
+  });
+  expect(res.status()).toBe(201);
+  await fillUntilComment(page);
+  await kindButton(page).click();
+  await expect(page).toHaveURL("/errors/mark-already-registered");
+  await page.goBack();
+  await expect(page).not.toHaveURL(registerURL);
+});
+
+test("通信に失敗したら、ボタンの位置を変えずにメッセージを出し、入力を残して送り直せる", async ({ page }) => {
+  await fillUntilComment(page);
+  await page.route("**/api/v1/marks", (route) => route.abort());
+  const before = await kindButton(page).boundingBox();
+  const mapBefore = await map(page).boundingBox();
+  await kindButton(page).click();
+  await expect(page.getByRole("alert")).toContainText("ネットワークにつながっているかを確かめて");
+  expect(await kindButton(page).boundingBox()).toEqual(before);
+  expect(await map(page).boundingBox()).toEqual(mapBefore);
+  await expect(comment(page)).toHaveValue("油性ペン");
+  await page.unroute("**/api/v1/marks");
+  await kindButton(page).click();
+  await expect(page).toHaveURL(`/?mark=${id}`);
+});
+
+test("409 以外のエラーなら、保存に失敗したメッセージを出す", async ({ page }) => {
+  await fillUntilComment(page);
+  await page.route("**/api/v1/marks", (route) =>
+    route.fulfill({ status: 500, contentType: "application/problem+json", json: { type: "about:blank", title: "Internal Server Error", status: 500 } }),
+  );
+  await kindButton(page).click();
+  await expect(page.getByRole("alert")).toContainText("時間をおいて、もう一度ボタンを押してください");
+  await expect(kindButton(page)).toBeEnabled();
 });

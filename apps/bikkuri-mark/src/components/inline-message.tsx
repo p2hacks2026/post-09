@@ -10,7 +10,7 @@ type InlineMessageProps = Omit<ComponentProps<'p'>, 'children'> & {
 export function InlineMessage({ message, className, ...props }: InlineMessageProps) {
   return (
     // 読み上げは、role="alert" の要素が先にあって中身が変わったときに起きるので、メッセージがなくても要素は残す
-    <p role="alert" className={cn('flex min-h-6 items-center gap-2 text-sm text-foreground', className)} {...props}>
+    <p role="alert" className={cn('flex h-6 items-center gap-2 text-sm text-foreground', className)} {...props}>
       {message !== null && (
         <>
           <span
@@ -19,7 +19,8 @@ export function InlineMessage({ message, className, ...props }: InlineMessagePro
           >
             ！
           </span>
-          {message}
+          {/* 1 行に収まらない文字は省略し、高さを変えない。読み上げでは省略しない */}
+          <span className="min-w-0 truncate">{message}</span>
         </>
       )}
     </p>

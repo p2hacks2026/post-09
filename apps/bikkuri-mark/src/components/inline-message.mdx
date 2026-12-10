@@ -13,7 +13,7 @@ import * as InlineMessageStories from './inline-message.stories'
 
 - 失敗した操作のボタンのすぐ上に置く。
 - メッセージがないときも 1 行分の場所を取る。メッセージを出してもほかの要素の位置を変えず、押そうとしていたボタンがずれないようにする。
-- メッセージは 1 行に収める。
+- メッセージは 1 行に収める。収まらない文字は省略して表示し、高さを変えない。
 
 <Canvas of={InlineMessageStories.Empty} />
 
@@ -31,7 +31,7 @@ import * as InlineMessageStories from './inline-message.stories'
 
 | 項目 | 値 |
 |---|---|
-| 高さ | 最小 24px |
+| 高さ | 24px |
 | 文字 | 14px、`--foreground` |
 | アイコン | 直径 20px の円。背景 `--foreground`、「！」は `--background` |
 
