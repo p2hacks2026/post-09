@@ -1,5 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   // D1 を使う土台。テンプレートの時点ではどこからも使われず、使う人がテーブルを足すと使われる
-  "entry": ["worker/db/client.ts"]
+  // src/api/client.ts は画面から API を呼ぶ土台。閲覧画面を API につなぐまでは、どこからも使われない
+  "entry": ["worker/db/client.ts", "src/api/client.ts"]
 }

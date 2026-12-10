@@ -59,6 +59,8 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
       <div className="relative flex-1 border-2 border-line">
         <Map
           ref={mapRef}
+          // マーカーの z-index を地図の中だけで効かせ、地図に重ねたスライダーより前に出さない
+          style={{ isolation: 'isolate' }}
           workerUrl={workerUrl}
           mapStyle={mapStyle}
           initialViewState={{ bounds: bounds ?? floorBounds(floor), fitBoundsOptions: { padding: padding ?? floorPadding(showFloorSlider) } }}

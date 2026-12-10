@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
 import { BikkuriMarker } from './bikkuri-marker'
 import { FloorMap } from './floor-map'
-import { floorPadding } from './floor-padding'
+import { floorPadding, SLIDER_SPACE } from './floor-padding'
 import { BORDER, CLOSED_PIN_HEIGHT, OPEN_WIDTH, STICKER_SIZE } from './floor-pin'
 import { buildingBounds, buildingOf, type FloorId } from './floors'
 
@@ -32,6 +32,7 @@ function overflow(start: number, end: number, frameStart: number, frameEnd: numb
 
 /**
  * 開いたマーカーは上と左右に広がり、地図の端では切れてコメントが読めなくなるので、地図を動かして収める。
+ * 地図の右端には階のスライダーを重ねているので、右はスライダーの左端までを地図の内側とする。
  * 四角は広がる途中なので、画面の上の今の大きさは使わず、広がり終えたときの大きさを、中身の高さと開いた幅から計算する。
  * こうすると、四角が広がるのと同時に地図を動かせる
  * @param map 地図
@@ -52,7 +53,7 @@ function fitInside(map: MapRef | null, marker: HTMLElement | null) {
     top: now.bottom - (now.height - body.offsetHeight) - openHeight,
     bottom: now.bottom,
   }
-  const dx = overflow(box.left, box.right, frame.left, frame.right)
+  const dx = overflow(box.left, box.right, frame.left, frame.right - SLIDER_SPACE)
   const dy = overflow(box.top, box.bottom, frame.top, frame.bottom)
   if (dx !== 0 || dy !== 0) map.panBy([dx, dy], { duration: 300 })
 }

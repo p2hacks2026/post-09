@@ -1,0 +1,119 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// 閲覧画面はスマートフォンで使う
+test.use({ viewport: { width: 390, height: 844 } });
+
+// びっくりは API の代わりに、閲覧画面のサンプル（src/features/viewing/viewing-screen.tsx）を使う。
+// 1 階には危ないよの pen と、かいけつしての door がある
+const floorButton = (page: Page, label: string) =>
+  page.getByRole("group", { name: "階" }).getByRole("button", { name: label, exact: true });
+const marker = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const markers = (page: Page) => page.getByRole("button", { name: /のびっくり$/ });
+const pen = (page: Page) => page.getByText("油性ペンが置きっぱなしで、キャップが外れている");
+// e2e は DOM の型を読まない設定で型検査されるので、history には要素からたどる
+const historyLength = (page: Page) => page.locator("html").evaluate((el) => el.ownerDocument.defaultView?.history.length);
+
+test("mark で指定したシールの階を表示し、そのマーカーを開いておく", async ({ page }) => {
+  await page.goto("/?mark=shelf");
+  await expect(floorButton(page, "R6")).toHaveAttribute("aria-pressed", "true");
+  await expect(marker(page, "危ないよのびっくり")).toHaveAttribute("aria-expanded", "true");
+});
+
+for (const url of ["/", "/?mark=unknown"]) {
+  test(`${url} では本部棟の 1 階を表示し、どのマーカーも開かない`, async ({ page }) => {
+    await page.goto(url);
+    await expect(floorButton(page, "1")).toHaveAttribute("aria-pressed", "true");
+    await expect(markers(page)).toHaveCount(2);
+    for (const m of await markers(page).all()) await expect(m).toHaveAttribute("aria-expanded", "false");
+  });
+}
+
+test("マーカーを開くと URL を /?mark=<ID> に、閉じると / に置き換え、履歴は増やさない", async ({ page }) => {
+  await page.goto("/");
+  const length = await historyLength(page);
+  await marker(page, "危ないよのびっくり").click();
+  await expect(page).toHaveURL("/?mark=pen");
+  await pen(page).click();
+  await expect(pen(page)).toBeHidden();
+  await expect(page).toHaveURL("/");
+  expect(await historyLength(page)).toBe(length);
+});
+
+test("階を切り替えると、開いていたマーカーを閉じて URL を / にする", async ({ page }) => {
+  await page.goto("/?mark=pen");
+  await expect(pen(page)).toBeVisible();
+  await floorButton(page, "2").click();
+  await expect(page).toHaveURL("/");
+  await floorButton(page, "1").click();
+  await expect(pen(page)).toBeHidden();
+});
+
+const filter = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+
+test("最初はすべての種類を表示する", async ({ page }) => {
+  await page.goto("/");
+  await expect(filter(page, "危ないよ")).toHaveAttribute("aria-pressed", "true");
+  await expect(filter(page, "かいけつして")).toHaveAttribute("aria-pressed", "true");
+  await expect(marker(page, "危ないよのびっくり")).toBeVisible();
+  await expect(marker(page, "かいけつしてのびっくり")).toBeVisible();
+});
+
+test("絞り込みのボタンを押すと、その種類のマーカーを隠し、もう一度押すと戻す", async ({ page }) => {
+  await page.goto("/");
+  await filter(page, "かいけつして").click();
+  await expect(marker(page, "かいけつしてのびっくり")).toBeHidden();
+  await expect(marker(page, "危ないよのびっくり")).toBeVisible();
+  await filter(page, "かいけつして").click();
+  await expect(marker(page, "かいけつしてのびっくり")).toBeVisible();
+});
+
+test("開いていたマーカーの種類を隠すと、そのマーカーを閉じて URL を / にする", async ({ page }) => {
+  await page.goto("/?mark=pen");
+  await expect(pen(page)).toBeVisible();
+  await filter(page, "危ないよ").click();
+  await expect(page).toHaveURL("/");
+  await filter(page, "危ないよ").click();
+  await expect(marker(page, "危ないよのびっくり")).toHaveAttribute("aria-expanded", "false");
+});
+
+test("開いたマーカーは、階のスライダーの下に描く", async ({ page }) => {
+  await page.goto("/");
+  await marker(page, "かいけつしてのびっくり").click();
+  await expect(page.getByText("ドアが重くて開けにくい")).toBeVisible();
+  const box = await floorButton(page, "4").boundingBox();
+  if (!box) throw new Error("階のボタンが見つからない");
+  // ボタンの数字だけはマーカーより前に出るので、ボタンではなく、スライダーと四角の重なる順を比べる。重なっていなければ -1 になる
+  const order = await page.locator("html").evaluate((el, [x, y]) => {
+    // DOM の型を読まない設定なので、使うメソッドだけを型に書く
+    const stack: { getAttribute(name: string): string | null; hasAttribute(name: string): boolean }[] =
+      el.ownerDocument.elementsFromPoint(x, y);
+    return {
+      slider: stack.findIndex((e) => e.getAttribute("role") === "group"),
+      pin: stack.findIndex((e) => e.hasAttribute("data-pin-body")),
+    };
+  }, [box.x + box.width / 2, box.y + box.height / 2]);
+  expect(order.pin === -1 || order.pin > order.slider).toBe(true);
+});
+
+test("開いたマーカーが階のスライダーにかかるときは、地図を動かしてスライダーの左に収める", async ({ page }) => {
+  await page.goto("/");
+  await marker(page, "かいけつしてのびっくり").click();
+  await expect(page.getByText("ドアが重くて開けにくい")).toBeVisible();
+  const slider = await page.getByRole("group", { name: "階" }).boundingBox();
+  const pin = page.locator("[data-pin-body]", { has: page.getByText("ドアが重くて開けにくい") });
+  await expect.poll(async () => {
+    const box = await pin.boundingBox();
+    return box && slider ? box.x + box.width <= slider.x : false;
+  }).toBe(true);
+});
+
+test("mark で開いたマーカーの四角は、コメントが収まる高さに広げる", async ({ page }) => {
+  await page.goto("/?mark=pen");
+  const comment = pen(page);
+  await expect(comment).toBeVisible();
+  const pin = page.locator("[data-pin-body]", { has: comment });
+  await expect.poll(async () => {
+    const [box, text] = await Promise.all([pin.boundingBox(), comment.boundingBox()]);
+    return box && text ? box.height >= text.height : false;
+  }).toBe(true);
+});

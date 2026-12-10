@@ -1,6 +1,6 @@
 const FLOOR_MARGIN = 24
 /** 地図の右端に重ねたスライダーが占める幅（px）。スライダーの幅 48px と、右の余白 8px */
-const SLIDER_SPACE = 48 + 8
+export const SLIDER_SPACE = 48 + 8
 
 /**
  * 階の全体を地図に収めるときの余白。スライダーを出しているときは、図面がその下に入らないよう右を広げる。
