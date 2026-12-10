@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useArgs } from 'storybook/preview-api'
 import { fn } from 'storybook/test'
-import { bikkuriKindIds } from '@app/components/bikkuri-kinds'
+import { markKinds } from '@shared/entity/mark/mark'
 import { BikkuriMarker } from './bikkuri-marker'
 
 /** 上限の 140 字のコメント */
@@ -15,7 +15,7 @@ const meta = {
   component: BikkuriMarker,
   args: { kind: 'abunai', comment: '油性ペンが置きっぱなしで、キャップが外れている', open: false, onToggle: fn() },
   argTypes: {
-    kind: { control: 'select', options: bikkuriKindIds },
+    kind: { control: 'select', options: markKinds },
   },
   decorators: [
     (Story) => (

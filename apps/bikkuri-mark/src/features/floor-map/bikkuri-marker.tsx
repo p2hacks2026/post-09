@@ -1,11 +1,12 @@
 import { useId } from 'react'
-import { bikkuriKinds, type BikkuriKind } from '@app/components/bikkuri-kinds'
+import type { MarkKind } from '@shared/entity/mark/mark'
+import { bikkuriKinds } from '@app/components/bikkuri-kinds'
 import { cn } from '@app/lib/utils'
 import { PinShape } from './floor-pin'
 
 type BikkuriMarkerProps = {
   /** びっくりの種類。見た目は種類によらず同じで、読み上げの名前に使う */
-  kind: BikkuriKind
+  kind: MarkKind
   /** びっくりのコメント */
   comment: string
   /** 開いているか */

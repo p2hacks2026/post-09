@@ -1,6 +1,6 @@
 import { Marker, type MapRef } from '@vis.gl/react-maplibre'
 import { useEffect, useRef } from 'react'
-import type { BikkuriKind } from '@app/components/bikkuri-kinds'
+import type { MarkKind } from '@shared/entity/mark/mark'
 import { BikkuriMarker } from './bikkuri-marker'
 import { FloorMap } from './floor-map'
 import { floorPadding } from './floor-padding'
@@ -63,7 +63,7 @@ export type ViewingMark = {
   floor: FloorId
   /** [経度, 緯度] */
   position: [number, number]
-  kind: BikkuriKind
+  kind: MarkKind
   comment: string
 }
 

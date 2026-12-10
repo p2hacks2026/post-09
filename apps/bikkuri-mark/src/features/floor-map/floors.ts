@@ -1,8 +1,8 @@
 import type { Feature, FeatureCollection, Point, Polygon } from 'geojson'
+import { floorIds, type FloorId } from '@shared/entity/mark/mark'
 
-/** 階の ID。研究棟の 1 階は 6、2 階は 7、3 階は R と呼ぶ（部屋番号とエレベーターの案内に合わせる） */
-export const floorIds = ['1', '2', '3', '4', '5', '6', '7', 'R'] as const
-export type FloorId = (typeof floorIds)[number]
+// 階の値は API と同じものを使う（docs/spec/データ/シール.md）
+export { floorIds, type FloorId }
 
 // 研究棟を 6 階・7 階と呼ぶ人は少ないので、表示では研究棟に R を付ける
 export const floorLabels: Record<FloorId, string> = {
@@ -33,7 +33,10 @@ type AreaFeature = Feature<Polygon, AreaProperties>
 const EARTH_RADIUS = 6378137
 const toDegrees = (meters: number) => (meters / EARTH_RADIUS) * (180 / Math.PI)
 
-/** 図面の座標（メートル。x は東、y は北）を [経度, 緯度] にする */
+/**
+ * 図面の座標（メートル。x は東、y は北）を [経度, 緯度] にする。
+ * 登録したシールの位置はこの値のまま保存しているので、式を変えると保存済みの位置がずれる
+ */
 export function toLngLat(x: number, y: number): [number, number] {
   return [toDegrees(x), toDegrees(y)]
 }

@@ -8,6 +8,7 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { problem, problemTitle } from "@worker/error/problem";
 import type { Bindings } from "@worker/interfaces/bindings";
 import { envValidation, logger } from "@worker/interfaces/middleware";
+import markHandlers from "@worker/interfaces/handlers/mark";
 import platformHandlers from "@worker/interfaces/handlers/platform";
 import systemHandlers from "@worker/interfaces/handlers/system";
 
@@ -92,7 +93,10 @@ base
 // base.openapi() を別の文で呼ぶとそのルートは AppType に入らないので、ルートはこのチェーンに足す。
 const app = base
   .openapi(...systemHandlers.statusHandler)
-  .openapi(...platformHandlers.getPlatformHandler);
+  .openapi(...platformHandlers.getPlatformHandler)
+  .openapi(...markHandlers.listMarksHandler)
+  .openapi(...markHandlers.getMarkHandler)
+  .openapi(...markHandlers.registerMarkHandler);
 
 export type AppType = typeof app;
 export default app;

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { BikkuriButton } from './bikkuri-button'
-import { bikkuriKindIds as variants } from './bikkuri-kinds'
+import { markKinds as variants } from '@shared/entity/mark/mark'
 
 const meta = {
   title: 'UI/BikkuriButton',

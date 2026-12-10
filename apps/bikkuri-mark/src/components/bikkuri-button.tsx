@@ -1,10 +1,11 @@
 import type { ComponentProps } from 'react'
+import type { MarkKind } from '@shared/entity/mark/mark'
 import { cn } from '@app/lib/utils'
-import { bikkuriKinds, type BikkuriKind } from './bikkuri-kinds'
+import { bikkuriKinds } from './bikkuri-kinds'
 
 type BikkuriButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
   /** びっくりの種類 */
-  variant: BikkuriKind
+  variant: MarkKind
 }
 
 /** びっくりの種類を 1 つ選んで確定するボタン */

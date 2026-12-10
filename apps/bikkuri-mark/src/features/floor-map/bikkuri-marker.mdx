@@ -52,7 +52,7 @@ import * as BikkuriMarkerStories from './bikkuri-marker.stories'
 
 ## 実装
 
-- 種類は `kind`、コメントは `comment` で渡す。`kind` を変えても、今は読み上げの名前しか変わらない。今後は見た目も種類ごとに変わる。種類を足すときは `src/components/bikkuri-kinds.ts` に足す。
+- 種類は `kind`、コメントは `comment` で渡す。`kind` を変えても、今は読み上げの名前しか変わらない。今後は見た目も種類ごとに変わる。種類を足すときは、`shared/entity/mark/mark.ts` の `markKinds` に足し、画面に出す名前を `src/components/bikkuri-kinds.ts` に足す。
 - 開いているかは使う側が持つ。`open` で渡し、開閉の操作を受けたときは `onToggle` を呼ぶ。
 - 地図に置くときは、シールの丸の中心がびっくりの位置に来るよう、マーカーの下端を位置に合わせて、丸の半径（`STICKER_SIZE / 2`）だけ下にずらす。
 

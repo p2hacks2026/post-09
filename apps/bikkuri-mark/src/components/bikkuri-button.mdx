@@ -39,7 +39,7 @@ import * as BikkuriButtonStories from './bikkuri-button.stories'
 
 ## 実装
 
-- 種類は `variant` で指定する。種類と名前は `bikkuri-kinds.ts` で定義し、[BikkuriMarker](?path=/docs/ui-bikkurimarker--docs) と共通で使う。種類の名前は「！」の下に表示し、読み上げの名前にもなる。
+- 種類は `variant` で指定する。種類は `shared/entity/mark/mark.ts` の `markKinds`、名前は `bikkuri-kinds.ts` で定義し、[BikkuriMarker](?path=/docs/ui-bikkurimarker--docs) と共通で使う。種類の名前は「！」の下に表示し、読み上げの名前にもなる。
 - `type` の既定は `button`。
 - 押すと `onClick` を呼ぶ。`onClick` には種類を渡さないので、どの種類が選ばれたかは、ボタンを置いた画面が判断する。
 
