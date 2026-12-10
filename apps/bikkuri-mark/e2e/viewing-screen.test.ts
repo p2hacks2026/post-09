@@ -84,7 +84,9 @@ test("開いたマーカーは、階のスライダーの下に描く", async ({
   if (!box) throw new Error("階のボタンが見つからない");
   // ボタンの数字だけはマーカーより前に出るので、ボタンではなく、スライダーと四角の重なる順を比べる。重なっていなければ -1 になる
   const order = await page.locator("html").evaluate((el, [x, y]) => {
-    const stack = el.ownerDocument.elementsFromPoint(x, y);
+    // DOM の型を読まない設定なので、使うメソッドだけを型に書く
+    const stack: { getAttribute(name: string): string | null; hasAttribute(name: string): boolean }[] =
+      el.ownerDocument.elementsFromPoint(x, y);
     return {
       slider: stack.findIndex((e) => e.getAttribute("role") === "group"),
       pin: stack.findIndex((e) => e.hasAttribute("data-pin-body")),
