@@ -54,6 +54,6 @@ import * as BikkuriMarkerStories from './bikkuri-marker.stories'
 
 - 種類は `kind`、コメントは `comment` で渡す。`kind` は読み上げの名前にだけ使い、見た目は変えない。種類を足すときは `src/components/bikkuri-kinds.ts` に足す。
 - 開いているかは使う側が持つ。`open` で渡し、開閉の操作を受けたときは `onToggle` を呼ぶ。
-- 地図に置くときは、マーカーの下端をびっくりの位置に合わせ、シールの丸の半径（`STICKER_SIZE / 2`）だけ下にずらす。こうすると、丸の中心がびっくりの位置に来る。
+- 地図に置くときは、シールの丸の中心がびっくりの位置に来るよう、マーカーの下端を位置に合わせて、丸の半径（`STICKER_SIZE / 2`）だけ下にずらす。
 
 <Controls of={BikkuriMarkerStories.Default} />
