@@ -40,13 +40,13 @@ test("ステップごとに画面が切り替わり、びっくりボタンを�
   await expect(comment(page)).toBeVisible();
   await expect(page.getByText("ピンを指してください")).toBeHidden();
   await expect(page.getByRole("group", { name: "階" })).toBeHidden();
-  await comment(page).fill("ホワイトボードの横に油性ペン");
+  await comment(page).fill(`ホワイトボードの横に油性ペン ${id}`);
   await expect(steps(page, 3)).toBeVisible();
   await page.getByRole("button", { name: "危ないよ" }).click();
   await expect(page).toHaveURL(`/?mark=${id}`);
-  // 手元の D1 にはほかのテストで登録したシールも残るので、開いているマーカーに絞る
+  // 手元の D1 にはほかのテストで登録したシールも残るので、開いているマーカーに絞り、コメントには ID を含めて区別する
   await expect(page.getByRole("button", { name: "危ないよのびっくり", expanded: true })).toBeVisible();
-  await expect(page.getByText("ホワイトボードの横に油性ペン")).toBeVisible();
+  await expect(page.getByText(`ホワイトボードの横に油性ペン ${id}`)).toBeVisible();
 });
 
 test("戻ると、エリアと「！」を消してエリアの画面に戻り、コメントは残す", async ({ page }) => {
@@ -127,10 +127,12 @@ test("同じ ID のシールが登録済みなら、/errors/mark-already-registe
 test("通信に失敗したら、ボタンの位置を変えずにメッセージを出し、入力を残して送り直せる", async ({ page }) => {
   await fillUntilComment(page);
   await page.route("**/api/v1/marks", (route) => route.abort());
+  // click は押す前にボタンを画面内へスクロールするので、その前に画面内に入れておき、メッセージによるずれだけを測る
+  await kindButton(page).scrollIntoViewIfNeeded();
   const before = await kindButton(page).boundingBox();
   const mapBefore = await map(page).boundingBox();
   await kindButton(page).click();
-  await expect(page.getByRole("alert")).toHaveText("登録できませんでした。電波をご確認ください");
+  await expect(page.getByRole("alert").getByText("送れなかった…電波を確かめてもう一回！", { exact: true })).toBeVisible();
   expect(await kindButton(page).boundingBox()).toEqual(before);
   expect(await map(page).boundingBox()).toEqual(mapBefore);
   await expect(comment(page)).toHaveValue("油性ペン");
@@ -145,7 +147,7 @@ test("409 以外のエラーなら、保存に失敗したメッセージを出�
     route.fulfill({ status: 500, contentType: "application/problem+json", json: { type: "about:blank", title: "Internal Server Error", status: 500 } }),
   );
   await kindButton(page).click();
-  await expect(page.getByRole("alert")).toHaveText("登録できませんでした。後でお試しください");
+  await expect(page.getByRole("alert").getByText("保存できなかった…少し待ってもう一回！", { exact: true })).toBeVisible();
   await expect(kindButton(page)).toBeEnabled();
 });
 
@@ -157,13 +159,13 @@ test("幅 360px の画面でも、通信と保存の失敗のメッセージを�
   const isTruncated = () => message.evaluate((el) => el.scrollWidth > el.clientWidth);
   await page.route("**/api/v1/marks", (route) => route.abort());
   await kindButton(page).click();
-  await expect(page.getByRole("alert")).toHaveText("登録できませんでした。電波をご確認ください");
+  await expect(page.getByRole("alert").getByText("送れなかった…電波を確かめてもう一回！", { exact: true })).toBeVisible();
   expect(await isTruncated()).toBe(false);
   await page.unroute("**/api/v1/marks");
   await page.route("**/api/v1/marks", (route) =>
     route.fulfill({ status: 500, contentType: "application/problem+json", json: { type: "about:blank", title: "Internal Server Error", status: 500 } }),
   );
   await kindButton(page).click();
-  await expect(page.getByRole("alert")).toHaveText("登録できませんでした。後でお試しください");
+  await expect(page.getByRole("alert").getByText("保存できなかった…少し待ってもう一回！", { exact: true })).toBeVisible();
   expect(await isTruncated()).toBe(false);
 });

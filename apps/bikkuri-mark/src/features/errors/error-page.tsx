@@ -4,16 +4,16 @@ import { ErrorScreen } from '@app/components/error-screen'
 /** エラーの種類ごとの文言（docs/spec/画面/エラーページ.md） */
 const errorPages = {
   'mark-already-registered': {
-    title: 'このシールは登録済みです',
-    description: '入力した内容は保存されていません。',
+    title: 'このシール、もう登録ずみだった！',
+    description: '書いてくれた内容は保存できなかったよ。ごめんね',
   },
   'invalid-mark-id': {
-    title: 'このシールは使えません',
-    description: 'シールに書き込まれた情報が正しくないため、登録できません。',
+    title: 'あれ？このシールは使えないみたい',
+    description: 'シールに書き込まれた情報がおかしくて、登録できないよ',
   },
   unavailable: {
-    title: '読み込めませんでした',
-    description: '時間をおいて、もう一度開いてください。',
+    title: 'びっくり！読み込めなかった',
+    description: 'ちょっと時間をおいて、また開いてみてね',
   },
 } as const
 

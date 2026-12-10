@@ -7,8 +7,8 @@ const meta = {
   tags: ['!autodocs'],
   component: ErrorScreen,
   args: {
-    title: 'このシールは登録済みです',
-    description: '入力した内容は保存されていません。',
+    title: 'このシール、もう登録ずみだった！',
+    description: '書いてくれた内容は保存できなかったよ。ごめんね',
     action: <a href="#">トップページへ</a>,
   },
   argTypes: {
