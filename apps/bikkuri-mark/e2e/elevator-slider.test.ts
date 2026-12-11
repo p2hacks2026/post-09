@@ -20,7 +20,7 @@ async function recordMovement(page: Page) {
 }
 
 // CI（本番ビルドの Storybook）でだけ、閉まったままかごが着いた状態（closed,3）が記録されず、["closed,1", "open,3"] になって失敗する。
-// 手元の dev サーバーでは通る。原因を調べるまで skip する
+// 手元の dev サーバーでは通る。原因を調べるまで skip する #47
 test.skip("階を選ぶと、扉が閉まり、閉まったままかごが動き、着いた階で扉が開く", async ({ page }) => {
   await page.goto("/storybook/iframe.html?id=ui-elevatorslider--default&viewMode=story");
   const slider = page.getByRole("group", { name: "階" });
