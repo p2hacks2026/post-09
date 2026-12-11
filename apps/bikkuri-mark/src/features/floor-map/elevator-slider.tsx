@@ -112,6 +112,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
           // 棟ごとにつまみを持つ。ほかの棟にいる間は消しておき、入ってくる端の階で待たせる
           const entry = g === 0 ? last : first
           const knobBottom = active && current ? current.bottom : entry.bottom
+          const carStop = active && current ? current : entry
           return (
             <div key={floors.join()}>
               {/* エレベーターの昇降路 */}
@@ -129,10 +130,13 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
                   style={{ bottom: stop.bottom }}
                 />
               ))}
-              {/* エレベーターのかご。白い箱に、橙の扉が左右から閉まる */}
+              {/*
+                エレベーターのかご。白い箱に、橙の扉が左右から閉まる。階の名前（ボタン）より手前に置き、
+                かごが動いて場所を空けたときに、その階の名前が見えるようにする。操作はかごを通り抜けて、下の名前に届く
+              */}
               <div
                 aria-hidden="true"
-                className="absolute inset-x-[5px] overflow-hidden rounded-[3px] bg-surface shadow-[0_2px_3px_rgba(0,0,0,0.22)]"
+                className="pointer-events-none absolute inset-x-[5px] z-20 overflow-hidden rounded-[3px] bg-surface shadow-[0_2px_3px_rgba(0,0,0,0.22)]"
                 style={{
                   height: STOP_HEIGHT - 4,
                   bottom: knobBottom + 2,
@@ -143,6 +147,10 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
                     : `opacity ${FADE_MS}ms, bottom 0ms ${FADE_MS}ms`,
                 }}
               >
+                {/* かごの中の階の名前。扉が閉まると扉に隠れる */}
+                <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-foreground">
+                  {labels[carStop.floor]}
+                </span>
                 {(['left', 'right'] as const).map((side) => (
                   <span
                     key={side}
@@ -171,7 +179,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
             />
           )
         })}
-        {/* 階の名前は昇降路の中に出し、かごの上に重ねる。スライダーの幅を昇降路の分だけに抑えるため */}
+        {/* 階の名前は昇降路の中に出す。スライダーの幅を昇降路の分だけに抑えるため */}
         {stops.map((stop) => (
           <button
             key={stop.floor}
@@ -180,10 +188,9 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
             onClick={() => onChange(stop.floor)}
             className={cn(
               'absolute inset-x-0 z-10 flex items-center justify-center text-sm',
-              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              // かごに隠れる階でも、キーボードのフォーカスの輪は見えるよう、かごより手前に出す
+              'focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               stop.floor === value ? 'font-bold text-foreground' : 'text-muted-foreground hover:text-foreground',
-              // 扉が閉まっている間は、かごの中の階の名前が扉に隠れる
-              stop.floor === carFloor && door === 'closed' && 'opacity-0',
             )}
             style={{ height: STOP_HEIGHT, bottom: stop.bottom }}
           >
