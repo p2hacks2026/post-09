@@ -29,7 +29,18 @@ type AreaKind = 'room' | 'corridor' | 'wc' | 'stairs' | 'elevator'
  * name は地図に描く名前。名前を描かない場所は空にする。number は部屋番号で、名前の下に描く。
  * labelBox は名前を置く範囲 [西, 南, 東, 北]（経度、緯度）。L 字の部屋で、外接する四角形の中心が部屋の端に寄るときに書く
  */
-type AreaProperties = { level: FloorId; kind: AreaKind; name: string; number?: string; labelBox?: [number, number, number, number] }
+type AreaProperties = {
+  level: FloorId
+  kind: AreaKind
+  name: string
+  number?: string
+  labelBox?: [number, number, number, number]
+  /** 階段を上り下りする向き。段の線はこの向きに直交させて引く */
+  climb?: Climb
+}
+
+/** east は東西に、north は南北に上り下りする */
+type Climb = 'east' | 'north'
 
 type AreaFeature = Feature<Polygon, AreaProperties>
 
@@ -79,6 +90,12 @@ function area(level: FloorId, kind: AreaKind, name: string, number: string, corn
     properties: { level, kind, name, ...(number && { number }), ...(box && { labelBox: box }) },
     geometry: { type: 'Polygon', coordinates: [ring] },
   }
+}
+
+/** 階段。範囲は段のある部分だけにし、踊り場は含めない */
+function stairs(level: FloorId, edges: [number, number, number, number], climb: Climb): AreaFeature {
+  const f = box(level, 'stairs', '', '', edges)
+  return { ...f, properties: { ...f.properties, climb } }
 }
 
 /** 西、南、東、北の端（スパン）で四角形を作る */
@@ -175,14 +192,17 @@ function mainFloor3(): AreaFeature[] {
     b('room', '車庫', '', [7.5, 8.5, 8, 9.1]),
     b('room', 'ミュージアム', '', [7, 7, 8, 8.35]),
 
-    b('stairs', '', '', [2.7, 3.1, 3, 3.8]),
-    b('stairs', '', '', [6.7, 3.1, 7, 3.8]),
-    b('stairs', '', '', [2.35, 6.4, 2.55, 6.5]),
-    b('stairs', '', '', [6.35, 6.4, 6.55, 6.5]),
-    b('stairs', '', '', [2.3, 3, 2.5, 3.15]),
-    b('stairs', '', '', [6.3, 3, 6.6, 3.15]),
-    b('stairs', '', '', [6.7, 7.25, 7, 7.5]),
-    b('stairs', '', '', [2.25, 8, 2.7, 8.1]),
+    // 階段 7 と 8 は、途中の踊り場を挟んで 2 つに分かれている
+    stairs('3', [2.7, 3.1, 3, 3.4], 'north'),
+    stairs('3', [2.7, 3.5, 3, 3.8], 'north'),
+    stairs('3', [6.7, 3.1, 7, 3.4], 'north'),
+    stairs('3', [6.7, 3.5, 7, 3.8], 'north'),
+    stairs('3', [2.35, 6.4, 2.55, 6.5], 'east'),
+    stairs('3', [6.35, 6.4, 6.55, 6.5], 'east'),
+    stairs('3', [2.3, 3, 2.5, 3.15], 'east'),
+    stairs('3', [6.3, 3, 6.5, 3.15], 'east'),
+    stairs('3', [6.75, 7.25, 6.95, 7.6], 'north'),
+    stairs('3', [2.4, 8.05, 2.5, 8.15], 'east'),
     b('elevator', 'EV', '', [5.8, 6.35, 6, 6.6]),
     b('elevator', 'EV', '', [6.15, 1.5, 6.35, 1.7]),
   ]
@@ -313,20 +333,25 @@ function labelPoints(): FeatureCollection<Point, LabelProperties> {
  */
 export const roomLabelPoints = labelPoints()
 
-/** 階段の段を表す線。長い辺の向きに上り下りするとして、短い辺に平行な線を等間隔に引く */
+/** 段の線の間隔（メートル）。どの階段も同じ間隔で引き、段の幅をそろえる */
+const TREAD_DEPTH = 0.3
+
+/** 階段の段を表す線。上り下りする向きに直交する線を、TREAD_DEPTH おきに引く */
 export const stairTreads: FeatureCollection<LineString, { level: FloorId }> = {
   type: 'FeatureCollection',
   features: floorPlan.features
     .filter((f) => f.properties.kind === 'stairs')
     .flatMap((f) => {
       const [west, south, east, north] = boxOf(f)
-      const alongEast = east - west > north - south
-      const count = 6
-      return Array.from({ length: count - 1 }, (_, i) => {
-        const t = (i + 1) / count
-        const coordinates = alongEast
-          ? [[west + (east - west) * t, south], [west + (east - west) * t, north]]
-          : [[west, south + (north - south) * t], [east, south + (north - south) * t]]
+      const alongEast = f.properties.climb === 'east'
+      const [from, to] = alongEast ? [west, east] : [south, north]
+      const step = toDegrees(TREAD_DEPTH)
+      const count = Math.floor((to - from) / step)
+      // 余りを両端に分け、線が階段の中央に寄るようにする
+      const start = from + (to - from - count * step) / 2
+      return Array.from({ length: count + 1 }, (_, i) => {
+        const at = start + i * step
+        const coordinates = alongEast ? [[at, south], [at, north]] : [[west, at], [east, at]]
         return { type: 'Feature' as const, properties: { level: f.properties.level }, geometry: { type: 'LineString' as const, coordinates } }
       })
     }),
