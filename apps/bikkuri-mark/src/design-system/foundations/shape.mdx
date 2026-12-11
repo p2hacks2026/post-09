@@ -38,11 +38,17 @@ export const Box = ({ radius, shadow, bg, border, width = 72, height = 40 }) => 
 | `--primary` の 4px の枠 | <Box radius={16} border="4px solid var(--primary)" shadow="none" /> | テキストボックス |
 | 白い 2px の縁 | <Box radius={12} bg="var(--kind-abunai-soft)" border="2px solid #ffffff" shadow="0 0 0 1px rgba(0,0,0,0.12)" /> | 開いたマーカーの吹き出し（内側）、ピンとシールの形（線の中央） |
 
+## 線
+
+| 線 | 見本 | 使う場所 |
+|---|---|---|
+| 2px、`--map-line` | <Box radius={0} width={72} height={0} shadow="none" border="2px solid var(--map-line)" /> | 図面の部屋の枠、階段の段 |
+
 ## 影
 
 | 影 | 見本 | 使う場所 |
 |---|---|---|
-| 内側に `2px 4px 4px`、`--shadow-warm` | <Box radius={16} shadow="inset 2px 4px 4px var(--shadow-warm)" /> | 地図のカード。地図の上に重ねる |
+| 内側に `2px 4px 4px`、`--shadow-warm` | <Box radius={16} shadow="inset 2px 4px 4px var(--shadow-warm)" /> | 地図のカード |
 | `0 4px 4px`、`--shadow-warm` | <Box radius={8} shadow="0 4px 4px var(--shadow-warm)" /> | 階スライダーのパネル |
 | `2px 4px 4px`、`--shadow-warm` | <Box radius={999} shadow="2px 4px 4px var(--shadow-warm)" /> | 絞り込みのチップ |
 | `0 4px 12px`、黒の 14% | <Box radius={14} shadow="0 4px 12px rgba(0,0,0,0.14)" /> | 開いたマーカーの吹き出し、トースト |

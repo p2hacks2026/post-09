@@ -31,6 +31,8 @@
   --map-floor: var(--cream-50);
   --map-room: var(--surface);
   --map-line: var(--line);
+  /* 図面の線の太さ（px）。単位は付けない */
+  --map-line-width: 2;
   --map-label: var(--muted-foreground);
   --map-elevator: var(--amber-100);
 
