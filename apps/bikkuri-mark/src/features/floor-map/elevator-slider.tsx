@@ -34,30 +34,34 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
   // 扉が開閉する時間、かごが階の間を動く時間、つまみが消えて現れる時間
   const { doorMs, moveMs, fadeMs } = useMemo(() => ({ doorMs: durationMs('interaction'), moveMs: durationMs('move'), fadeMs: durationMs('fade') }), [])
 
+  // 選んだ階が変わったその描画で、扉と、動きを減らす設定でのかごの位置を決める。
+  // effect の本体で setState を呼ぶと、react-hooks/set-state-in-effect に触れ、タイマーに移すと描画がまとまって途中の状態が消える
+  const [seenValue, setSeenValue] = useState(value)
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (value !== seenValue) {
+    setSeenValue(value)
+    if (reduceMotion) setCarFloor(value)
+    setDoor(value === carFloor || reduceMotion ? 'open' : 'closed')
+  }
+
   // 動いている途中でも、いまのかごの位置から行き先を変える。すでにその階にいるときは動かさず、扉だけ開ける
   const carRef = useRef(value)
   useEffect(() => {
+    if (value === carRef.current || reduceMotion) {
+      carRef.current = value
+      return
+    }
     const arrive = () => {
       carRef.current = value
       setCarFloor(value)
     }
-    // 状態は effect の本体で直接変えず、タイマーのコールバックで変える（react-hooks/set-state-in-effect）
-    if (value === carRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const settle = setTimeout(() => {
-        arrive()
-        setDoor('open')
-      }, 0)
-      return () => clearTimeout(settle)
-    }
-    const close = setTimeout(() => setDoor('closed'), 0)
     const move = setTimeout(arrive, doorMs)
     const open = setTimeout(() => setDoor('open'), doorMs + moveMs)
     return () => {
-      clearTimeout(close)
       clearTimeout(move)
       clearTimeout(open)
     }
-  }, [value, doorMs, moveMs])
+  }, [value, reduceMotion, doorMs, moveMs])
 
   // 下からの位置（px）。棟の境目にはすき間がある
   const stops = groups.flatMap((floors, g) =>
