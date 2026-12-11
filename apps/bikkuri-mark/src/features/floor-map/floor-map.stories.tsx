@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useArgs } from 'storybook/preview-api'
 import { fn } from 'storybook/test'
 import { FloorMap } from './floor-map'
-import { floorIds } from './floors'
+import { buildingBounds, buildingOf, floorIds } from './floors'
 
 // 階の図面を、画面いっぱいの大きさで確かめるためのストーリー。閲覧用と登録用の地図はスマートフォンの幅で描くので、細部が見えない
 const meta = {
@@ -20,6 +20,9 @@ const meta = {
       <div className="h-screen">
         <FloorMap
           {...args}
+          // 地図は最初の範囲を映し続けるので、棟が変わったら作り直して、その棟の全体を映す
+          key={buildingOf(args.floor)}
+          bounds={buildingBounds(buildingOf(args.floor))}
           className="h-full"
           onFloorChange={(floor) => {
             args.onFloorChange(floor)
