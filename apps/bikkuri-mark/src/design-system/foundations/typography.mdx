@@ -23,9 +23,10 @@ import { Text } from "../swatch";
 | `text-label` | <Text token="label" weight={700}>BACK　危ないよ</Text> | 14px、Bold | 16px | BackButton、BikkuriButton、BikkuriFilterButton、階スライダーの階の名前 |
 | `text-caption` | <Text token="caption" weight={500}>24 / 140</Text> | 12px、Medium（BikkuriMarker の吹き出しの見出しと InlineMessage のアイコンは Bold） | 16px | Textarea の字数、BikkuriMarker の吹き出しの見出し、InlineMessage のアイコン |
 
-## ガイドライン
+## 選び方
 
-- 本文は 16px を基本とします。吹き出しなど面積が限られる場所だけ 14px にします。
-- ラベルは、本文 S と同じ 14px にします。12px はキャプションに限り、本文には使いません。
-- Tailwind の標準の文字サイズ（`text-sm` など）は使えません。新しい大きさが必要なときは、`theme.css` にトークンを足します。
-- 入力欄は 16px 以上にします。16px 未満だと、iOS ではフォーカス時に画面が拡大されます。
+- 本文は `text-body-l` を基本にします。吹き出し、通知、説明など、面積が限られる場所では `text-body-s` にします。
+- 入力欄の文字は `text-body-l` にします。16px 未満にすると、iOS ではフォーカス時に画面が拡大されます。
+- ボタン、チップ、階の名前など、操作の対象の名前は `text-label` にします。
+- 字数やアイコンの中の数字など、補助的な情報は `text-caption` にします。
+- 表にない大きさが必要なときは、`theme.css` にトークンを足します。Tailwind の `text-sm` などは使えません。
