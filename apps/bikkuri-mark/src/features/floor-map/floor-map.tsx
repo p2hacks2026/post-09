@@ -8,7 +8,7 @@ import { cn } from '@app/lib/utils'
 import { floorPadding } from './floor-padding'
 import { ElevatorSlider } from './elevator-slider'
 import { themeColors } from './theme-colors'
-import { buildings, floorBounds, floorLabels, floorPlan, LABEL_LINE_HEIGHT, roomLabelPoints, stairTreads, type FloorId } from './floors'
+import { buildings, doors, floorBounds, floorLabels, floorPlan, LABEL_LINE_HEIGHT, roomLabelPoints, stairTreads, type FloorId } from './floors'
 
 // ズーム 0 で 1 m が何ピクセルになるか。MapLibre はズーム 0 で地球の赤道の一周を 512 ピクセルに描く
 const PIXELS_PER_METER_AT_ZOOM_0 = 512 / (2 * Math.PI * 6378137)
@@ -104,6 +104,10 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
           </Source>
           <Source id="stair-treads" type="geojson" data={stairTreads}>
             <Layer id="stair-tread" type="line" filter={['==', ['get', 'level'], floor]} paint={{ 'line-color': colors.mapLine, 'line-width': 1 }} />
+          </Source>
+          <Source id="doors" type="geojson" data={doors}>
+            {/* 壁の線（幅 1）を、なめらかにした縁まで覆うように太くする */}
+            <Layer id="door" type="line" filter={['==', ['get', 'level'], floor]} paint={{ 'line-color': colors.mapRoom, 'line-width': 1.4 }} />
           </Source>
           <Source id="room-labels" type="geojson" data={roomLabelPoints}>
             <Layer

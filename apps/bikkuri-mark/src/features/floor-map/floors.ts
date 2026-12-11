@@ -40,9 +40,14 @@ type AreaProperties = {
   labelBox?: [number, number, number, number]
   /** 階段を上り下りする向き。段の線はこの向きに直交させて引く */
   climb?: Climb
-  /** 段のある部分（上り下りする向きの経度か緯度の範囲）。ないところは踊り場。書かなければ階段の全体に段がある */
-  flights?: [number, number][]
+  /**
+   * 段のある部分。上り下りする向きの範囲（経度か緯度）で、ないところは踊り場。書かなければ階段の全体に段がある。
+   * 3 つめと 4 つめは段の線を引く横幅の範囲で、折り返し階段のように列が並ぶときに書く。書かなければ階段の幅の全体に引く
+   */
+  flights?: Flight[]
 }
+
+type Flight = [from: number, to: number] | [from: number, to: number, crossFrom: number, crossTo: number]
 
 /** east は東西に、north は南北に上り下りする */
 type Climb = 'east' | 'north'
@@ -98,13 +103,13 @@ function area(level: FloorId, kind: AreaKind, name: string, number: string, corn
 }
 
 /**
- * 階段。範囲は踊り場を含めた階段の全体にする
- * @param flights 段のある部分（上り下りする向きのスパンの範囲）。書かなければ範囲の全体に段がある
+ * 階段。範囲は踊り場を含めた階段の全体にし、四角でなければ角の並びで書く
+ * @param flights 段のある部分（スパン）。書き方は AreaProperties の flights と同じ
  */
-function stairs(level: FloorId, edges: [number, number, number, number], climb: Climb, flights?: [number, number][]): AreaFeature {
-  const f = box(level, 'stairs', '', '', edges)
+function stairs(level: FloorId, edges: [number, number, number, number] | Spans[], climb: Climb, flights?: Flight[]): AreaFeature {
+  const f = typeof edges[0] === 'number' ? box(level, 'stairs', '', '', edges as [number, number, number, number]) : area(level, 'stairs', '', '', edges as Spans[])
   const toAxis = (v: number) => toDegrees(v * SPAN)
-  return { ...f, properties: { ...f.properties, climb, ...(flights && { flights: flights.map(([a, b]) => [toAxis(a), toAxis(b)] as [number, number]) }) } }
+  return { ...f, properties: { ...f.properties, climb, ...(flights && { flights: flights.map((flight) => flight.map(toAxis) as Flight) }) } }
 }
 
 /** 西、南、東、北の端（スパン）で四角形を作る */
@@ -185,20 +190,18 @@ function mainFloor3(): AreaFeature[] {
 
     b('room', '体育館', '', [0, 7, 2, 10]),
     // 体育館の東の並び。北へ順に、器具庫のブロック、西と廊下 7 をつなぐ通路、放送室と階段 14、WC 16〜18。
-    // WC 16 と 17 は入り口の小部屋を含む。WC 18 の北から WC 17 の南までは、廊下 7 から入る前室
+    // WC 18 と WC 17 の間が、廊下 7 から WC 16〜18 に入る前室。北のトレーニング室との間は厚い壁
     b('room', '器具庫', '', [2, 7, 2.5, 7.35]),
     b('room', '', '', [2.5, 7, 2.75, 7.35]),
     b('room', '', '', [2, 7.35, 2.75, 7.85]),
     b('corridor', '', '', [2, 7.85, 2.75, 7.95]),
     b('room', '放送室', '', [2, 7.95, 2.25, 8.25]),
-    b('room', '', '', [2.25, 7.95, 2.75, 8.05]),
     b('room', '', '', [2, 8.25, 2.2, 8.6]),
     b('wc', 'WC', '', [2.2, 8.25, 2.5, 8.6]),
-    b('wc', 'WC', '', [2.5, 8.25, 2.75, 8.45]),
-    b('room', '', '', [2, 8.6, 2.2, 8.95]),
-    b('wc', 'WC', '', [2.2, 8.6, 2.5, 8.95]),
-    b('corridor', '', '', [2.5, 8.45, 2.75, 8.95]),
-    b('room', '', '', [2, 8.95, 2.75, 9]),
+    b('wc', 'WC', '', [2.5, 8.25, 2.75, 8.5]),
+    b('corridor', '', '', [2.5, 8.5, 2.75, 8.7]),
+    b('room', '', '', [2, 8.6, 2.2, 9]),
+    area('3', 'wc', 'WC', '', [[2.2, 8.6], [2.5, 8.6], [2.5, 8.7], [2.75, 8.7], [2.75, 9], [2.2, 9]], [2.2, 8.7, 2.75, 9]),
     b('room', 'トレーニング室', '', [2, 9, 2.75, 10]),
     b('room', '工房前室', '', [3, 7, 3.8, 7.6]),
     area('3', 'room', '工房', '', [[3, 7.6], [3, 8.3], [3.35, 8.3], [3.35, 9.1], [4, 9.1], [4, 7], [3.8, 7], [3.8, 7.6]], [3.35, 7.6, 4, 9.1]),
@@ -251,9 +254,10 @@ function mainFloor3(): AreaFeature[] {
     stairs('3', [6.7, 7.25, 7, 7.6], 'north', [[7.25, 7.45]]),
     // 廊下 9 の途中の小さな階段
     stairs('3', [5.6, 8, 5.7, 8.15], 'east'),
-    // 階段 14 は中央の壁で南北 2 列に分かれ、東の端の踊り場で折り返す
-    stairs('3', [2.25, 8.05, 2.75, 8.15], 'east', [[2.3, 2.6]]),
-    stairs('3', [2.25, 8.15, 2.75, 8.25], 'east', [[2.3, 2.6]]),
+    // 階段 14 は、南の壁のドア（doors）から下の階側の踊り場に入り、中央の壁で南北に分かれた 2 列を、東の端の踊り場で折り返す。
+    // 下の階側の踊り場は、南の帯と、南の列の段より西。南東の角は厚い壁なので、階段室に含めて線だけにする
+    stairs('3', [2.25, 7.95, 2.75, 8.25], 'east', [[2.4, 2.62, 8.05, 8.14], [2.4, 2.62, 8.15, 8.25]]),
+    b('structure', '', '', [2.25, 8.14, 2.62, 8.15]),
     b('elevator', 'EV', '', [5.8, 6.35, 6, 6.6]),
     b('elevator', 'EV', '', [6.15, 1.5, 6.35, 1.7]),
   ]
@@ -388,6 +392,24 @@ export const roomLabelPoints = labelPoints()
 const TREAD_DEPTH = 0.3
 
 /** 階段の段を表す線。上り下りする向きに直交する線を、TREAD_DEPTH おきに引く */
+/**
+ * ドア。壁の線の上に床の色の線を重ねて、壁が開いているように見せる。
+ * 部屋の入り口は描かず、入り口が読み取れないと通れる道が分からない場所にだけ置く
+ */
+const doorEdges: [level: FloorId, from: Spans, to: Spans][] = [
+  // 南の通路から階段 14 に入るドア
+  ['3', [2.3, 7.95], [2.38, 7.95]],
+]
+
+export const doors: FeatureCollection<LineString, { level: FloorId }> = {
+  type: 'FeatureCollection',
+  features: doorEdges.map(([level, ...ends]) => ({
+    type: 'Feature',
+    properties: { level },
+    geometry: { type: 'LineString', coordinates: ends.map(([east, north]) => toLngLat(east * SPAN, north * SPAN)) },
+  })),
+}
+
 export const stairTreads: FeatureCollection<LineString, { level: FloorId }> = {
   type: 'FeatureCollection',
   features: floorPlan.features
@@ -396,14 +418,14 @@ export const stairTreads: FeatureCollection<LineString, { level: FloorId }> = {
       const [west, south, east, north] = boxOf(f)
       const alongEast = f.properties.climb === 'east'
       const step = toDegrees(TREAD_DEPTH)
-      const flights = f.properties.flights ?? [alongEast ? [west, east] : [south, north]]
-      return flights.flatMap(([from, to]) => {
+      const flights: Flight[] = f.properties.flights ?? [alongEast ? [west, east] : [south, north]]
+      return flights.flatMap(([from, to, crossFrom = alongEast ? south : west, crossTo = alongEast ? north : east]) => {
         const count = Math.floor((to - from) / step)
         // 余りを両端に分け、線が段のある部分の中央に寄るようにする
         const start = from + (to - from - count * step) / 2
         return Array.from({ length: count + 1 }, (_, i) => {
           const at = start + i * step
-          const coordinates = alongEast ? [[at, south], [at, north]] : [[west, at], [east, at]]
+          const coordinates = alongEast ? [[at, crossFrom], [at, crossTo]] : [[crossFrom, at], [crossTo, at]]
           return { type: 'Feature' as const, properties: { level: f.properties.level }, geometry: { type: 'LineString' as const, coordinates } }
         })
       })
