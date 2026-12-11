@@ -1,5 +1,5 @@
 [tool.uv.workspace]
-members = ["tag-writer"]
+members = ["tag-writer", "ticket-machine"]
 
 [dependency-groups]
 dev = ["pytest"]

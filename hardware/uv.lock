@@ -5,6 +5,7 @@ requires-python = ">=3.11"
 [manifest]
 members = [
     "tag-writer",
+    "ticket-machine",
 ]
 
 [manifest.dependency-groups]
@@ -144,3 +145,14 @@ requires-dist = [
     { name = "nanoid", specifier = ">=2.0.0" },
     { name = "nfcpy", specifier = ">=1.0.4" },
 ]
+
+[[package]]
+name = "ticket-machine"
+version = "0.1.0"
+source = { editable = "ticket-machine" }
+dependencies = [
+    { name = "nfcpy" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "nfcpy", specifier = ">=1.0.4" }]
