@@ -12,12 +12,6 @@ const colors = {
   kaiketsu: 'var(--kind-kaiketsu)',
 } as const satisfies Record<MarkKind | 'plain', string>
 
-/** 種類ごとの「！」の塗り（Tailwind のクラス） */
-export const bikkuriMarkFills = {
-  abunai: 'fill-kind-abunai',
-  kaiketsu: 'fill-kind-kaiketsu',
-} as const satisfies Record<MarkKind, string>
-
 /** 小さな「！」の印。絞り込みのチップと、開いたマーカーの見出しに使う。色は `fill-*` のクラスで決める。飾りなので読み上げない */
 export function BikkuriMark({ className }: { className?: string }) {
   return (

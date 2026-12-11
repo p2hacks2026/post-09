@@ -41,19 +41,19 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
       carRef.current = value
       setCarFloor(value)
     }
-    if (value === carRef.current) {
-      setDoor('open')
-      return
+    // 状態は effect の本体で直接変えず、タイマーのコールバックで変える（react-hooks/set-state-in-effect）
+    if (value === carRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const settle = setTimeout(() => {
+        arrive()
+        setDoor('open')
+      }, 0)
+      return () => clearTimeout(settle)
     }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      arrive()
-      setDoor('open')
-      return
-    }
-    setDoor('closed')
+    const close = setTimeout(() => setDoor('closed'), 0)
     const move = setTimeout(arrive, doorMs)
     const open = setTimeout(() => setDoor('open'), doorMs + moveMs)
     return () => {
+      clearTimeout(close)
       clearTimeout(move)
       clearTimeout(open)
     }
