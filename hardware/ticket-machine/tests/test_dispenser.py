@@ -15,7 +15,7 @@ class FakeServo:
 def test_カードを検出するたびにサーボを1往復させ起動してから排出した枚数を表示する():
     servo = FakeServo()
     lines: list[str] = []
-    dispenser = Dispenser(servo, show=lines.append)
+    dispenser = Dispenser(servo, play=lambda: None, show=lines.append)
 
     dispenser.on_card()
     dispenser.on_card()
@@ -28,7 +28,7 @@ def test_起動するとサーボを待機の角度にしてからカードを�
     servo = FakeServo()
     calls_when_listening: list[list[str]] = []
 
-    run(servo, listen=lambda on_card: calls_when_listening.append(list(servo.calls)), show=lambda line: None)
+    run(servo, play=lambda: None, listen=lambda on_card: calls_when_listening.append(list(servo.calls)), show=lambda line: None)
 
     assert calls_when_listening == [["standby"]]
 
@@ -42,7 +42,16 @@ def test_Ctrl_Cで止めるとサーボの往復の途中でも待機の角度�
         servo.calls.append("dispense")  # 2 枚目の往復を始めたところで止められた
         raise KeyboardInterrupt
 
-    run(servo, listen=listen, show=lines.append)
+    run(servo, play=lambda: None, listen=listen, show=lines.append)
 
     assert servo.calls[-1] == "standby"
     assert lines[-1] == "終了: 排出 1 枚"
+
+
+def test_カードを検出したら音を鳴らしてからサーボを動かす():
+    servo = FakeServo()
+    dispenser = Dispenser(servo, play=lambda: servo.calls.append("play"), show=lambda line: None)
+
+    dispenser.on_card()
+
+    assert servo.calls == ["play", "dispense"]

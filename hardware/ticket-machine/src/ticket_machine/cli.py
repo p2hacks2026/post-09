@@ -1,5 +1,6 @@
 import argparse
 import functools
+from pathlib import Path
 import sys
 from collections.abc import Callable
 
@@ -7,6 +8,9 @@ import nfc
 
 from ticket_machine.dispenser import run
 from ticket_machine.servo import Servo
+from ticket_machine.sound import Sound
+
+DEFAULT_SOUND = Path(__file__).parent / "sounds" / "touch.wav"
 
 
 def _angle(value: str) -> float:
@@ -22,6 +26,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--eject-angle", type=_angle, required=True, help="シールを押し出すときのサーボの角度（0〜180 度）")
     parser.add_argument("--hold-seconds", type=float, default=0.5, help="排出の角度で止めておく時間（秒、既定: 0.5）")
     parser.add_argument("--device", default="usb", help="nfcpy に渡す読み取り機のパス（既定: usb）")
+    parser.add_argument("--sound", type=Path, default=DEFAULT_SOUND, help="カードを検出したときに鳴らす WAV ファイル（既定: 同梱のタッチ音）")
     return parser.parse_args(argv)
 
 
@@ -44,9 +49,11 @@ def main(argv: list[str] | None = None) -> int:
             while clf.connect(rdwr={"on-connect": on_connect}) is not False:
                 pass
 
+    show = functools.partial(print, flush=True)
     servo = Servo(args.standby_angle, args.eject_angle, args.hold_seconds)
+    sound = Sound(args.sound, show=show)
     print("カードをタッチしてください（Ctrl+C で終了）", flush=True)
-    run(servo, listen, show=functools.partial(print, flush=True))
+    run(servo, sound.play, listen, show=show)
     return 0
 
 

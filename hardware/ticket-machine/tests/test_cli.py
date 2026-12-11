@@ -28,3 +28,9 @@ def test_止めておく時間を省略すると0_5秒():
 def test_読み取り機を省略するとusb():
     args = parse_args(["--standby-angle", "0", "--eject-angle", "90"])
     assert args.device == "usb"
+
+
+def test_音のファイルを省略すると同梱のタッチ音を使う():
+    args = parse_args(["--standby-angle", "0", "--eject-angle", "90"])
+    assert args.sound.name == "touch.wav"
+    assert args.sound.is_file()

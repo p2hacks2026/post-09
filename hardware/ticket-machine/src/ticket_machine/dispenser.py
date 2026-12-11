@@ -8,8 +8,9 @@ class ServoLike(Protocol):
 
 
 class Dispenser:
-    def __init__(self, servo: ServoLike, show: Callable[[str], None] = print) -> None:
+    def __init__(self, servo: ServoLike, play: Callable[[], None], show: Callable[[str], None] = print) -> None:
         self._servo = servo
+        self._play = play
         self._show = show
         self._count = 0
 
@@ -18,14 +19,20 @@ class Dispenser:
         return self._count
 
     def on_card(self) -> None:
+        self._play()
         self._servo.dispense()
         self._count += 1
         self._show(f"排出: 起動してから {self._count} 枚")
 
 
-def run(servo: ServoLike, listen: Callable[[Callable[[], None]], None], show: Callable[[str], None] = print) -> None:
+def run(
+    servo: ServoLike,
+    play: Callable[[], None],
+    listen: Callable[[Callable[[], None]], None],
+    show: Callable[[str], None] = print,
+) -> None:
     servo.standby()
-    dispenser = Dispenser(servo, show)
+    dispenser = Dispenser(servo, play, show)
     try:
         listen(dispenser.on_card)
     except KeyboardInterrupt:
