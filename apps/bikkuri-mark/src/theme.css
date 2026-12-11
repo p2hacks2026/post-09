@@ -26,6 +26,8 @@
   --shaft: var(--cream-50);
   /* パネルの下に落とす影の色 */
   --shadow-warm: #c9bc9a;
+  /* 地図の図面のエレベーター */
+  --map-elevator: var(--amber-100);
 
   --primary: var(--amber-500);
   --primary-strong: var(--amber-600);

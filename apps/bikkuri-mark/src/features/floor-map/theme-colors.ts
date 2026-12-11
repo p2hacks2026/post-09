@@ -8,6 +8,8 @@ export function themeColors() {
     foreground: read('--foreground'),
     line: read('--line'),
     muted: read('--muted-foreground'),
+    primary: read('--primary'),
+    elevator: read('--map-elevator'),
     surface: read('--cream-50'),
   }
 }

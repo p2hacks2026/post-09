@@ -103,7 +103,7 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
           id="placement-area-fill"
           type="fill"
           paint={{
-            'fill-color': colors.muted,
+            'fill-color': colors.primary,
             'fill-opacity': showArea ? AREA_OPACITY : 0,
             'fill-opacity-transition': { duration: FADE_MS, delay: 0 },
           }}

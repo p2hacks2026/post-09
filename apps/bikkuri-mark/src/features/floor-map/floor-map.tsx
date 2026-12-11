@@ -56,7 +56,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
   return (
     // 高さは使う側が className で変えられる。画面に収めるときは flex-1 などで残りの高さに合わせる
     <div className={cn('flex h-[60vh] min-h-80', className)}>
-      <div className="relative flex-1 border-2 border-line">
+      <div className="relative flex-1">
         <Map
           ref={mapRef}
           // マーカーの z-index を地図の中だけで効かせ、地図に重ねたスライダーより前に出さない
@@ -89,7 +89,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
               type="fill"
               filter={['==', ['get', 'level'], floor]}
               paint={{
-                'fill-color': ['match', ['get', 'kind'], 'corridor', colors.surface, 'elevator', colors.muted, colors.background],
+                'fill-color': ['match', ['get', 'kind'], 'corridor', colors.surface, 'elevator', colors.elevator, colors.background],
               }}
             />
             <Layer
