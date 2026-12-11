@@ -44,14 +44,17 @@ Raspberry Pi で、1 回だけ行います。
    git clone https://github.com/p2hacks2026/post-09.git
    cd post-09/hardware
    uv sync
+   uv run tag-writer --help
    ```
+
+   最後の行で、tag-writer の使い方が表示されれば、セットアップは終わりです。
 
 ## 使い方
 
 `hardware/` で実行します。
 
 ```sh
-uv run --package tag-writer tag-writer <ドメイン>
+uv run tag-writer <ドメイン>
 ```
 
 タグを読み取り機に置くと、1 枚ごとに結果が 1 行表示されます。表示が出たらタグを外し、次のタグを置きます。Ctrl+C で止めると、成功した枚数を表示して終わります。
