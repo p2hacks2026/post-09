@@ -113,7 +113,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
           </Source>
           <Source id="doors" type="geojson" data={doors}>
             {/* 壁の線（幅 1）を、なめらかにした縁まで覆うように太くする */}
-            <Layer id="door" type="line" filter={['==', ['get', 'level'], floor]} paint={{ 'line-color': colors.mapRoom, 'line-width': 1.4 }} />
+            <Layer id="door" type="line" filter={['==', ['get', 'level'], floor]} paint={{ 'line-color': ['case', ['get', 'outside'], colors.background, colors.mapRoom], 'line-width': ['case', ['get', 'outside'], 2.5, 1.4] }} />
           </Source>
           <Source id="room-labels" type="geojson" data={roomLabelPoints}>
             <Layer

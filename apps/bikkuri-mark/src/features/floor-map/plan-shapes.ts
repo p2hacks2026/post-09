@@ -97,5 +97,8 @@ export function box(level: FloorId, kind: AreaKind, name: string, number: string
   return area(level, kind, name, number, [[west, south], [east, south], [east, north], [west, north]])
 }
 
-/** 1 つの階の図面。doors は、ドアを開ける壁の線の上の 2 点（スパン） */
-export type FloorDrawing = { areas: AreaFeature[]; doors: [from: Spans, to: Spans][] }
+/**
+ * 1 つの階の図面。doors は、ドアを開ける壁の線の上の 2 点（スパン）。
+ * openEdges は、テラスが建物の外につながっていて壁がない辺の 2 点で、そこの外周の線を消す
+ */
+export type FloorDrawing = { areas: AreaFeature[]; doors: [from: Spans, to: Spans][]; openEdges?: [from: Spans, to: Spans][] }

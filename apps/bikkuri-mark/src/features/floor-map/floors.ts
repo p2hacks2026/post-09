@@ -169,16 +169,18 @@ const TREAD_DEPTH = 0.3
 
 /**
  * ドア。壁の線の上に床の色の線を重ねて、壁が開いているように見せる。
- * 部屋の入り口は描かず、入り口が読み取れないと通れる道が分からない場所にだけ置く
+ * 部屋の入り口は描かず、入り口が読み取れないと通れる道が分からない場所にだけ置く。
+ * outside は建物の外につながる辺で、背景の色の線を重ねて壁の線を消す
  */
-export const doors: FeatureCollection<LineString, { level: FloorId }> = {
+export const doors: FeatureCollection<LineString, { level: FloorId; outside: boolean }> = {
   type: 'FeatureCollection',
   features: drawings.flatMap((drawing) => {
     const level = drawing.areas[0]?.properties.level
     if (!level) return []
-    return drawing.doors.map((ends) => ({
+    const opened = [...drawing.doors.map((ends) => ({ ends, outside: false })), ...(drawing.openEdges ?? []).map((ends) => ({ ends, outside: true }))]
+    return opened.map(({ ends, outside }) => ({
       type: 'Feature' as const,
-      properties: { level },
+      properties: { level, outside },
       geometry: { type: 'LineString' as const, coordinates: ends.map(([east, north]) => toLngLat(east * SPAN, north * SPAN)) },
     }))
   }),
