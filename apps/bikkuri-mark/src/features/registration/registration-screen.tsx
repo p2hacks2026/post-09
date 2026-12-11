@@ -37,15 +37,30 @@ const prompts = [
 ] as const satisfies readonly { screen: Screen; text: string; size: number }[]
 
 /**
- * 背景の橙の帯の、画面の下からの高さ（px）と、上端の薄い黄色から橙に変わり終える位置（帯の高さに対する割合）。
- * ステップが進むと帯が上がる。種類を選ぶ画面では画面全体を覆う。エリアの画面では短い帯がほぼ橙になる
+ * 背景の橙の帯。ステップが進むと帯が上がる。種類を選ぶ画面では帯をやめ、画面全体の縦のグラデーションに切り替わる（`Backdrop`）。
+ * 形（`path`、幅 530 の波形）と塗りは、Figma の登録 1〜5 の帯（Rectangle 1）の値そのもの。
+ * 帯は画面の下端より 15px 下まで伸びている。塗りは、薄い黄色（`--primary-soft`）から橙（`--primary`）への縦のグラデーションで、
+ * `from` は帯の上端での橙の割合（0〜1）
  */
 const bands = {
-  area: { height: 136, end: '30%', wave: 28 },
-  pin: { height: 408, end: '100%', wave: 112 },
-  comment: { height: 660, end: '100%', wave: 112 },
-  type: { height: 980, end: '100%', wave: 112 },
-} as const satisfies Record<Screen, { height: number; end: string; wave: number }>
+  area: {
+    height: 151,
+    path: 'M530 20 L530 151 L0 151 L0 20 C0 20 79.9478 36 132.5 36 C185.052 36 344.948 0 397.5 0 C450.052 0 530 20 530 20 Z',
+    from: 0.808,
+  },
+  pin: {
+    height: 423.013,
+    path: 'M530 66.4503 L530 423.013 L0 423.013 L0 66.4503 C0 66.4503 79.9478 0 132.5 0 C185.052 0 344.948 112.013 397.5 112.013 C450.052 112.013 530 66.4503 530 66.4503 Z',
+    from: 0.483,
+  },
+  comment: {
+    height: 675,
+    path: 'M530 39.2332 L530 675 L0 675 L0 39.2332 C0 39.2332 79.9478 122.545 132.5 122.545 C185.052 122.545 344.948 0 397.5 0 C450.052 0 530 39.2332 530 39.2332 Z',
+    from: 0.174,
+  },
+} as const satisfies Record<Exclude<Screen, 'type'>, { height: number; path: string; from: number }>
+/** 帯が画面の下端より下に伸びている長さ（px） */
+const BAND_OVERHANG = 15
 
 type RegistrationScreenProps = {
   /** シールの ID。URL の `/register/<ID>` の `<ID>` */
@@ -183,38 +198,47 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
   )
 }
 
-// 帯の上端の波形。波形の部分と、その下の全面を重ねて切り抜く。波の深さは画面ごとに変える
-const waveSvg =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 113" preserveAspectRatio="none"><path d="M0 66.4503C0 66.4503 79.9478 0 132.5 0C185.052 0 344.948 112.013 397.5 112.013C450.052 112.013 530 66.4503 530 66.4503V113H0Z"/></svg>'
-const maskImage = `url("data:image/svg+xml,${encodeURIComponent(waveSvg)}"), linear-gradient(#000, #000)`
-function bandMask(wave: number) {
-  const size = `530px ${wave}px, 100% calc(100% - ${wave - 1}px)`
+// 帯の形で切り抜く。切り抜きの絵は、帯ごとに、幅 530px の帯の形をそのまま描く
+function bandStyle(band: (typeof bands)[keyof typeof bands]) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 ${band.height}"><path d="${band.path}"/></svg>`
+  const image = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+  const size = `530px ${band.height}px`
+  const start = `color-mix(in srgb, var(--primary) ${band.from * 100}%, var(--primary-soft))`
   return {
-    maskImage,
+    height: band.height,
+    bottom: -BAND_OVERHANG,
+    // Figma は sRGB で補間する。色に color-mix() を含むと、既定の補間が oklab になるので、色空間を指定する
+    backgroundImage: `linear-gradient(in srgb to bottom, ${start}, var(--primary))`,
+    maskImage: image,
     maskSize: size,
-    maskPosition: 'center top, left bottom',
+    maskPosition: 'center top',
     maskRepeat: 'no-repeat',
-    WebkitMaskImage: maskImage,
+    WebkitMaskImage: image,
     WebkitMaskSize: size,
-    WebkitMaskPosition: 'center top, left bottom',
+    WebkitMaskPosition: 'center top',
     WebkitMaskRepeat: 'no-repeat',
   }
 }
 
 /**
  * 背景。クリーム色の地に、橙の波形の帯が下から上がってくる。ステップが進むほど帯が高くなり、
- * 種類を選ぶ画面では画面全体を橙が覆う
+ * 種類を選ぶ画面では、帯が消えて、画面全体を覆う縦のグラデーション（薄い黄色から橙）に切り替わる。
+ * グラデーションは波を持たず、画面の高さによらず全面を覆う
  */
 function Backdrop({ screen }: { screen: Screen }) {
+  const full = screen === 'type'
+  // 種類を選ぶ画面では、帯は消えるだけで動かさない。コメントの画面の位置から薄れていく
+  const band = bands[full ? 'comment' : screen]
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <div
-        className="absolute inset-x-0 bottom-0 transition-[height] duration-300 ease-out motion-reduce:transition-none"
-        style={{
-          height: bands[screen].height,
-          backgroundImage: `linear-gradient(to bottom, var(--primary-soft), var(--primary) ${bands[screen].end})`,
-          ...bandMask(bands[screen].wave),
-        }}
+        className="absolute inset-x-0 transition-[height,bottom,opacity] duration-300 ease-out motion-reduce:transition-none"
+        style={{ ...bandStyle(band), opacity: full ? 0 : 1 }}
+      />
+      <div
+        className="absolute inset-0 transition-opacity duration-300 ease-out motion-reduce:transition-none"
+        // 上の端は薄い黄色のまま、下の端で橙になる（Figma の登録 5 の塗り）
+        style={{ backgroundImage: 'linear-gradient(in srgb to bottom, var(--primary-soft) 5%, var(--primary) 100%)', opacity: full ? 1 : 0 }}
       />
     </div>
   )
