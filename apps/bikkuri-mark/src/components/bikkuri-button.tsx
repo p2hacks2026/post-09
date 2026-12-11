@@ -23,7 +23,7 @@ export function BikkuriButton({ variant, className, type = 'button', ...props }:
       {...props}
     >
       <BikkuriShape kind={variant} sticker />
-      <span className="text-[13px] leading-4 font-bold">{bikkuriKinds[variant]}</span>
+      <span className="text-[14px] leading-4 font-bold">{bikkuriKinds[variant]}</span>
     </button>
   )
 }
