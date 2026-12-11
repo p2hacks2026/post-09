@@ -1,0 +1,17 @@
+import { ColorItem, ColorPalette, Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="基本デザイン/パレット" />
+
+# パレット
+
+用途ごとの変数（[色](?path=/docs/基本デザイン-色--docs)）の値になる色です。画面とコンポーネントでは使わず、用途ごとの変数を使います。
+
+<ColorPalette>
+  <ColorItem title="クリーム" subtitle="--cream-50 / 100 / 200" colors={{ "50": "#fffcf3", "100": "#fbf7ec", "200": "#fff6dc" }} />
+  <ColorItem title="橙" subtitle="--amber-100 / 200 / 300 / 500 / 600" colors={{ "100": "#ffe8b3", "200": "#ffdf99", "300": "#ffdd8e", "500": "#ffb300", "600": "#ff9500" }} />
+  <ColorItem title="紺" subtitle="--navy-700 / 900" colors={{ "700": "#5b5f80", "900": "#1e2240" }} />
+  <ColorItem title="赤" subtitle="--red-500" colors={{ "500": "#ff5147" }} />
+  <ColorItem title="青" subtitle="--blue-500" colors={{ "500": "#2f7bff" }} />
+</ColorPalette>
+
+変数の名前は、色相の名前に階調の番号を付けた形です。番号が大きいほど暗い色です。
