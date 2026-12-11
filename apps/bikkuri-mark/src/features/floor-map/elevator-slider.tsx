@@ -148,7 +148,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
                 }}
               >
                 {/* かごの中の階の名前。扉が閉まると扉に隠れる */}
-                <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-foreground">
+                <span className="absolute inset-0 flex items-center justify-center text-label font-bold text-foreground">
                   {labels[carStop.floor]}
                 </span>
                 {(['left', 'right'] as const).map((side) => (
@@ -187,7 +187,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
             aria-pressed={stop.floor === value}
             onClick={() => onChange(stop.floor)}
             className={cn(
-              'absolute inset-x-0 z-10 flex items-center justify-center text-sm',
+              'absolute inset-x-0 z-10 flex items-center justify-center text-label',
               // かごに隠れる階でも、キーボードのフォーカスの輪は見えるよう、かごより手前に出す
               'focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               stop.floor === value ? 'font-bold text-foreground' : 'text-muted-foreground hover:text-foreground',

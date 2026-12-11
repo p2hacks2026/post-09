@@ -32,7 +32,7 @@ export function BikkuriMarker({ kind, comment, open, onToggle, className }: Bikk
     >
       <PinShape kind={kind} open={open}>
         {/* 開いた吹き出しの見出し。種類の名前は、ボタンの読み上げの名前にあるので、ここは読み上げない */}
-        <span aria-hidden="true" className="mb-1 flex items-center gap-[5px] text-xs font-bold">
+        <span aria-hidden="true" className="mb-1 flex items-center gap-[5px] text-caption font-bold">
           <BikkuriMark className={bikkuriMarkFills[kind]} />
           {bikkuriKinds[kind]}
         </span>

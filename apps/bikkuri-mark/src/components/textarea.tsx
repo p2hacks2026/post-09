@@ -39,7 +39,7 @@ export function Textarea({ className, rows = 8, value, defaultValue, onChange, o
         }}
         className={cn(
           // 16px 未満にすると、iOS がフォーカスしたときに画面を拡大する
-          'block w-full resize-none rounded-2xl border-4 border-primary bg-surface px-3.5 pt-3 pb-7 text-base leading-6 text-foreground',
+          'block w-full resize-none rounded-2xl border-4 border-primary bg-surface px-3.5 pt-3 pb-7 text-body-l text-foreground',
           // 輪は、キーボードでフォーカスしたときだけ出す。吹き出しの外側に、背景から浮く白で描く
           'placeholder:text-muted-foreground outline-offset-2',
           ring ? 'outline-2 outline-surface' : 'outline-none',
@@ -52,7 +52,7 @@ export function Textarea({ className, rows = 8, value, defaultValue, onChange, o
         aria-hidden="true"
         className="pointer-events-none absolute -top-[5px] left-1/2 size-3.5 -translate-x-1/2 rotate-45 rounded-tl-[3px] border-t-4 border-l-4 border-primary bg-surface"
       />
-      <span className="pointer-events-none absolute right-4 bottom-2 text-xs font-medium text-muted-foreground">
+      <span className="pointer-events-none absolute right-4 bottom-2 text-caption font-medium text-muted-foreground">
         {commentLength(text)} / {MAX_COMMENT_LENGTH}
       </span>
     </div>

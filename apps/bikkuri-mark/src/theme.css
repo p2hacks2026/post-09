@@ -66,3 +66,26 @@
   /* index.html で読み込む */
   --font-sans: "Zen Maru Gothic", sans-serif;
 }
+
+/* 文字の大きさと行の高さ。Tailwind の標準の text-sm などは使わず、ここにある用途の名前（text-label など）で指定する */
+@theme {
+  --text-*: initial;
+  --text-display: 60px;
+  --text-display--line-height: 1;
+  --text-heading: 40px;
+  --text-heading--line-height: 28px;
+  --text-heading-s: 35px;
+  --text-heading-s--line-height: 28px;
+  --text-title: 20px;
+  --text-title--line-height: 28px;
+  --text-logo: 20px;
+  --text-logo--line-height: 1;
+  --text-body-l: 16px;
+  --text-body-l--line-height: 24px;
+  --text-body-s: 14px;
+  --text-body-s--line-height: 20px;
+  --text-label: 14px;
+  --text-label--line-height: 16px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+}

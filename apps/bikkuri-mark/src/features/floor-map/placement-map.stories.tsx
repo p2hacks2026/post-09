@@ -48,7 +48,7 @@ const meta = {
           type="button"
           disabled={!args.area}
           onClick={() => updateArgs({ area: null, placed: null })}
-          className="self-start border-2 border-line bg-background px-3 py-1 text-sm text-foreground hover:bg-surface-hover disabled:opacity-50"
+          className="self-start border-2 border-line bg-background px-3 py-1 text-body-s text-foreground hover:bg-surface-hover disabled:opacity-50"
         >
           戻る
         </button>

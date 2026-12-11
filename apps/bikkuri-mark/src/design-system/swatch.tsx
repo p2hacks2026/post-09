@@ -65,25 +65,15 @@ export function Pair({ fg, bg, children }: { fg: string; bg: string; children?: 
   )
 }
 
-/** 文字の見本。役割ごとの書体、大きさ、太さで描く */
-export function Text({
-  size,
-  weight,
-  line,
-  children,
-}: {
-  size: number
-  weight: number
-  line?: number
-  children: ReactNode
-}) {
+/** 文字の見本。`theme.css` の `--text-<token>` から大きさと行の高さを読んで描く */
+export function Text({ token, weight, children }: { token: string; weight: number; children: ReactNode }) {
   return (
     <span
       style={{
         fontFamily: 'var(--font-sans)',
-        fontSize: size,
+        fontSize: `var(--text-${token})`,
         fontWeight: weight,
-        lineHeight: line ? `${line}px` : 1.3,
+        lineHeight: `var(--text-${token}--line-height)`,
         whiteSpace: 'nowrap',
       }}
     >

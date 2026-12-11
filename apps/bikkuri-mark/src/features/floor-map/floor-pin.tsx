@@ -79,7 +79,7 @@ export function PinShape({ kind, open = false, children, className }: PinShapePr
             // 広げている間に文字が並び直さないよう、中身は開いた幅に固定する
             style={{ width: OPEN_WIDTH - BORDER * 2 }}
             className={cn(
-              'block px-4 py-3 text-left text-sm leading-5 text-foreground wrap-anywhere',
+              'block px-4 py-3 text-left text-body-s text-foreground wrap-anywhere',
               'transition-[opacity,visibility] duration-200 motion-reduce:transition-none',
               open ? 'visible opacity-100 delay-300' : 'invisible opacity-0 delay-0',
             )}

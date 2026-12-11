@@ -32,11 +32,11 @@ type Screen = Step | 'type'
 
 /** 画面ごとの問いかけ。Figma のプロトタイプの文字の大きさ（px）に合わせる */
 const prompts = [
-  { screen: 'area', text: 'どの辺ですか？', size: 40 },
-  { screen: 'pin', text: 'ピンを指してください', size: 35 },
-  { screen: 'comment', text: 'どんなびっくり？', size: 40 },
-  { screen: 'type', text: 'どのタイプ？', size: 40 },
-] as const satisfies readonly { screen: Screen; text: string; size: number }[]
+  { screen: 'area', text: 'どの辺ですか？', className: 'text-heading' },
+  { screen: 'pin', text: 'ピンを指してください', className: 'text-heading-s' },
+  { screen: 'comment', text: 'どんなびっくり？', className: 'text-heading' },
+  { screen: 'type', text: 'どのタイプ？', className: 'text-heading' },
+] as const satisfies readonly { screen: Screen; text: string; className: string }[]
 
 /**
  * 背景の橙の帯。ステップが進むと帯が上がる。種類を選ぶ画面では帯をやめ、画面全体の縦のグラデーションに切り替わる（`Backdrop`）。
@@ -194,7 +194,7 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
       {/* 問いかけは画面ごとに重ねて置き、いまの画面のものだけを見せる */}
       <div className="relative mt-4 grid h-7 place-items-center text-center font-bold whitespace-nowrap text-white" style={{ lineHeight: '28px' }}>
         {prompts.map((prompt) => (
-          <p key={prompt.screen} style={{ fontSize: prompt.size }} className={cn('col-start-1 row-start-1', fade(screen === prompt.screen))}>
+          <p key={prompt.screen} className={cn('col-start-1 row-start-1', prompt.className, fade(screen === prompt.screen))}>
             {prompt.text}
           </p>
         ))}

@@ -41,7 +41,7 @@ export function BackButton({ light = false, className, type = 'button', 'aria-la
       </svg>
       <span
         aria-hidden="true"
-        className={cn('text-[14px] font-bold', light ? 'text-white' : 'bg-linear-to-b from-primary to-primary-strong bg-clip-text text-transparent')}
+        className={cn('text-label font-bold', light ? 'text-white' : 'bg-linear-to-b from-primary to-primary-strong bg-clip-text text-transparent')}
       >
         BACK
       </span>

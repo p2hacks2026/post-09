@@ -9,7 +9,7 @@ export function DeliveredToast({ className, ...props }: DeliveredToastProps) {
     <p
       role="status"
       className={cn(
-        'inline-flex h-[46px] items-center gap-3 rounded-[14px] whitespace-nowrap bg-primary px-4 text-sm font-bold text-foreground',
+        'inline-flex h-[46px] items-center gap-3 rounded-[14px] whitespace-nowrap bg-primary px-4 text-body-s font-bold text-foreground',
         'shadow-[0_4px_12px_rgba(0,0,0,0.14)]',
         className,
       )}

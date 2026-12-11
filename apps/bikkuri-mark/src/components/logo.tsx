@@ -28,7 +28,7 @@ export function Logo({ light = false, className }: LogoProps) {
       <span
         aria-hidden="true"
         className={cn(
-          '-ml-1 text-xl leading-none font-bold',
+          '-ml-1 text-logo font-bold',
           light ? 'text-white' : 'bg-linear-to-b from-primary to-primary-strong bg-clip-text text-transparent',
         )}
       >
