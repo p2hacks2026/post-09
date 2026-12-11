@@ -1,0 +1,36 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as DeliveredToastStories from './delivered-toast.stories'
+
+<Meta of={DeliveredToastStories} />
+
+# DeliveredToast
+
+配達トーストは、登録したびっくりが事務局に届くことを伝えるコンポーネントです。
+
+<Canvas of={DeliveredToastStories.Default} />
+
+## 用途
+
+- 登録した直後の閲覧画面で、地図の下に出す。
+- 文言は「事務局にお届けします！」で固定。ほかの知らせには使わない。
+
+## アクセシビリティ
+
+- `role="status"` を付け、画面に出たときに読み上げさせる。
+- 封筒のアイコンは飾りで、読み上げない。
+
+## 実装
+
+- `p` 要素の props を `children` 以外すべて受け取り、そのまま渡す。出し入れは、使う側が `className` で決める。
+
+### 寸法と色
+
+| 項目 | 値 |
+|---|---|
+| 高さ | 46px、角丸 14px |
+| 背景 | `--primary` |
+| 文字 | 14px、Bold、`--foreground` |
+| アイコン | 22px、線の太さ 1.83px、`--foreground` |
+| 影 | `0 4px 12px`、黒の 14% |
+
+<Controls of={DeliveredToastStories.Default} />

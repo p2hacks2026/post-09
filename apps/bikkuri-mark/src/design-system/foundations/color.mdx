@@ -1,0 +1,52 @@
+import { ColorItem, ColorPalette, Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="基本デザイン/色" />
+
+# 色
+
+画面とコンポーネントでは、用途ごとの変数で色を指定します。変数は `src/theme.css` にあり、指定の仕方は[色の変数](?path=/docs/開発-色の変数--docs)にあります。
+
+## パレット
+
+<ColorPalette>
+  <ColorItem title="クリーム" subtitle="--cream-50 / 100 / 200" colors={{ "50": "#fffcf3", "100": "#fbf7ec", "200": "#fff6dc" }} />
+  <ColorItem title="橙" subtitle="--amber-100 / 200 / 300 / 500 / 600" colors={{ "100": "#ffe8b3", "200": "#ffdf99", "300": "#ffdd8e", "500": "#ffb300", "600": "#ff9500" }} />
+  <ColorItem title="紺" subtitle="--navy-700 / 900" colors={{ "700": "#5b5f80", "900": "#1e2240" }} />
+  <ColorItem title="赤" subtitle="--red-500" colors={{ "500": "#ff5147" }} />
+  <ColorItem title="青" subtitle="--blue-500" colors={{ "500": "#2f7bff" }} />
+</ColorPalette>
+
+## 用途ごとの変数
+
+| 変数 | 値 | 使う場所 |
+|---|---|---|
+| `--background` | `--cream-100` | 画面の地 |
+| `--surface` | `#ffffff` | カード、吹き出し、パネル、チップの地 |
+| `--surface-hover` | `--cream-200` | ホバーと押している間の背景 |
+| `--foreground` | `--navy-900` | 文字、アイコン |
+| `--muted-foreground` | `--navy-700` | 補助の文字、部屋番号、字数 |
+| `--line` | `--amber-200` | 図面の線、区切り線 |
+| `--ring` | `--navy-900` | フォーカスリング |
+| `--primary` | `--amber-500` | ロゴ、テキストボックスの枠、扉、トースト、ピンの色 |
+| `--primary-strong` | `--amber-600` | ロゴと「BACK」のグラデーションの下端 |
+| `--primary-soft` | `--amber-300` | 背景のグラデーションの上端 |
+| `--shaft` | `--cream-50` | エレベーターの昇降路 |
+| `--backdrop` | `--cream-200` | PC の画面で、スマートフォンの幅の画面の左右に見える部分 |
+| `--shadow-warm` | `#c9bc9a` | パネル、チップ、カードの内側の影 |
+| `--map-elevator` | `--amber-100` | 図面のエレベーター |
+
+## びっくりの種類の色
+
+| 種類 | 濃い色 | 淡い色 |
+|---|---|---|
+| 危ないよ | `--kind-abunai`（`--red-500`） | `--kind-abunai-soft`（`#ffe2de`） |
+| かいけつして | `--kind-kaiketsu`（`--blue-500`） | `--kind-kaiketsu-soft`（`#e0ecff`） |
+
+- 濃い色は、「！」のマーカーとシール、小さな「！」の印に使う。
+- 淡い色は、開いたマーカーの吹き出しと、絞り込みのチップの地に使う。
+- 種類を足すときは、濃い色と淡い色を 1 組足す。
+
+## グラデーション
+
+- 背景のグラデーションは、`--primary-soft` から `--primary` への縦の変化で、色は sRGB で補間する。
+- 橙の背景の上に置く文字、ロゴ、アイコンは白にする。

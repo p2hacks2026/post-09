@@ -5,14 +5,14 @@ import * as TextareaStories from './textarea.stories'
 
 # Textarea
 
-テキストボックスは、スマートフォン向けの画面で 140 字程度の日本語を入力する複数行のテキスト入力コンポーネントです（[#8](https://github.com/p2hacks2026/post-09/issues/8)）。現在はワイヤーフレームで、「寸法と色」の表の値は仮の値です。
+テキストボックスは、スマートフォン向けの画面で 140 字程度の日本語を入力する複数行のテキスト入力コンポーネントです（[#8](https://github.com/p2hacks2026/post-09/issues/8)）。地図の「！」を指す吹き出しの形をしていて、入力した字数を右下に出します。
 
 <Canvas of={TextareaStories.All} />
 
 ## 用途
 
 - 140 字程度の文章を、キーボードまたはスマートフォンの IME で入力するときに使う。
-- 140 字を超えたときの扱いは未定。
+- 入力した字数は、右下に「字数 / 140」と表示する。字数は見た目の 1 文字（書記素）で数える。140 字を超えても、入力は止めない。
 
 ## 状態
 
@@ -43,9 +43,11 @@ import * as TextareaStories from './textarea.stories'
 
 | 項目 | 値 |
 |---|---|
-| 枠線 | 2px、`--line` |
-| パディング | 左右 12px、上下 8px |
+| 枠 | 4px、`--primary`。角丸 16px |
+| 背景 | `--surface` |
+| パディング | 左右 14px、上 12px、下 28px（字数の分） |
 | 文字 | 16px、行の高さ 24px、`--foreground` |
-| 背景 | `--background` |
+| 字数 | 12px、Medium、`--muted-foreground`。右 16px、下 8px |
+| 尻尾 | 上の枠の中央に、角を上にした四角を重ねる。地図の「！」を指す |
 
 <Controls of={TextareaStories.Default} />

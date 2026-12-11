@@ -1,0 +1,23 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="基本デザイン/文字" />
+
+# 文字
+
+見出しとロゴは Zen Maru Gothic、それ以外は Noto Sans JP を使います。どちらも `index.html` と Storybook の `preview-head.html` で Google Fonts から読み込み、`--font-display`（Zen Maru Gothic）と `--font-sans`（Noto Sans JP）で指定します。
+
+## 使い分け
+
+| 用途 | フォント | 大きさ | 太さ |
+|---|---|---|---|
+| 画面の問いかけ（「どの辺ですか？」など） | Zen Maru Gothic | 35px または 40px | Bold |
+| ロゴの「MARK」 | Zen Maru Gothic | 20px | Bold |
+| テキストボックスの入力 | Noto Sans JP | 16px | Regular |
+| 開いたマーカーのコメント | Noto Sans JP | 14px | Regular |
+| トースト | Noto Sans JP | 14px | Bold |
+| 「BACK」、チップの名前、種類のボタンの名前 | Noto Sans JP | 13px | Bold |
+| 階の名前、チップの数 | Noto Sans JP | 13px | Medium または Regular |
+| 開いたマーカーの見出し | Noto Sans JP | 12px | Bold |
+| テキストボックスの字数 | Noto Sans JP | 12px | Medium |
+
+- 入力欄の文字は 16px 以上にする。16px 未満にすると、iOS がフォーカスしたときに画面を拡大する。

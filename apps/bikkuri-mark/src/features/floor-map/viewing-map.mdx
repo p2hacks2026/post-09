@@ -5,7 +5,7 @@ import * as ViewingMapStories from './viewing-map.stories'
 
 # ViewingMap
 
-閲覧用の地図は登録されたびっくりを階ごとに地図の上に示し、タップしたびっくりのコメントを表示するコンポーネントです（[#10](https://github.com/p2hacks2026/post-09/issues/10)）。今はワイヤーフレームで、図面は仮のものです。
+閲覧用の地図は登録されたびっくりを階ごとに地図の上に示し、タップしたびっくりのコメントを表示するコンポーネントです（[#10](https://github.com/p2hacks2026/post-09/issues/10)）。
 
 <Canvas of={ViewingMapStories.Default} />
 
@@ -38,6 +38,7 @@ import * as ViewingMapStories from './viewing-map.stories'
 | 要素 | 表示 |
 |---|---|
 | 図面、部屋番号、階のスライダー | [PlacementMap](?path=/docs/ui-placementmap--docs) と同じ（どちらも `FloorMap` で描く） |
+| カード | [PlacementMap](?path=/docs/ui-placementmap--docs) と同じく、地図を `MapFrame` に入れる |
 | びっくり | 表示中の階のびっくりごとに、[BikkuriMarker](?path=/docs/ui-bikkurimarker--docs) を置く。シールの丸の中心が、びっくりの位置を指す |
 
 ## アクセシビリティ

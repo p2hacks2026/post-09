@@ -18,7 +18,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 | 状態 | 作り方 |
 |---|---|
-| フォーカス時 | キーボードで選べる要素は `:focus-visible` でリングを出す。入力欄は、マウスで選んだときも出す（`:focus`） |
+| フォーカス時 | キーボードで選べる要素は `:focus-visible` でリングを出す。テキストボックスは、マウスのフォーカスにも `:focus-visible` が当てはまるので、直前の操作が Tab かどうかを自分で見分け、Tab のときだけリングを出す |
 | 無効状態 | HTML の `disabled` 属性で表す。`disabled` を受け取らない要素は `inert` を使う |
 
 ## Storybook
