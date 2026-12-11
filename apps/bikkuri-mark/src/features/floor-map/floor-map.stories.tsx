@@ -10,7 +10,8 @@ const meta = {
   // 図面を確かめるためだけのストーリーなので、説明ページは作らない
   tags: ['!autodocs'],
   component: FloorMap,
-  args: { floor: '3', onFloorChange: fn() },
+  // 細部を見られるように、拡大と縮小、移動を使えるようにする
+  args: { floor: '3', zoomable: true, onFloorChange: fn() },
   argTypes: { floor: { control: 'select', options: floorIds } },
   parameters: { layout: 'fullscreen' },
   render: function Render(args) {
@@ -34,5 +35,5 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-/** 階の全体。スライダーで階を切り替える */
+/** 階の全体。スライダーで階を切り替え、ピンチやホイールで拡大と縮小、ドラッグで移動する */
 export const Preview: Story = {}

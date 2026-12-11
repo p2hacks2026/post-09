@@ -36,6 +36,8 @@ type FloorMapProps = {
   padding?: PaddingOptions | undefined
   /** false にすると階のスライダーを出さず、地図だけを表示する。既定は true */
   showFloorSlider?: boolean | undefined
+  /** true にすると、ピンチやホイールでの拡大と縮小、ドラッグでの移動を使える。図面を確かめるストーリーで使う。既定は false */
+  zoomable?: boolean | undefined
   className?: string | undefined
 }
 
@@ -43,7 +45,7 @@ type FloorMapProps = {
  * 8 つの階の図面を表示し、エレベーターのスライダーで階を切り替える地図。
  * 登録用マップ（#6）と閲覧用マップ（#10）が共通で使い、タップしたときの動きは使う側が決める
  */
-export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onResize, mapRef, children, bounds, padding, showFloorSlider = true, className }: FloorMapProps) {
+export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onResize, mapRef, children, bounds, padding, showFloorSlider = true, zoomable = false, className }: FloorMapProps) {
   const colors = useMemo(() => themeColors(), [])
 
   const mapStyle = useMemo<StyleSpecification>(
@@ -70,17 +72,21 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
           dragRotate={false}
           pitchWithRotate={false}
           touchPitch={false}
-          // ピンチでの拡大と縮小は使わない。トラックパッドのピンチはホイールのイベントとして届くので、scrollZoom も止める
-          touchZoomRotate={false}
-          scrollZoom={false}
-          // ドラッグでの移動と、Shift を押しながらのドラッグで囲んだ範囲への拡大も使わない
-          dragPan={false}
+          // 既定では、ピンチでの拡大と縮小は使わない。トラックパッドのピンチはホイールのイベントとして届くので、scrollZoom も止める
+          touchZoomRotate={zoomable}
+          scrollZoom={zoomable}
+          // 既定では、ドラッグでの移動と、Shift を押しながらのドラッグで囲んだ範囲への拡大も使わない
+          dragPan={zoomable}
           boxZoom={false}
           // タップは使う側の操作に使うので、ダブルタップでの拡大は止める
           doubleClickZoom={false}
           attributionControl={false}
+          // 拡大と縮小を使えるようにしたときも、ピンチで地図が回らないようにする。回転は props では止められない
+          onLoad={(e) => {
+            e.target.touchZoomRotate.disableRotation()
+            onLoad?.()
+          }}
           // exactOptionalPropertyTypes のため、渡されていない関数は props に入れない
-          {...(onLoad && { onLoad })}
           {...(onMoveEnd && { onMoveEnd })}
           {...(onResize && { onResize })}
           {...(onTap && { onClick: onTap })}
