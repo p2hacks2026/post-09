@@ -26,7 +26,12 @@
   --shaft: var(--cream-50);
   /* パネルの下に落とす影の色 */
   --shadow-warm: #c9bc9a;
-  /* 地図の図面のエレベーター */
+
+  /* 地図の図面。歩いて通れる場所（モール、廊下など）を淡い色にして、白い部屋と見分ける */
+  --map-floor: var(--cream-50);
+  --map-room: var(--surface);
+  --map-line: var(--line);
+  --map-label: var(--muted-foreground);
   --map-elevator: var(--amber-100);
 
   --primary: var(--amber-500);

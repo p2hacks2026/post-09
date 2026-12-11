@@ -3,13 +3,15 @@ export function themeColors() {
   const style = getComputedStyle(document.documentElement)
   const read = (name: string) => style.getPropertyValue(name).trim()
   return {
-    // 地図は白地に、通路をクリーム色で塗る（Figma の図面）
+    // 地図の下地。白
     background: read('--surface'),
     foreground: read('--foreground'),
-    line: read('--line'),
     muted: read('--muted-foreground'),
     primary: read('--primary'),
-    elevator: read('--map-elevator'),
-    surface: read('--cream-50'),
+    mapFloor: read('--map-floor'),
+    mapRoom: read('--map-room'),
+    mapLine: read('--map-line'),
+    mapLabel: read('--map-label'),
+    mapElevator: read('--map-elevator'),
   }
 }
