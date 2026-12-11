@@ -1,4 +1,4 @@
-import { area, box, stairs, type AreaKind, type FloorDrawing } from '../plan-shapes'
+import { area, box, stairs, type AreaKind, type FloorDrawing } from '@app/features/floor-map/plan-shapes'
 
 // 研究棟 R 階。平面図がないので、現地の形状と 2 階の平面図から描いた。
 // 昇降機 2 から東へ、EV と同じ幅の渡り廊下が、本部棟の体育館の南のモールの西の端まで延びる。

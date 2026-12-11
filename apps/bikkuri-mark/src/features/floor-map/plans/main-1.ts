@@ -1,4 +1,4 @@
-import { area, box, stairs, type AreaKind, type FloorDrawing } from '../plan-shapes'
+import { area, box, stairs, type AreaKind, type FloorDrawing } from '@app/features/floor-map/plan-shapes'
 
 // 本部棟 1 階。紙の平面図（右が北）を、北が上になるように読み替えた。
 // 座標の原点は 3 階と同じ柱。西の機械室の並びは原点より西と南に出るので、負の値になる。

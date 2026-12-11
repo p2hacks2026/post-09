@@ -30,7 +30,7 @@ export type AreaProperties = {
 export type Flight = [from: number, to: number] | [from: number, to: number, crossFrom: number, crossTo: number]
 
 /** east は東西に、north は南北に上り下りする */
-export type Climb = 'east' | 'north'
+type Climb = 'east' | 'north'
 
 export type AreaFeature = Feature<Polygon, AreaProperties>
 
@@ -53,24 +53,13 @@ export function toMeters(lng: number, lat: number): [number, number] {
   return [lng * k, lat * k]
 }
 
-export function rect(level: FloorId, kind: AreaKind, name: string, x: number, y: number, w: number, h: number): AreaFeature {
-  return {
-    type: 'Feature',
-    properties: { level, kind, name },
-    geometry: {
-      type: 'Polygon',
-      coordinates: [[toLngLat(x, y), toLngLat(x + w, y), toLngLat(x + w, y + h), toLngLat(x, y + h), toLngLat(x, y)]],
-    },
-  }
-}
-
 // 本部棟は柱が格子状に並んでいて、壁や部屋の境目も柱の線に乗っていることが多い。
 // そのため本部棟の図面は、柱の間隔（1 スパン）を単位にして、南西の角の柱からの位置で書く。
 // 1 スパンの長さは、柱（0.95 m 角）と、柱の間の窓ガラス 8 枚（両端が 1.0 m、ほかが 1.2 m）を足したもの。
 // 図面の柱の四角や体育館のコートから測ると 11〜12.5 m になるが、描き方の誤差が大きいので使わない
 export const SPAN = 10.15
 
-export type Spans = [east: number, north: number]
+type Spans = [east: number, north: number]
 
 export function area(level: FloorId, kind: AreaKind, name: string, number: string, corners: Spans[], labelBox?: [number, number, number, number]): AreaFeature {
   const ring = [...corners, corners[0] ?? [0, 0]].map(([east, north]) => toLngLat(east * SPAN, north * SPAN))

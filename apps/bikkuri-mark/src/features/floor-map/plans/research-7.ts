@@ -1,4 +1,4 @@
-import { area, box, stairs, type AreaKind, type FloorDrawing } from '../plan-shapes'
+import { area, box, stairs, type AreaKind, type FloorDrawing } from '@app/features/floor-map/plan-shapes'
 
 // 研究棟 7 階。紙の平面図（右が北）を、北が上になるように読み替えた。
 // 吹き抜け（平面図の × の範囲）と、斜線の部分（地中と本部棟の側）は描かない

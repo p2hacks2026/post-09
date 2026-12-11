@@ -1,4 +1,4 @@
-import { area, box, stairs, type AreaKind, type FloorDrawing } from '../plan-shapes'
+import { area, box, stairs, type AreaKind, type FloorDrawing } from '@app/features/floor-map/plan-shapes'
 
 // 本部棟 2 階。紙の平面図（右が北）を、北が上になるように読み替えた。座標の原点は 3 階と同じ柱。
 // 北の 4 スパンより先は地中で、床がない。西側の吹き抜けと、建物の外の通路や階段は描かない。
