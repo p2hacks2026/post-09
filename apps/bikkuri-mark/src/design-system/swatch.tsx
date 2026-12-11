@@ -67,13 +67,11 @@ export function Pair({ fg, bg, children }: { fg: string; bg: string; children?: 
 
 /** 文字の見本。役割ごとの書体、大きさ、太さで描く */
 export function Text({
-  font,
   size,
   weight,
   line,
   children,
 }: {
-  font: 'display' | 'sans'
   size: number
   weight: number
   line?: number
@@ -82,7 +80,7 @@ export function Text({
   return (
     <span
       style={{
-        fontFamily: font === 'display' ? 'var(--font-display)' : 'var(--font-sans)',
+        fontFamily: 'var(--font-sans)',
         fontSize: size,
         fontWeight: weight,
         lineHeight: line ? `${line}px` : 1.3,

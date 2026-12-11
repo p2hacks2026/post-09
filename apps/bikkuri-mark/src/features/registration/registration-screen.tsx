@@ -192,7 +192,7 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
         </div>
       </Collapse>
       {/* 問いかけは画面ごとに重ねて置き、いまの画面のものだけを見せる */}
-      <div className="relative mt-4 grid h-7 place-items-center text-center font-display font-bold whitespace-nowrap text-white" style={{ lineHeight: '28px' }}>
+      <div className="relative mt-4 grid h-7 place-items-center text-center font-bold whitespace-nowrap text-white" style={{ lineHeight: '28px' }}>
         {prompts.map((prompt) => (
           <p key={prompt.screen} style={{ fontSize: prompt.size }} className={cn('col-start-1 row-start-1', fade(screen === prompt.screen))}>
             {prompt.text}

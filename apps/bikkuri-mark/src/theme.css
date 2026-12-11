@@ -63,7 +63,6 @@
   --color-kind-abunai-soft: var(--kind-abunai-soft);
   --color-kind-kaiketsu-soft: var(--kind-kaiketsu-soft);
 
-  /* 見出しや「MARK」のロゴは Zen Maru Gothic、本文は Noto Sans JP（index.html で読み込む） */
-  --font-sans: "Noto Sans JP", sans-serif;
-  --font-display: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+  /* index.html で読み込む */
+  --font-sans: "Zen Maru Gothic", sans-serif;
 }
