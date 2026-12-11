@@ -8,7 +8,7 @@ import { cn } from '@app/lib/utils'
 import { floorPadding } from './floor-padding'
 import { ElevatorSlider } from './elevator-slider'
 import { themeColors } from './theme-colors'
-import { buildings, floorBounds, floorLabels, floorPlan, roomLabelPoints, type FloorId } from './floors'
+import { buildings, floorBounds, floorLabels, floorPlan, roomLabelPoints, stairTreads, type FloorId } from './floors'
 
 
 type FloorMapProps = {
@@ -89,24 +89,33 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
               type="fill"
               filter={['==', ['get', 'level'], floor]}
               paint={{
-                'fill-color': ['match', ['get', 'kind'], 'corridor', colors.surface, 'elevator', colors.muted, colors.background],
+                'fill-color': ['match', ['get', 'kind'], 'corridor', colors.mapFloor, 'elevator', colors.mapElevator, colors.mapRoom],
               }}
             />
             <Layer
               id="area-line"
               type="line"
-              filter={['==', ['get', 'level'], floor]}
-              paint={{ 'line-color': colors.line, 'line-width': 1.5 }}
+              // 歩いて通れる場所どうしの境目は線で区切らず、ひと続きの床に見せる
+              filter={['all', ['==', ['get', 'level'], floor], ['!=', ['get', 'kind'], 'corridor']]}
+              paint={{ 'line-color': colors.mapLine, 'line-width': 1 }}
             />
+          </Source>
+          <Source id="stair-treads" type="geojson" data={stairTreads}>
+            <Layer id="stair-tread" type="line" filter={['==', ['get', 'level'], floor]} paint={{ 'line-color': colors.mapLine, 'line-width': 1 }} />
           </Source>
           <Source id="room-labels" type="geojson" data={roomLabelPoints}>
             <Layer
               id="room-label"
               type="symbol"
               filter={['==', ['get', 'level'], floor]}
-              // スタイルに glyphs を書かないので、text-font は端末のフォント名として読まれる。部屋番号は数字と R だけ
-              layout={{ 'text-field': ['get', 'name'], 'text-font': ['sans-serif'], 'text-size': 12 }}
-              paint={{ 'text-color': colors.muted }}
+              // スタイルに glyphs を書かないので、text-font は端末のフォント名として読まれ、日本語も端末のフォントで描ける（maplibre-gl の src/render/glyph_manager.ts）
+              layout={{
+                'text-field': ['get', 'text'],
+                'text-font': ['sans-serif'],
+                'text-size': ['match', ['get', 'kind'], 'corridor', 14, 10],
+                'text-line-height': 1.3,
+              }}
+              paint={{ 'text-color': ['match', ['get', 'kind'], 'elevator', colors.mapRoom, colors.mapLabel] }}
             />
           </Source>
           {children}

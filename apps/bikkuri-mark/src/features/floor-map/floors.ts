@@ -1,4 +1,4 @@
-import type { Feature, FeatureCollection, Point, Polygon } from 'geojson'
+import type { Feature, FeatureCollection, LineString, Point, Polygon } from 'geojson'
 import { floorIds, type FloorId } from '@shared/entity/mark/mark'
 
 // 階の値は API と同じものを使う（docs/spec/データ/シール.md）
@@ -22,9 +22,11 @@ export const buildings = [
   ['6', '7', 'R'],
 ] as const satisfies readonly (readonly FloorId[])[]
 
-type AreaKind = 'room' | 'corridor' | 'elevator'
+/** room は部屋、corridor はモールや廊下、スタジオなど歩いて通れる場所 */
+type AreaKind = 'room' | 'corridor' | 'wc' | 'stairs' | 'elevator'
 
-type AreaProperties = { level: FloorId; kind: AreaKind; name: string }
+/** name は地図に描く名前。名前を描かない場所は空にする。number は部屋番号で、名前の下に描く */
+type AreaProperties = { level: FloorId; kind: AreaKind; name: string; number?: string }
 
 type AreaFeature = Feature<Polygon, AreaProperties>
 
@@ -64,7 +66,7 @@ function mainFloor(level: FloorId): AreaFeature[] {
     rect(level, 'room', `${level}${String(i * 2 + 1).padStart(2, '0')}`, i * 24, 26, 22, 14),
     rect(level, 'room', `${level}${String(i * 2 + 2).padStart(2, '0')}`, i * 24, 0, 22, 14),
   ])
-  return [rect(level, 'corridor', '廊下', 0, 16, 118, 8), ...rooms, rect(level, 'elevator', 'エレベーター', 112, 26, 6, 6)]
+  return [rect(level, 'corridor', '', 0, 16, 118, 8), ...rooms, rect(level, 'elevator', 'EV', 112, 26, 6, 6)]
 }
 
 function researchFloor(level: FloorId): AreaFeature[] {
@@ -72,22 +74,145 @@ function researchFloor(level: FloorId): AreaFeature[] {
     rect(level, 'room', `R${level}${String(i * 2 + 1).padStart(2, '0')}`, 150 + i * 20, 26, 18, 14),
     rect(level, 'room', `R${level}${String(i * 2 + 2).padStart(2, '0')}`, 150 + i * 20, 0, 18, 14),
   ])
-  return [rect(level, 'corridor', '廊下', 150, 16, 60, 8), ...rooms, rect(level, 'elevator', 'エレベーター', 150, 26, 6, 6)]
+  return [rect(level, 'corridor', '', 150, 16, 60, 8), ...rooms, rect(level, 'elevator', 'EV', 150, 26, 6, 6)]
 }
 
 // R 階（研究棟の 3 階）は廊下とエレベーターだけで、本部棟の 3 階とつながっている
 function roofFloor(): AreaFeature[] {
   return [
-    rect('R', 'corridor', '連絡通路', 120, 16, 30, 8),
-    rect('R', 'corridor', '廊下', 150, 16, 60, 8),
-    rect('R', 'elevator', 'エレベーター', 150, 26, 6, 6),
+    rect('R', 'corridor', '', 120, 16, 30, 8),
+    rect('R', 'corridor', '', 150, 16, 60, 8),
+    rect('R', 'elevator', 'EV', 150, 26, 6, 6),
+  ]
+}
+
+// 本部棟は柱が格子状に並んでいて、壁や部屋の境目も柱の線に乗っていることが多い。
+// そのため本部棟の図面は、柱の間隔（1 スパン）を単位にして、南西の角の柱からの位置で書く。
+// 1 スパンの長さは、柱（0.95 m 角）と、柱の間の窓ガラス 8 枚（両端が 1.0 m、ほかが 1.2 m）を足したもの。
+// 図面の柱の四角や体育館のコートから測ると 11〜12.5 m になるが、描き方の誤差が大きいので使わない
+const SPAN = 10.15
+
+type Spans = [east: number, north: number]
+
+function area(level: FloorId, kind: AreaKind, name: string, number: string, corners: Spans[]): AreaFeature {
+  const ring = [...corners, corners[0] ?? [0, 0]].map(([east, north]) => toLngLat(east * SPAN, north * SPAN))
+  return {
+    type: 'Feature',
+    properties: { level, kind, name, ...(number && { number }) },
+    geometry: { type: 'Polygon', coordinates: [ring] },
+  }
+}
+
+/** 西、南、東、北の端（スパン）で四角形を作る */
+function box(level: FloorId, kind: AreaKind, name: string, number: string, [west, south, east, north]: [number, number, number, number]) {
+  return area(level, kind, name, number, [[west, south], [east, south], [east, north], [west, north]])
+}
+
+// 本部棟 3 階。紙の平面図（右が北）を、北が上になるように読み替えた。
+// 西側の吹き抜けと、建物の外の階段は描かない
+function mainFloor3(): AreaFeature[] {
+  const b = (kind: AreaKind, name: string, number: string, edges: [number, number, number, number]) => box('3', kind, name, number, edges)
+  return [
+    b('corridor', 'モール', '', [0, 6, 7, 7]),
+    b('corridor', 'エントランスホール', '', [7, 6, 8, 7]),
+    b('corridor', 'スタジオ5', '', [0, 2.9, 2.1, 4]),
+    b('corridor', 'ラウンジ4', '', [2.1, 2.9, 2.7, 4]),
+    b('corridor', '', '', [2.7, 2.9, 3, 6]),
+    b('corridor', 'スタジオ6', '', [3, 2.9, 6, 4]),
+    b('corridor', 'ラウンジ5', '', [6, 2.9, 6.7, 4]),
+    b('corridor', '', '', [6.7, 2.9, 7, 6]),
+    b('corridor', '', '', [0, 4.85, 6.7, 5]),
+    b('corridor', 'ブリッジ2', '', [6, 1, 6.15, 2.9]),
+    b('corridor', '', '', [2.75, 7, 3, 10]),
+    b('corridor', '', '', [6, 7, 6.25, 8.65]),
+    b('corridor', '', '', [6.7, 7, 7, 8.35]),
+
+    b('room', '教員室', '335', [0.15, 4, 0.65, 4.5]),
+    b('room', '教員室', '334', [0.65, 4, 1, 4.5]),
+    b('room', '教員室', '333', [1, 4, 1.3, 4.5]),
+    b('room', '教員室', '332', [1.3, 4, 1.65, 4.5]),
+    b('room', '教員室', '331', [1.65, 4, 2, 4.5]),
+    b('room', '研究実験室', '354・355', [0.15, 4.5, 1, 4.85]),
+    b('room', '研究実験室', '351〜353', [1, 4.5, 2, 4.85]),
+    b('room', '', '', [2, 4, 2.7, 4.25]),
+    b('wc', 'WC', '', [2, 4.25, 2.25, 4.85]),
+    b('wc', 'WC', '', [2.25, 4.25, 2.7, 4.85]),
+    b('room', '後期院生室', '330', [3, 4, 3.3, 4.5]),
+    b('room', '教員室', '329', [3.3, 4, 3.65, 4.5]),
+    b('room', '教員室', '328', [3.65, 4, 4, 4.5]),
+    b('room', '教員室', '327', [4, 4, 4.3, 4.5]),
+    b('room', '教員室', '326', [4.3, 4, 4.65, 4.5]),
+    b('room', '教員室', '325', [4.65, 4, 5, 4.5]),
+    b('room', '教員室', '324', [5, 4, 5.3, 4.5]),
+    b('room', '教員室', '323', [5.3, 4, 5.65, 4.5]),
+    b('room', '前期院生室', '322', [5.65, 4, 6, 4.5]),
+    b('room', '学科室', '321', [6, 4, 6.3, 4.5]),
+    b('room', '', '', [6.3, 4, 6.7, 4.5]),
+    b('room', '研究実験室', '348〜350', [3, 4.5, 4, 4.85]),
+    b('room', '研究実験室', '345〜347', [4, 4.5, 5, 4.85]),
+    b('room', '研究実験室', '343・344', [5, 4.5, 5.65, 4.85]),
+    b('room', '印刷室', '', [5.65, 4.5, 6, 4.85]),
+    b('wc', 'WC', '', [6, 4.5, 6.25, 4.85]),
+    b('wc', 'WC', '', [6.3, 4.5, 6.7, 4.85]),
+
+    b('room', '大講義室', '', [0, 5, 2, 6]),
+    b('room', 'リア調整室', '', [2, 5, 2.3, 6]),
+    b('room', '心理学実験室', '', [2.3, 5, 2.7, 6]),
+    b('room', 'コンピュータ教室', '365', [3, 5, 4, 6]),
+    b('room', 'コンピュータ教室', '364', [4, 5, 5, 6]),
+    b('room', 'コンピュータ教室', '363', [5, 5, 6, 6]),
+    b('wc', 'WC', '', [6, 5, 6.35, 6]),
+    b('room', 'ATM', '', [6.35, 5, 6.7, 6]),
+
+    b('room', '閲覧室', '', [7, 0, 8, 3]),
+    area('3', 'room', '開架書庫', '', [[7, 3], [7, 5], [7.4, 5], [7.4, 4], [8, 4], [8, 3]]),
+    b('room', '閉架書庫', '', [7.4, 4, 8, 5]),
+    b('room', '図書館事務室', '', [7, 5, 8, 6]),
+
+    b('room', '体育館', '', [0, 7, 2, 10]),
+    b('room', '器具庫', '', [2, 7, 2.75, 7.85]),
+    b('room', '放送室', '', [2, 8, 2.2, 8.25]),
+    b('wc', 'WC', '', [2, 8.25, 2.45, 8.55]),
+    b('wc', 'WC', '', [2, 8.6, 2.7, 9]),
+    b('wc', 'WC', '', [2.5, 8.25, 2.7, 8.45]),
+    b('room', 'トレーニング室', '', [2, 9, 2.75, 10]),
+    b('room', '工房前室', '', [3, 7, 3.8, 7.6]),
+    area('3', 'room', '工房', '', [[3, 7.6], [3, 8.3], [3.35, 8.3], [3.35, 9.1], [4, 9.1], [4, 7], [3.8, 7], [3.8, 7.6]]),
+    b('room', '溶接室', '', [3, 8.3, 3.35, 8.65]),
+    b('room', '木工室', '', [3, 8.65, 3.35, 9.1]),
+    b('room', 'エレクトロニクス工房', '', [4, 7, 5, 9.1]),
+    b('room', '社会連携センター', '', [5, 7, 6, 8]),
+    b('room', '映像音響スタジオ', '', [5, 8, 5.55, 8.65]),
+    b('room', '調整室', '', [5.55, 8.2, 5.8, 8.65]),
+    b('room', '医務室', '', [5, 8.7, 6, 9.1]),
+    b('wc', 'WC', '', [6.25, 7, 6.7, 7.5]),
+    b('wc', 'WC', '', [6.25, 7.5, 6.7, 8]),
+    b('room', '暗室', '', [6.25, 8, 6.45, 8.3]),
+    b('room', '女子更衣室', '', [6.25, 8.3, 6.45, 8.55]),
+    b('room', '男子更衣室', '', [6.45, 8, 6.6, 8.55]),
+    b('room', '警備員室', '', [6.25, 8.65, 7, 9.1]),
+    b('room', 'メンテナンス控室', '', [7, 8.65, 7.5, 9.1]),
+    b('room', '車庫', '', [7.5, 8.5, 8, 9.1]),
+    b('room', 'ミュージアム', '', [7, 7, 8, 8.35]),
+
+    b('stairs', '', '', [2.7, 3.1, 3, 3.8]),
+    b('stairs', '', '', [6.7, 3.1, 7, 3.8]),
+    b('stairs', '', '', [2.35, 6.4, 2.55, 6.5]),
+    b('stairs', '', '', [6.35, 6.4, 6.55, 6.5]),
+    b('stairs', '', '', [2.3, 3, 2.5, 3.15]),
+    b('stairs', '', '', [6.3, 3, 6.6, 3.15]),
+    b('stairs', '', '', [6.7, 7.25, 7, 7.5]),
+    b('stairs', '', '', [2.25, 8, 2.7, 8.1]),
+    b('elevator', 'EV', '', [5.8, 6.35, 6, 6.6]),
+    b('elevator', 'EV', '', [6.15, 1.5, 6.35, 1.7]),
   ]
 }
 
 export const floorPlan: FeatureCollection<Polygon, AreaProperties> = {
   type: 'FeatureCollection',
   features: [
-    ...(['1', '2', '3', '4', '5'] as const).flatMap(mainFloor),
+    ...(['1', '2', '4', '5'] as const).flatMap(mainFloor),
+    ...mainFloor3(),
     ...(['6', '7'] as const).flatMap(researchFloor),
     ...roofFloor(),
   ],
@@ -125,20 +250,45 @@ export function buildingBounds(building: number): [number, number, number, numbe
   ]
 }
 
-/** 部屋番号を描く位置。部屋ごとに、名前と階を持つ点を中心に置く */
-export const roomLabelPoints: FeatureCollection<Point, { level: FloorId; name: string }> = {
+function boxOf(f: AreaFeature): [number, number, number, number] {
+  const ring = f.geometry.coordinates[0] ?? []
+  const lngs = ring.map(([lng = 0]) => lng)
+  const lats = ring.map(([, lat = 0]) => lat)
+  return [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)]
+}
+
+/** 場所の名前を描く位置。名前のある場所ごとに、外接する四角形の中心に置く。text は名前と、その下の行に部屋番号 */
+export const roomLabelPoints: FeatureCollection<Point, { level: FloorId; kind: AreaKind; text: string }> = {
   type: 'FeatureCollection',
   features: floorPlan.features
-    .filter((f) => f.properties.kind === 'room')
+    .filter((f) => f.properties.name !== '')
     .map((f) => {
-      // 四角形の部屋だけなので、頂点の平均を中心にする。閉じるための最後の頂点は数えない
-      const corners = (f.geometry.coordinates[0] ?? []).slice(0, -1)
-      const lng = corners.reduce((n, [x = 0]) => n + x, 0) / corners.length
-      const lat = corners.reduce((n, [, y = 0]) => n + y, 0) / corners.length
+      // L 字の部屋も、図面では外接する四角形の中心が部屋の中に入っている
+      const [west, south, east, north] = boxOf(f)
+      const { level, kind, name, number } = f.properties
       return {
         type: 'Feature',
-        properties: { level: f.properties.level, name: f.properties.name },
-        geometry: { type: 'Point', coordinates: [lng, lat] },
+        properties: { level, kind, text: number ? `${name}\n${number}` : name },
+        geometry: { type: 'Point', coordinates: [(west + east) / 2, (south + north) / 2] },
       }
+    }),
+}
+
+/** 階段の段を表す線。長い辺の向きに上り下りするとして、短い辺に平行な線を等間隔に引く */
+export const stairTreads: FeatureCollection<LineString, { level: FloorId }> = {
+  type: 'FeatureCollection',
+  features: floorPlan.features
+    .filter((f) => f.properties.kind === 'stairs')
+    .flatMap((f) => {
+      const [west, south, east, north] = boxOf(f)
+      const alongEast = east - west > north - south
+      const count = 6
+      return Array.from({ length: count - 1 }, (_, i) => {
+        const t = (i + 1) / count
+        const coordinates = alongEast
+          ? [[west + (east - west) * t, south], [west + (east - west) * t, north]]
+          : [[west, south + (north - south) * t], [east, south + (north - south) * t]]
+        return { type: 'Feature' as const, properties: { level: f.properties.level }, geometry: { type: 'LineString' as const, coordinates } }
+      })
     }),
 }
