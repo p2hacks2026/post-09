@@ -63,32 +63,6 @@ function rect(level: FloorId, kind: AreaKind, name: string, x: number, y: number
   }
 }
 
-// 仮の図面。本部棟は x 0〜120 m、研究棟は x 150〜210 m に置く。写真から図面を作るまでの間に合わせ
-function mainFloor(level: FloorId): AreaFeature[] {
-  const rooms = [0, 1, 2, 3, 4].flatMap((i) => [
-    rect(level, 'room', `${level}${String(i * 2 + 1).padStart(2, '0')}`, i * 24, 26, 22, 14),
-    rect(level, 'room', `${level}${String(i * 2 + 2).padStart(2, '0')}`, i * 24, 0, 22, 14),
-  ])
-  return [rect(level, 'corridor', '', 0, 16, 118, 8), ...rooms, rect(level, 'elevator', 'EV', 112, 26, 6, 6)]
-}
-
-function researchFloor(level: FloorId): AreaFeature[] {
-  const rooms = [0, 1, 2].flatMap((i) => [
-    rect(level, 'room', `R${level}${String(i * 2 + 1).padStart(2, '0')}`, 150 + i * 20, 26, 18, 14),
-    rect(level, 'room', `R${level}${String(i * 2 + 2).padStart(2, '0')}`, 150 + i * 20, 0, 18, 14),
-  ])
-  return [rect(level, 'corridor', '', 150, 16, 60, 8), ...rooms, rect(level, 'elevator', 'EV', 150, 26, 6, 6)]
-}
-
-// R 階（研究棟の 3 階）は廊下とエレベーターだけで、本部棟の 3 階とつながっている
-function roofFloor(): AreaFeature[] {
-  return [
-    rect('R', 'corridor', '', 120, 16, 30, 8),
-    rect('R', 'corridor', '', 150, 16, 60, 8),
-    rect('R', 'elevator', 'EV', 150, 26, 6, 6),
-  ]
-}
-
 // 本部棟は柱が格子状に並んでいて、壁や部屋の境目も柱の線に乗っていることが多い。
 // そのため本部棟の図面は、柱の間隔（1 スパン）を単位にして、南西の角の柱からの位置で書く。
 // 1 スパンの長さは、柱（0.95 m 角）と、柱の間の窓ガラス 8 枚（両端が 1.0 m、ほかが 1.2 m）を足したもの。
@@ -215,10 +189,11 @@ function mainFloor3(): AreaFeature[] {
 export const floorPlan: FeatureCollection<Polygon, AreaProperties> = {
   type: 'FeatureCollection',
   features: [
-    ...(['1', '2', '4', '5'] as const).flatMap(mainFloor),
     ...mainFloor3(),
-    ...(['6', '7'] as const).flatMap(researchFloor),
-    ...roofFloor(),
+    // まだ図面を起こしていない階は、建物の外形だけを四角で描く。
+    // 本部棟は 3 階と同じ外形にし、棟の範囲（buildingBounds）を 3 階に合わせる。研究棟の位置は仮
+    ...(['1', '2', '4', '5'] as const).map((level) => box(level, 'room', '', '', [0, 0, 8, 10])),
+    ...(['6', '7', 'R'] as const).map((level) => rect(level, 'room', '', 150, 0, 60, 40)),
   ],
 }
 
