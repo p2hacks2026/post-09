@@ -67,8 +67,8 @@ export function PinShape({ kind, open = false, children, className }: PinShapePr
             'transition-[width,height,background-color,border-radius] duration-300 ease-out motion-reduce:transition-none',
             // 閉じた形は種類の色の四角、開くと種類の淡い色の吹き出しになる
             open
-              ? cn(tone.soft, 'rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.14)]')
-              : cn(tone.solid, 'rounded-[4px] shadow-[0_2px_4px_rgba(0,0,0,0.22)]'),
+              ? cn(tone.soft, 'rounded-xl shadow-overlay')
+              : cn(tone.solid, 'rounded-sm shadow-marker'),
             // 開くときはすぐ広げ、閉じるときは中身が消えてから縮める
             open ? 'delay-0' : 'delay-200',
           )}

@@ -50,7 +50,7 @@ export function Textarea({ className, rows = 8, value, defaultValue, onChange, o
       {/* 地図の「！」を指す吹き出しの尻尾。上の枠線の中央に、角を上にした四角を重ねる */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -top-[5px] left-1/2 size-3.5 -translate-x-1/2 rotate-45 rounded-tl-[3px] border-t-4 border-l-4 border-primary bg-surface"
+        className="pointer-events-none absolute -top-[5px] left-1/2 size-3.5 -translate-x-1/2 rotate-45 rounded-tl-sm border-t-4 border-l-4 border-primary bg-surface"
       />
       <span className="pointer-events-none absolute right-4 bottom-2 text-caption font-medium text-muted-foreground">
         {commentLength(text)} / {MAX_COMMENT_LENGTH}

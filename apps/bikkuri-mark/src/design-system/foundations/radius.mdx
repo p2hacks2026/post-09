@@ -5,14 +5,12 @@ import { Box } from "../swatch";
 
 # 角丸
 
-面が大きいほど、角丸も大きくします。段階は 7 つです。
+面が大きいほど、角丸も大きくします。値は `theme.css` の `--radius-*` で決めていて、段階は 5 つです。ここにない値（`rounded-[14px]` など）は使えません。
 
 | 値 | Tailwind | 見本 | 用途 | 使用例 |
 |---|---|---|---|---|
-| 3px | `rounded-[3px]` | <Box radius={3} /> | 小さなパーツ | エレベーターのかご |
-| 4px | `rounded-[4px]` | <Box radius={4} /> | 地図上の小さなマーカー | 閉じた状態のマーカー、ピン |
-| 8px | `rounded-lg` | <Box radius={8} /> | 小さな操作要素 | 階スライダーのパネル、BackButton のタップ範囲 |
-| 12px | `rounded-xl` | <Box radius={12} /> | 吹き出し、選択肢の面 | 開いた状態のマーカーの吹き出し、BikkuriButton |
-| 14px | `rounded-[14px]` | <Box radius={14} /> | 画面に重ねて表示する小さな面 | DeliveredToast |
-| 16px | `rounded-2xl` | <Box radius={16} /> | 画面を区切る大きな面 | 地図のカード、Textarea |
+| 4px | `rounded-sm` | <Box radius="var(--radius-sm)" /> | 地図上の小さなパーツ | エレベーターのかご、閉じた状態のマーカー、ピン |
+| 8px | `rounded-lg` | <Box radius="var(--radius-lg)" /> | 小さな操作要素 | 階スライダーのパネル、BackButton のタップ範囲 |
+| 12px | `rounded-xl` | <Box radius="var(--radius-xl)" /> | 吹き出し、画面に重ねて表示する小さな面、選択肢の面 | 開いた状態のマーカーの吹き出し、DeliveredToast、BikkuriButton |
+| 16px | `rounded-2xl` | <Box radius="var(--radius-2xl)" /> | 画面を区切る大きな面 | 地図のカード、Textarea |
 | full | `rounded-full` | <Box radius={999} /> | ピル型の要素 | BikkuriFilterButton、InlineMessage |

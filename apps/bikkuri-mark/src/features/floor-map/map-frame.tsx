@@ -12,7 +12,7 @@ export function MapFrame({ className, children }: MapFrameProps) {
     <div className={cn('relative overflow-hidden rounded-2xl bg-surface', className)}>
       {children}
       {/* 内側の影は、地図の上に重ねる。地図の操作は邪魔しない */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl shadow-[inset_2px_4px_4px_var(--shadow-warm)]" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl shadow-inset" />
     </div>
   )
 }

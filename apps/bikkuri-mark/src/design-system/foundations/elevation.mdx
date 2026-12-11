@@ -5,14 +5,14 @@ import { Box } from "../swatch";
 
 # 影
 
-影は、要素が背景からどれだけ浮いているかを表します。レベルは 4 つです。
+影は、要素が背景からどれだけ浮いているかを表します。値は `theme.css` の `--shadow-*` で決めていて、レベルは 4 つです。ここにない値は使えません。
 
-| レベル | 影 | 見本 | 用途 |
-|---|---|---|---|
-| インセット | 内側に `2px 4px 4px`、`--shadow-warm` | <Box radius={16} shadow="inset 2px 4px 4px var(--shadow-warm)" /> | 背景に埋め込まれた面。地図のカード |
-| レイズド | `0 4px 4px` または `2px 4px 4px`、`--shadow-warm` | <Box radius={8} shadow="0 4px 4px var(--shadow-warm)" /> | 背景の上に置く操作要素。階スライダーのパネル、BikkuriFilterButton |
-| オーバーレイ | `0 4px 12px`、黒 14% | <Box radius={14} shadow="0 4px 12px rgba(0,0,0,0.14)" /> | ほかの要素の上に重ねて表示する面。マーカーの吹き出し、DeliveredToast |
-| マーカー | `0 2px 4px`、黒 22% | <Box radius={4} width={24} height={40} bg="var(--kind-abunai)" shadow="0 2px 4px rgba(0,0,0,0.22)" /> | 地図上の小さなパーツ。閉じた状態のマーカー、ピン（シールとエレベーターのかごは `0 2px 3px`） |
+| レベル | Tailwind | 影 | 見本 | 用途 |
+|---|---|---|---|---|
+| インセット | `shadow-inset` | 内側に `2px 4px 4px`、`--shadow-warm` | <Box radius={16} shadow="var(--shadow-inset)" /> | 背景に埋め込まれた面。地図のカード |
+| レイズド | `shadow-raised` | `2px 4px 4px`、`--shadow-warm` | <Box radius={8} shadow="var(--shadow-raised)" /> | 背景の上に置く操作要素。階スライダーのパネル、BikkuriFilterButton |
+| オーバーレイ | `shadow-overlay` | `0 4px 12px`、黒 14% | <Box radius={12} shadow="var(--shadow-overlay)" /> | ほかの要素の上に重ねて表示する面。マーカーの吹き出し、DeliveredToast |
+| マーカー | `shadow-marker`（SVG は `drop-shadow-marker`） | `0 2px 4px`、黒 22% | <Box radius={4} width={24} height={40} bg="var(--kind-abunai)" shadow="var(--shadow-marker)" /> | 地図上の小さなパーツ。閉じた状態のマーカー、ピン、シール、エレベーターのかご |
 
 ## ガイドライン
 

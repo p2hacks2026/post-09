@@ -47,7 +47,7 @@ export function BikkuriShape({ kind, sticker = false, className }: BikkuriShapeP
       aria-hidden="true"
       // シールは縁の分だけ上下左右に 4px 広げる
       viewBox={sticker ? '-4 -4 36 80' : '0 0 28 72'}
-      className={cn(sticker ? 'h-20 w-9 drop-shadow-[0_2px_3px_rgba(0,0,0,0.22)]' : 'h-18 w-7 drop-shadow-[0_2px_4px_rgba(0,0,0,0.22)]', className)}
+      className={cn(sticker ? 'h-20 w-9 drop-shadow-marker' : 'h-18 w-7 drop-shadow-marker', className)}
       fill="none"
     >
       {sticker && (

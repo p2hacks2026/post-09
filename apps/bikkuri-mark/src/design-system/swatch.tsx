@@ -90,7 +90,7 @@ export function Box({
   width = 72,
   height = 40,
 }: {
-  radius?: number
+  radius?: number | string
   shadow?: string
   bg?: string
   width?: number
