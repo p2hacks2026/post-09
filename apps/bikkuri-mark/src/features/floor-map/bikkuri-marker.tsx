@@ -1,7 +1,6 @@
 import { useId } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
-import { bikkuriKinds } from '@app/components/bikkuri-kinds'
-import { bikkuriMarkFills } from '@app/components/bikkuri-kinds'
+import { bikkuriKinds, bikkuriMarkFills } from '@app/components/bikkuri-kinds'
 import { BikkuriMark } from '@app/components/bikkuri-shape'
 import { cn } from '@app/lib/utils'
 import { PinShape } from './floor-pin'

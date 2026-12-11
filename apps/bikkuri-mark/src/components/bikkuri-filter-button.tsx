@@ -2,7 +2,7 @@ import { useId, type ComponentProps } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
 import { cn } from '@app/lib/utils'
 import { BikkuriMark } from './bikkuri-shape'
-import { bikkuriKinds } from './bikkuri-kinds'
+import { bikkuriKinds, bikkuriMarkFills } from './bikkuri-kinds'
 
 type BikkuriFilterButtonProps = Omit<ComponentProps<'button'>, 'children' | 'aria-pressed'> & {
   /** びっくりの種類 */
