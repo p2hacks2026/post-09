@@ -11,8 +11,8 @@
 	"preview_urls": true,
 	"assets": {
 		"not_found_handling": "single-page-application",
-		// SPA のフォールバックで /api/ への画面遷移が index.html にならないよう、先に Worker に渡す
-		"run_worker_first": ["/api/*"]
+		// SPA のフォールバックで index.html にならないよう、先に Worker に渡す。/mark/ はシールの状態を調べてリダイレクトする（worker/interfaces/handlers/mark-redirect.ts）
+		"run_worker_first": ["/api/*", "/mark/*"]
 	},
 	"observability": {
 		"enabled": true,

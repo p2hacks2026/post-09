@@ -1,9 +1,11 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { isValidComment } from '@shared/entity/mark/comment'
-import { markKinds } from '@shared/entity/mark/mark'
+import { markKinds, type MarkKind } from '@shared/entity/mark/mark'
+import { apiClient } from '@app/api/client'
 import { BackButton } from '@app/components/back-button'
 import { BikkuriButton } from '@app/components/bikkuri-button'
+import { InlineMessage } from '@app/components/inline-message'
 import { StepIndicator } from '@app/components/step-indicator'
 import { Textarea } from '@app/components/textarea'
 import type { FloorId } from '@app/features/floor-map/floors'
@@ -11,6 +13,12 @@ import { PlacementMap } from '@app/features/floor-map/placement-map'
 import { cn } from '@app/lib/utils'
 
 const steps = ['エリア', 'ピン', 'コメント'] as const
+
+/** 送信に失敗したときのメッセージ（docs/spec/画面/登録画面.md の「登録できない場合」） */
+const failureMessages = {
+  network: '送れなかった…電波を確かめてもう一回！',
+  save: '保存できなかった…少し待ってもう一回！',
+} as const
 
 /** 「！」を置いてから、コメントの画面に移るまでの時間（ms）。置いた位置を見せてから移る */
 const PLACE_DELAY = 800
@@ -23,7 +31,7 @@ type RegistrationScreenProps = {
 }
 
 /**
- * シールを貼った場所とびっくりを登録する画面（docs/spec/画面/登録画面.md）。保存の API はまだ呼ばない。
+ * シールを貼った場所とびっくりを登録する画面（docs/spec/画面/登録画面.md）。
  * エリア、ピン、コメントのステップごとに画面を切り替える
  */
 export function RegistrationScreen({ id }: RegistrationScreenProps) {
@@ -63,9 +71,29 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
   }
 
   const navigate = useNavigate()
-  const register = () => {
-    // 戻る操作で登録画面に戻ると、登録済みのシールとしてまた遷移するので、履歴を置き換える（docs/spec/index.md）
-    void navigate({ to: '/', search: { mark: id }, replace: true })
+  const [saving, setSaving] = useState(false)
+  const [failure, setFailure] = useState<keyof typeof failureMessages | null>(null)
+  const register = async (kind: MarkKind) => {
+    if (!placed) return
+    setSaving(true)
+    setFailure(null)
+    let status: number
+    try {
+      ;({ status } = await apiClient.api.v1.marks.$post({ json: { id, floor, position: placed, kind, comment } }))
+    } catch {
+      setFailure('network')
+      setSaving(false)
+      return
+    }
+    // 登録画面に戻る操作で送り直せないように、どの遷移でも履歴を置き換える（docs/spec/index.md）
+    if (status === 201) {
+      void navigate({ to: '/', search: { mark: id }, replace: true })
+    } else if (status === 409) {
+      void navigate({ to: '/errors/$kind', params: { kind: 'mark-already-registered' }, replace: true })
+    } else {
+      setFailure('save')
+      setSaving(false)
+    }
   }
 
   return (
@@ -104,10 +132,17 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
             value={comment}
             onChange={(e) => setComment(e.target.value)}
           />
+          {/* 失敗を伝えたときにボタンがずれないよう、メッセージの場所も先に取っておく */}
+          <InlineMessage message={failure && failureMessages[failure]} />
           {/* 入力を始めたときに地図が縮まないよう、ボタンの場所は先に取っておき、入力するまで見えなくする */}
           <div ref={buttonsRef} className={cn('flex justify-center gap-4', fade(comment !== ''))}>
             {markKinds.map((kind) => (
-              <BikkuriButton key={kind} variant={kind} disabled={!isValidComment(comment)} onClick={register} />
+              <BikkuriButton
+                key={kind}
+                variant={kind}
+                disabled={saving || !isValidComment(comment)}
+                onClick={() => void register(kind)}
+              />
             ))}
           </div>
         </div>

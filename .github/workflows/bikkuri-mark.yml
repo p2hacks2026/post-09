@@ -140,6 +140,10 @@ jobs:
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium
 
+      # 登録画面の E2E は登録の API から D1 に書くので、vite preview が使う手元の D1 に marks テーブルを作っておく
+      - name: Apply D1 migrations to the local D1
+        run: pnpm db:migrate:local
+
       - name: E2E
         run: pnpm test:e2e
 
