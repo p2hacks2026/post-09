@@ -11,5 +11,6 @@ export function themeColors() {
     mapLine: read('--map-line'),
     mapLabel: read('--map-label'),
     mapElevator: read('--map-elevator'),
+    mapWall: read('--map-wall'),
   }
 }

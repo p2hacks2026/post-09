@@ -22,8 +22,11 @@ export const buildings = [
   ['6', '7', 'R'],
 ] as const satisfies readonly (readonly FloorId[])[]
 
-/** room は部屋、corridor はモールや廊下、スタジオなど歩いて通れる場所 */
-type AreaKind = 'room' | 'corridor' | 'wc' | 'stairs' | 'elevator'
+/**
+ * room は部屋、corridor はモールや廊下、スタジオなど歩いて通れる場所。
+ * structure は階の建物の外形で、ほかの場所の下に敷く。どの場所にも当たらない部分（壁、小さな隙間）は structure の色で残る
+ */
+type AreaKind = 'structure' | 'room' | 'corridor' | 'wc' | 'stairs' | 'elevator'
 
 /**
  * name は地図に描く名前。名前を描かない場所は空にする。number は部屋番号で、名前の下に描く。
@@ -114,6 +117,8 @@ function box(level: FloorId, kind: AreaKind, name: string, number: string, [west
 function mainFloor3(): AreaFeature[] {
   const b = (kind: AreaKind, name: string, number: string, edges: [number, number, number, number]) => box('3', kind, name, number, edges)
   return [
+    // 建物の外形。西側の吹き抜けと、その北の閲覧室の西は含めない。最初に置き、ほかの場所の下に描く
+    area('3', 'structure', '', '', [[0, 2.9], [0, 10], [3, 10], [3, 9.1], [8, 9.1], [8, 0], [7, 0], [7, 2.9]]),
     b('corridor', 'モール', '', [0, 6, 7, 7]),
     b('corridor', 'エントランスホール', '', [7, 6, 8, 7]),
     b('corridor', 'スタジオ5', '', [0, 2.9, 2.1, 4]),
@@ -128,6 +133,8 @@ function mainFloor3(): AreaFeature[] {
     // 廊下 8 と、東の端の風除室 1
     b('corridor', '', '', [6, 7, 6.25, 8.8]),
     b('corridor', '', '', [5.95, 8.8, 6.3, 9.1]),
+    // 警備員室の南を通り、廊下 8 から車庫の手前まで続く廊下
+    b('corridor', '', '', [6.25, 8.55, 7.5, 8.65]),
     // 廊下 9（映像音響スタジオの西）
     b('corridor', '', '', [5.55, 8.05, 6, 8.15]),
     b('corridor', '', '', [6.7, 7, 7, 7.25]),
@@ -290,7 +297,7 @@ function boxOf(f: AreaFeature): [number, number, number, number] {
 }
 
 /** 文字の高さ（メートル）の上限。部屋に収まらないときは、収まるまで小さくする */
-const maxLabelSize: Record<AreaKind, number> = { corridor: 2.5, room: 1, wc: 1, elevator: 0.8, stairs: 1 }
+const maxLabelSize: Record<AreaKind, number> = { structure: 1, corridor: 2.5, room: 1, wc: 1, elevator: 0.8, stairs: 1 }
 
 // 文字の幅を、文字の高さを 1 とした値で見積もる。英数字と記号は全角の文字より細い
 function textWidth(line: string): number {
