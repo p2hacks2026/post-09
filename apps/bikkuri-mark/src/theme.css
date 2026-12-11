@@ -20,8 +20,6 @@
   --map-line: #b5b5b5;
   --map-label: #5f5f5f;
   --map-elevator: #a8a8a8;
-  /* 壁と、部屋の間の隙間。通れない部分を、建物の外と見分ける */
-  --map-wall: #d4d2cc;
 }
 
 /* :root の変数を bg-background や text-foreground などのクラスで使えるようにする */
