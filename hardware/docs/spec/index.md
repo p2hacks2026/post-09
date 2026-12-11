@@ -1,6 +1,6 @@
 # hardware の仕様
 
-`hardware/` には、券売機のファームウェアと、券売機の PaSoRi（RC-S380）を使うプログラムを置く。券売機は Raspberry Pi に PaSoRi をつないで作る（[hardware.md](../../hardware.md)）。
+`hardware/` には、発券機のファームウェアと、発券機の PaSoRi（RC-S380）を使うプログラムを置く。発券機は Raspberry Pi に PaSoRi をつないで作る（[hardware.md](../../hardware.md)）。
 
 ## 文書の構成
 
