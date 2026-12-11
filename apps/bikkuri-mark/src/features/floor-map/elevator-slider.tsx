@@ -55,8 +55,13 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
       carRef.current = value
       setCarFloor(value)
     }
-    const move = setTimeout(arrive, doorMs)
-    const open = setTimeout(() => setDoor('open'), doorMs + moveMs)
+    // 扉を開けるタイマーは、かごが着いてから作る。最初から作ると、遅い環境で 2 つのタイマーが続けて動き、
+    // 1 回の描画にまとまって、途中の状態（閉まったまま着いた）が画面に出ない
+    let open: ReturnType<typeof setTimeout> | undefined
+    const move = setTimeout(() => {
+      arrive()
+      open = setTimeout(() => setDoor('open'), moveMs)
+    }, doorMs)
     return () => {
       clearTimeout(move)
       clearTimeout(open)

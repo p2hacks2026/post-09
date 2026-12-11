@@ -113,6 +113,8 @@ async function settledBox(locator: Locator) {
   let previous = await locator.boundingBox();
   await expect
     .poll(async () => {
+      // 同じフレームの中で続けて測ると、動いている途中でも同じ値になるので、間を空けてから測る
+      await locator.page().waitForTimeout(100);
       const current = await locator.boundingBox();
       const settled = JSON.stringify(current) === JSON.stringify(previous);
       previous = current;
