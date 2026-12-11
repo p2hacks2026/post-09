@@ -83,7 +83,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
   }
 
   return (
-    <div role="group" aria-label="階" data-door={door} data-car-floor={carFloor} className={cn('flex touch-none select-none gap-2', className)}>
+    <div role="group" aria-label="階" data-door={door} data-car-floor={carFloor} className={cn('flex touch-none select-none gap-2 rounded-xl bg-surface p-1 shadow-[0_4px_4px_var(--shadow-warm)]', className)}>
       <div
         ref={trackRef}
         className="relative w-12"
@@ -117,9 +117,18 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
               {/* エレベーターの昇降路 */}
               <div
                 aria-hidden="true"
-                className="absolute inset-x-0 border-x-2 border-line"
+                className="absolute inset-x-0 border-x-2 border-line bg-shaft"
                 style={{ bottom: first.bottom, height: last.bottom + STOP_HEIGHT - first.bottom }}
               />
+              {/* 階の境目の線 */}
+              {groupStops.slice(1).map((stop) => (
+                <div
+                  key={stop.floor}
+                  aria-hidden="true"
+                  className="absolute inset-x-0 h-px bg-line"
+                  style={{ bottom: stop.bottom }}
+                />
+              ))}
               {/* エレベーターのかご。白い箱に、橙の扉が左右から閉まる */}
               <div
                 aria-hidden="true"

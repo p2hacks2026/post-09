@@ -22,6 +22,10 @@
   --surface-hover: var(--cream-200);
   /* PC などの広い画面で、スマートフォンの幅に収めた画面の左右に見える部分 */
   --backdrop: var(--cream-200);
+  /* エレベーターの昇降路の中 */
+  --shaft: var(--cream-50);
+  /* パネルの下に落とす影の色 */
+  --shadow-warm: #c9bc9a;
 
   --primary: var(--amber-500);
   --primary-strong: var(--amber-600);
@@ -42,6 +46,7 @@
   --color-surface: var(--surface);
   --color-surface-hover: var(--surface-hover);
   --color-backdrop: var(--backdrop);
+  --color-shaft: var(--shaft);
   --color-primary: var(--primary);
   --color-primary-strong: var(--primary-strong);
   --color-primary-soft: var(--primary-soft);

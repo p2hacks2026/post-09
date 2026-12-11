@@ -36,8 +36,16 @@ const prompts = [
   { screen: 'type', text: 'どのタイプ？', size: 40 },
 ] as const satisfies readonly { screen: Screen; text: string; size: number }[]
 
-/** 背景の橙の帯の、画面の下からの高さ（px）。ステップが進むと帯が上がる。種類を選ぶ画面では画面全体を覆う */
-const bandHeights = { area: 136, pin: 408, comment: 660, type: 980 } as const satisfies Record<Screen, number>
+/**
+ * 背景の橙の帯の、画面の下からの高さ（px）と、上端の薄い黄色から橙に変わり終える位置（帯の高さに対する割合）。
+ * ステップが進むと帯が上がる。種類を選ぶ画面では画面全体を覆う。エリアの画面では短い帯がほぼ橙になる
+ */
+const bands = {
+  area: { height: 136, end: '30%', wave: 28 },
+  pin: { height: 408, end: '100%', wave: 112 },
+  comment: { height: 660, end: '100%', wave: 112 },
+  type: { height: 980, end: '100%', wave: 112 },
+} as const satisfies Record<Screen, { height: number; end: string; wave: number }>
 
 type RegistrationScreenProps = {
   /** シールの ID。URL の `/register/<ID>` の `<ID>` */
@@ -113,11 +121,12 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
 
   return (
     // 画面の高さに収め、スクロールを出さない。地図が残りの高さを使う。高さはキーボードが開いても変えない
-    <main className="relative flex flex-col px-4 pb-9" style={{ height }}>
+    <main className="relative isolate flex flex-col px-4 pb-9" style={{ height }}>
       <Backdrop screen={screen} />
       <header className="relative flex min-h-11 items-center justify-between pt-5">
-        <BackButton onClick={reselectArea} inert={step === 'area'} className={cn('-ml-1.5', fade(step !== 'area'))} />
-        <Logo />
+        {/* 帯が画面全体を覆うと、ヘッダーが橙の上に載るので、白にする */}
+        <BackButton onClick={reselectArea} inert={step === 'area'} light={screen === 'type'} className={cn('-ml-1.5', fade(step !== 'area'))} />
+        <Logo light={screen === 'type'} />
       </header>
       {/* 見た目では進み具合を問いかけで示すので、ステップの印は読み上げにだけ残す */}
       <StepIndicator steps={steps} completed={completed} className="sr-only" />
@@ -174,25 +183,39 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
   )
 }
 
+// 帯の上端の波形。波形の部分と、その下の全面を重ねて切り抜く。波の深さは画面ごとに変える
+const waveSvg =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 113" preserveAspectRatio="none"><path d="M0 66.4503C0 66.4503 79.9478 0 132.5 0C185.052 0 344.948 112.013 397.5 112.013C450.052 112.013 530 66.4503 530 66.4503V113H0Z"/></svg>'
+const maskImage = `url("data:image/svg+xml,${encodeURIComponent(waveSvg)}"), linear-gradient(#000, #000)`
+function bandMask(wave: number) {
+  const size = `530px ${wave}px, 100% calc(100% - ${wave - 1}px)`
+  return {
+    maskImage,
+    maskSize: size,
+    maskPosition: 'center top, left bottom',
+    maskRepeat: 'no-repeat',
+    WebkitMaskImage: maskImage,
+    WebkitMaskSize: size,
+    WebkitMaskPosition: 'center top, left bottom',
+    WebkitMaskRepeat: 'no-repeat',
+  }
+}
+
 /**
  * 背景。クリーム色の地に、橙の波形の帯が下から上がってくる。ステップが進むほど帯が高くなり、
- * 種類を選ぶ画面では画面全体を橙が覆う。上の帯は、地図のカードの上端の後ろに少しだけ見える
+ * 種類を選ぶ画面では画面全体を橙が覆う
  */
 function Backdrop({ screen }: { screen: Screen }) {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <svg viewBox="0 0 530 118" className="absolute top-[86px] left-1/2 h-[118px] w-[530px] -translate-x-1/2 fill-primary">
-        <path d="M0 18.0153C0 18.0153 79.9478 36.0305 132.5 36.0305C185.052 36.0305 213.256 25.0507 265 18.0153C316.744 10.9799 344.948 0 397.5 0C450.052 0 530 18.0153 530 18.0153L530 118L0 118L0 18.0153Z" />
-      </svg>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <div
-        className="absolute inset-x-0 bottom-0 flex flex-col transition-[height] duration-300 ease-out motion-reduce:transition-none"
-        style={{ height: bandHeights[screen] }}
-      >
-        <svg viewBox="0 0 530 113" className="h-[113px] w-[530px] shrink-0 self-center fill-primary-soft">
-          <path d="M0 66.4503C0 66.4503 79.9478 0 132.5 0C185.052 0 344.948 112.013 397.5 112.013C450.052 112.013 530 66.4503 530 66.4503V113H0Z" />
-        </svg>
-        <div className="-mt-px min-h-0 flex-1 bg-linear-to-b from-primary-soft to-primary" />
-      </div>
+        className="absolute inset-x-0 bottom-0 transition-[height] duration-300 ease-out motion-reduce:transition-none"
+        style={{
+          height: bands[screen].height,
+          backgroundImage: `linear-gradient(to bottom, var(--primary-soft), var(--primary) ${bands[screen].end})`,
+          ...bandMask(bands[screen].wave),
+        }}
+      />
     </div>
   )
 }
