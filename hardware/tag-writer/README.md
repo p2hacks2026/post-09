@@ -2,6 +2,17 @@
 
 シールの NFC タグに、新しいシールの URL を続けて書き込むプログラムです。発券機の Raspberry Pi と PaSoRi（RC-S380）で動かします。何をするかは仕様（[docs/spec/タグの書き込み.md](../docs/spec/タグの書き込み.md)）に書いてあります。
 
+## 確かめた環境
+
+次の環境で、2 枚のタグに続けて書き込み、スマートフォンでかざして bikkuri-mark が開くことを確かめました。
+
+| 項目 | 版 |
+|---|---|
+| OS | Debian GNU/Linux 13（trixie）、aarch64 |
+| Python | 3.13.5 |
+| uv | 0.13.14 |
+| 読み取り機 | SONY RC-S380/S（USB の ID `054c:06c1`） |
+
 ## セットアップ
 
 Raspberry Pi で、1 回だけ行います。
@@ -27,7 +38,7 @@ Raspberry Pi で、1 回だけ行います。
    uv run --no-project --with nfcpy python -m nfc
    ```
 
-   USB の機器の持ち主は最初は `root` なので、「found usb:054c:06c1 at usb:001:004 but access is denied」のように表示されます。続けて nfcpy が、機器のグループを `plugdev` にする udev の規則を足すコマンドを表示します。表示されたコマンドを実行します。RC-S380/S（`054c:06c1`）では、次のコマンドでした。
+   USB の機器の持ち主は最初は `root` なので、「found usb:054c:06c1 at usb:001:004 but access is denied」のように表示されます。続けて nfcpy が機器のグループを `plugdev` にする udev の規則を足すコマンドを表示します。表示されたコマンドを実行します。RC-S380/S（`054c:06c1`）では、次のコマンドでした。
 
    ```sh
    sudo sh -c 'echo SUBSYSTEM==\"usb\", ACTION==\"add\", ATTRS{idVendor}==\"054c\", ATTRS{idProduct}==\"06c1\", GROUP=\"plugdev\" >> /etc/udev/rules.d/nfcdev.rules'
