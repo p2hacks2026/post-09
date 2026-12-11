@@ -8,8 +8,10 @@ import { cn } from '@app/lib/utils'
 import { floorPadding } from './floor-padding'
 import { ElevatorSlider } from './elevator-slider'
 import { themeColors } from './theme-colors'
-import { buildings, floorBounds, floorLabels, floorPlan, roomLabelPoints, stairTreads, type FloorId } from './floors'
+import { buildings, floorBounds, floorLabels, floorPlan, LABEL_LINE_HEIGHT, roomLabelPoints, stairTreads, type FloorId } from './floors'
 
+// ズーム 0 で 1 m が何ピクセルになるか。MapLibre はズーム 0 で地球の赤道の一周を 512 ピクセルに描く
+const PIXELS_PER_METER_AT_ZOOM_0 = 512 / (2 * Math.PI * 6378137)
 
 type FloorMapProps = {
   /** 表示する階 */
@@ -112,8 +114,22 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
               layout={{
                 'text-field': ['get', 'text'],
                 'text-font': ['sans-serif'],
-                'text-size': ['match', ['get', 'kind'], 'corridor', 14, 10],
-                'text-line-height': 1.3,
+                // 文字の高さはメートルで決めてあるので、図面に書いた文字のように地図の縮尺に合わせて大きさを変える。
+                // 1 m のピクセル数は、ズームが 1 上がるごとに 2 倍になる
+                'text-size': [
+                  'interpolate',
+                  ['exponential', 2],
+                  ['zoom'],
+                  0,
+                  ['*', ['get', 'size'], PIXELS_PER_METER_AT_ZOOM_0],
+                  24,
+                  ['*', ['get', 'size'], PIXELS_PER_METER_AT_ZOOM_0 * 2 ** 24],
+                ],
+                'text-line-height': LABEL_LINE_HEIGHT,
+                'text-max-width': 100,
+                // 文字の大きさを場所に収まるように決めてあるので、重なりで名前を間引かない
+                'text-allow-overlap': true,
+                'text-ignore-placement': true,
               }}
               paint={{ 'text-color': ['match', ['get', 'kind'], 'elevator', colors.mapRoom, colors.mapLabel] }}
             />

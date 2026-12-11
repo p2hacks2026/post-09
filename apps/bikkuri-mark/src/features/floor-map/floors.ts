@@ -25,8 +25,11 @@ export const buildings = [
 /** room は部屋、corridor はモールや廊下、スタジオなど歩いて通れる場所 */
 type AreaKind = 'room' | 'corridor' | 'wc' | 'stairs' | 'elevator'
 
-/** name は地図に描く名前。名前を描かない場所は空にする。number は部屋番号で、名前の下に描く */
-type AreaProperties = { level: FloorId; kind: AreaKind; name: string; number?: string }
+/**
+ * name は地図に描く名前。名前を描かない場所は空にする。number は部屋番号で、名前の下に描く。
+ * labelBox は名前を置く範囲 [西, 南, 東, 北]（経度、緯度）。L 字の部屋で、外接する四角形の中心が部屋の端に寄るときに書く
+ */
+type AreaProperties = { level: FloorId; kind: AreaKind; name: string; number?: string; labelBox?: [number, number, number, number] }
 
 type AreaFeature = Feature<Polygon, AreaProperties>
 
@@ -94,11 +97,12 @@ const SPAN = 10.15
 
 type Spans = [east: number, north: number]
 
-function area(level: FloorId, kind: AreaKind, name: string, number: string, corners: Spans[]): AreaFeature {
+function area(level: FloorId, kind: AreaKind, name: string, number: string, corners: Spans[], labelBox?: [number, number, number, number]): AreaFeature {
   const ring = [...corners, corners[0] ?? [0, 0]].map(([east, north]) => toLngLat(east * SPAN, north * SPAN))
+  const box = labelBox && ([...toLngLat(labelBox[0] * SPAN, labelBox[1] * SPAN), ...toLngLat(labelBox[2] * SPAN, labelBox[3] * SPAN)] as [number, number, number, number])
   return {
     type: 'Feature',
-    properties: { level, kind, name, ...(number && { number }) },
+    properties: { level, kind, name, ...(number && { number }), ...(box && { labelBox: box }) },
     geometry: { type: 'Polygon', coordinates: [ring] },
   }
 }
@@ -165,7 +169,7 @@ function mainFloor3(): AreaFeature[] {
     b('room', 'ATM', '', [6.35, 5, 6.7, 6]),
 
     b('room', '閲覧室', '', [7, 0, 8, 3]),
-    area('3', 'room', '開架書庫', '', [[7, 3], [7, 5], [7.4, 5], [7.4, 4], [8, 4], [8, 3]]),
+    area('3', 'room', '開架書庫', '', [[7, 3], [7, 5], [7.4, 5], [7.4, 4], [8, 4], [8, 3]], [7, 3, 8, 4]),
     b('room', '閉架書庫', '', [7.4, 4, 8, 5]),
     b('room', '図書館事務室', '', [7, 5, 8, 6]),
 
@@ -177,7 +181,7 @@ function mainFloor3(): AreaFeature[] {
     b('wc', 'WC', '', [2.5, 8.25, 2.7, 8.45]),
     b('room', 'トレーニング室', '', [2, 9, 2.75, 10]),
     b('room', '工房前室', '', [3, 7, 3.8, 7.6]),
-    area('3', 'room', '工房', '', [[3, 7.6], [3, 8.3], [3.35, 8.3], [3.35, 9.1], [4, 9.1], [4, 7], [3.8, 7], [3.8, 7.6]]),
+    area('3', 'room', '工房', '', [[3, 7.6], [3, 8.3], [3.35, 8.3], [3.35, 9.1], [4, 9.1], [4, 7], [3.8, 7], [3.8, 7.6]], [3.35, 7.6, 4, 9.1]),
     b('room', '溶接室', '', [3, 8.3, 3.35, 8.65]),
     b('room', '木工室', '', [3, 8.65, 3.35, 9.1]),
     b('room', 'エレクトロニクス工房', '', [4, 7, 5, 9.1]),
@@ -257,22 +261,80 @@ function boxOf(f: AreaFeature): [number, number, number, number] {
   return [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)]
 }
 
-/** 場所の名前を描く位置。名前のある場所ごとに、外接する四角形の中心に置く。text は名前と、その下の行に部屋番号 */
-export const roomLabelPoints: FeatureCollection<Point, { level: FloorId; kind: AreaKind; text: string }> = {
-  type: 'FeatureCollection',
-  features: floorPlan.features
+/** 文字の高さ（メートル）の上限。部屋に収まらないときは、収まるまで小さくする */
+const maxLabelSize: Record<AreaKind, number> = { corridor: 2.5, room: 1, wc: 1, elevator: 0.8, stairs: 1 }
+
+// 文字の幅を、文字の高さを 1 とした値で見積もる。英数字と記号は全角の文字より細い
+function textWidth(line: string): number {
+  return [...line].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.6 : 1), 0)
+}
+
+const isKatakana = (c: string) => /[゠-ヿ]/.test(c)
+
+/**
+ * 名前を 2 行に折る位置。カタカナと漢字の境目（コンピュータ／教室）か、漢字だけなら真ん中（研究／実験室）。
+ * カタカナだけの名前は、語の切れ目が分からないので折らない
+ */
+function breakName(name: string): string[] | undefined {
+  const chars = [...name]
+  if (chars.length < 4) return undefined
+  const at = chars.findIndex((c, i) => i > 0 && isKatakana(c) !== isKatakana(chars[i - 1] ?? ''))
+  if (at < 0 && chars.every(isKatakana)) return undefined
+  const split = at > 0 ? at : Math.floor(chars.length / 2)
+  return [chars.slice(0, split).join(''), chars.slice(split).join('')]
+}
+
+/**
+ * 名前の行の組み方と文字の高さ（メートル）を決める。1 行と 2 行のうち、文字を大きく書ける方を選ぶ
+ * @param width 場所の幅（メートル）
+ * @param height 場所の高さ（メートル）
+ */
+function layoutLabel(kind: AreaKind, name: string, number: string | undefined, width: number, height: number) {
+  const candidates = [[name], breakName(name)].filter((lines) => lines !== undefined)
+  const fitted = candidates.map((nameLines) => {
+    const lines = number ? [...nameLines, number] : nameLines
+    const widest = Math.max(...lines.map(textWidth))
+    // 四角の線に文字が触れないよう、幅と高さの 8 割に収める
+    const size = Math.min(maxLabelSize[kind], (width * 0.8) / widest, (height * 0.8) / (lines.length * LABEL_LINE_HEIGHT))
+    return { text: lines.join('\n'), size }
+  })
+  return fitted.reduce((best, c) => (c.size > best.size ? c : best))
+}
+
+/** 名前の行の高さ（文字の高さに対する比）。地図の text-line-height にも同じ値を渡す */
+export const LABEL_LINE_HEIGHT = 1.25
+
+type LabelProperties = { level: FloorId; kind: AreaKind; text: string; size: number }
+
+function labelPoints(): FeatureCollection<Point, LabelProperties> {
+  const features = floorPlan.features
     .filter((f) => f.properties.name !== '')
     .map((f) => {
-      // L 字の部屋も、図面では外接する四角形の中心が部屋の中に入っている
-      const [west, south, east, north] = boxOf(f)
+      const [west, south, east, north] = f.properties.labelBox ?? boxOf(f)
+      const [x0, y0] = toMeters(west, south)
+      const [x1, y1] = toMeters(east, north)
       const { level, kind, name, number } = f.properties
       return {
-        type: 'Feature',
-        properties: { level, kind, text: number ? `${name}\n${number}` : name },
-        geometry: { type: 'Point', coordinates: [(west + east) / 2, (south + north) / 2] },
+        type: 'Feature' as const,
+        properties: { level, kind, ...layoutLabel(kind, name, number, x1 - x0, y1 - y0) },
+        geometry: { type: 'Point' as const, coordinates: [(west + east) / 2, (south + north) / 2] },
+        group: `${level}/${kind}/${name}`,
       }
-    }),
+    })
+  // 同じ階の同じ名前の場所（教員室どうしなど）は、部屋の幅が少し違っても文字の大きさをそろえる
+  const smallest = new Map<string, number>()
+  for (const f of features) smallest.set(f.group, Math.min(smallest.get(f.group) ?? Infinity, f.properties.size))
+  return {
+    type: 'FeatureCollection',
+    features: features.map(({ group, ...f }) => ({ ...f, properties: { ...f.properties, size: smallest.get(group) ?? f.properties.size } })),
+  }
 }
+
+/**
+ * 場所の名前を描く位置。名前のある場所ごとに、labelBox か外接する四角形の中心に置く。
+ * text は名前（長い名前は 2 行に折る）と、その下の行に部屋番号。size は文字の高さ（メートル）
+ */
+export const roomLabelPoints = labelPoints()
 
 /** 階段の段を表す線。長い辺の向きに上り下りするとして、短い辺に平行な線を等間隔に引く */
 export const stairTreads: FeatureCollection<LineString, { level: FloorId }> = {
