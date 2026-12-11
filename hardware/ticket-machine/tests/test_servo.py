@@ -12,7 +12,7 @@ def _servo(factory: MockFactory, sleeps: list[float]) -> Servo:
 
 
 def _duties(factory: MockFactory) -> list[float]:
-    return [round(s.state, 4) for s in factory.pin(18).states]
+    return [round(s.state, 4) for s in factory.pin(4).states]
 
 
 def test_排出すると排出の角度まで動かしてから待機の角度に戻す():

@@ -11,7 +11,7 @@ class Servo:
         standby_angle: float,
         eject_angle: float,
         hold_seconds: float,
-        pin: int = 18,
+        pin: int = 4,
         pin_factory: Factory | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
