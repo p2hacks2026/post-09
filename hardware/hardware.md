@@ -15,3 +15,17 @@ Python使用予定
 
 - 仕様: [docs/spec/index.md](docs/spec/index.md)
 - タグの書き込みのセットアップと使い方: [tag-writer/README.md](tag-writer/README.md)
+
+## 配線
+
+### サーボモーター（SG90）
+
+ラズパイ（Raspberry Pi 3 Model B+）の 40 ピンのヘッダに、ジャンパワイヤでつなぐ。ピン番号はヘッダの物理的な番号。
+
+| SG90 の線 | 役割 | ヘッダのピン |
+| --- | --- | --- |
+| 赤 | 電源（5V） | 2 |
+| 茶 | GND | 6 |
+| 橙 | 信号 | 12（GPIO18） |
+
+信号のパルスは `pigpio` で出す。
