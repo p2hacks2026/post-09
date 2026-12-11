@@ -34,6 +34,9 @@
   /* びっくりの種類の色 */
   --kind-abunai: var(--red-500);
   --kind-kaiketsu: var(--blue-500);
+  /* 開いたマーカーと絞り込みのチップの地の色 */
+  --kind-abunai-soft: #ffe2de;
+  --kind-kaiketsu-soft: #e0ecff;
 }
 
 /* :root の変数を bg-background や text-foreground などのクラスで使えるようにする */
@@ -52,6 +55,8 @@
   --color-primary-soft: var(--primary-soft);
   --color-kind-abunai: var(--kind-abunai);
   --color-kind-kaiketsu: var(--kind-kaiketsu);
+  --color-kind-abunai-soft: var(--kind-abunai-soft);
+  --color-kind-kaiketsu-soft: var(--kind-kaiketsu-soft);
 
   /* 見出しや「MARK」のロゴは Zen Maru Gothic、本文は Noto Sans JP（index.html で読み込む） */
   --font-sans: "Noto Sans JP", sans-serif;

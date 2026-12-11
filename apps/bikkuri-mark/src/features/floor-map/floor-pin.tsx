@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import type { MarkKind } from '@shared/entity/mark/mark'
 import { BikkuriShape } from '@app/components/bikkuri-shape'
 import { cn } from '@app/lib/utils'
 
@@ -13,9 +14,17 @@ const STICKER_GAP = 5
 export const CLOSED_PIN_HEIGHT = CLOSED.height + STICKER_GAP + STICKER_SIZE / 2
 /** 開いた四角の幅（px、枠線を含む） */
 export const OPEN_WIDTH = 224
-export const BORDER = 1
+export const BORDER = 2
+
+/** 種類ごとの、閉じた四角と丸の色、開いた四角の地の色、尻尾の塗り */
+const tones = {
+  abunai: { solid: 'bg-kind-abunai', soft: 'bg-kind-abunai-soft', fill: 'fill-kind-abunai', softFill: 'fill-kind-abunai-soft' },
+  kaiketsu: { solid: 'bg-kind-kaiketsu', soft: 'bg-kind-kaiketsu-soft', fill: 'fill-kind-kaiketsu', softFill: 'fill-kind-kaiketsu-soft' },
+} as const satisfies Record<MarkKind, { solid: string; soft: string; fill: string; softFill: string }>
 
 type PinShapeProps = {
+  /** びっくりの種類。色を決める */
+  kind: MarkKind
   /** true にすると、四角を上と左右に広げ、中身を表示する */
   open?: boolean
   /** 開いたときに四角の中に表示するもの */
@@ -28,7 +37,8 @@ type PinShapeProps = {
  * 開くと四角がテキストボックスに広がる。尻尾とシールの丸の位置は広げても変わらない。
  * 動きの長さは、登録画面の欄が開く動き（300ms）とフェード（200ms）にそろえている
  */
-export function PinShape({ open = false, children, className }: PinShapeProps) {
+export function PinShape({ kind, open = false, children, className }: PinShapeProps) {
+  const tone = tones[kind]
   const contentRef = useRef<HTMLSpanElement>(null)
   const [contentHeight, setContentHeight] = useState(0)
 
@@ -53,8 +63,10 @@ export function PinShape({ open = false, children, className }: PinShapeProps) {
           data-pin-body
           style={size}
           className={cn(
-            'block overflow-hidden rounded-[1.5px] border border-foreground bg-background',
-            'transition-[width,height] duration-300 ease-out motion-reduce:transition-none',
+            'block overflow-hidden border-2 border-white shadow-[0_2px_3px_rgba(0,0,0,0.22)]',
+            'transition-[width,height,background-color,border-radius] duration-300 ease-out motion-reduce:transition-none',
+            // 閉じた形は種類の色の四角、開くと種類の淡い色の吹き出しになる
+            open ? cn(tone.soft, 'rounded-xl') : cn(tone.solid, 'rounded-[4px]'),
             // 開くときはすぐ広げ、閉じるときは中身が消えてから縮める
             open ? 'delay-0' : 'delay-200',
           )}
@@ -65,7 +77,7 @@ export function PinShape({ open = false, children, className }: PinShapeProps) {
             // 広げている間に文字が並び直さないよう、中身は開いた幅に固定する
             style={{ width: OPEN_WIDTH - BORDER * 2 }}
             className={cn(
-              'block p-3 text-left text-sm leading-5 text-foreground wrap-anywhere',
+              'block px-4 py-3 text-left text-sm leading-5 text-foreground wrap-anywhere',
               'transition-[opacity,visibility] duration-200 motion-reduce:transition-none',
               open ? 'visible opacity-100 delay-300' : 'invisible opacity-0 delay-0',
             )}
@@ -84,23 +96,23 @@ export function PinShape({ open = false, children, className }: PinShapeProps) {
           viewBox="0 0 4 6"
           className="absolute top-[calc(100%-1px)] left-[calc(50%+5px)] h-[6px] w-[4px] overflow-visible"
         >
-          <path d="M0.5 0 V5 L3.3 0.5 V0 Z" className="fill-background" />
+          <path d="M0.5 0 V5 L3.3 0.5 V0 Z" className={open ? tone.softFill : tone.fill} />
           {/* 付け根の両側で下の枠線と重なるよう、枠線の上を左右に延ばして 1 本の折れ線にする。線の端が枠線から飛び出さない */}
-          <path d="M-0.5 0.5 H0.5 V5 L3.3 0.5 H3.5" fill="none" strokeWidth={1} strokeLinejoin="miter" className="stroke-foreground" />
+          <path d="M-0.5 0.5 H0.5 V5 L3.3 0.5 H3.5" fill="none" strokeWidth={1} strokeLinejoin="miter" className="stroke-white" />
         </svg>
       </span>
-      <Sticker />
+      <Sticker fill={tone.fill} />
     </span>
   )
 }
 
 /** 右上がめくれたシールの丸 */
-function Sticker() {
+function Sticker({ fill }: { fill: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" width={STICKER_SIZE} height={STICKER_SIZE} style={{ marginTop: STICKER_GAP }} className="overflow-visible">
       {/* 丸いシールの右上を、まっすぐな折り目で手前に折り返した形。折り返した部分は、切り取った円の一部を折り目について裏返したものなので、同じ半径の円弧で描く */}
-      <path d="M7.75 0.8 A7.2 7.2 0 1 0 15.2 8 Z" strokeWidth={1.2} strokeLinejoin="round" className="fill-background stroke-foreground" />
-      <path d="M7.75 0.8 L15.2 8 A7.2 7.2 0 0 1 7.75 0.8 Z" className="fill-foreground" />
+      <path d="M7.75 0.8 A7.2 7.2 0 1 0 15.2 8 Z" strokeWidth={1.5} strokeLinejoin="round" className={cn('stroke-white', fill)} />
+      <path d="M7.75 0.8 L15.2 8 A7.2 7.2 0 0 1 7.75 0.8 Z" strokeWidth={1.5} strokeLinejoin="round" className="fill-white stroke-white" />
     </svg>
   )
 }

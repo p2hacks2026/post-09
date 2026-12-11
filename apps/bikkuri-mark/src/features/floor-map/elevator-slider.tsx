@@ -83,7 +83,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
   }
 
   return (
-    <div role="group" aria-label="階" data-door={door} data-car-floor={carFloor} className={cn('flex touch-none select-none gap-2 rounded-xl bg-surface p-1 shadow-[0_4px_4px_var(--shadow-warm)]', className)}>
+    <div role="group" aria-label="階" data-door={door} data-car-floor={carFloor} className={cn('flex touch-none select-none gap-2 rounded-lg bg-surface p-1 shadow-[0_4px_4px_var(--shadow-warm)]', className)}>
       <div
         ref={trackRef}
         className="relative w-12"

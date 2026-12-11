@@ -49,6 +49,9 @@ test("ステップごとに画面が切り替わり、びっくりボタンを�
   await expect(steps(page, 3)).toBeVisible();
   await page.getByRole("button", { name: "危ないよ" }).click();
   await expect(page).toHaveURL(`/?mark=${id}`);
+  // 登録した直後は、事務局に届くことを伝えるトーストを出してから、通常の閲覧画面に切り替える
+  await expect(page.getByText("事務局にお届けします！")).toBeVisible();
+  await expect(page.getByText("事務局にお届けします！")).toBeHidden();
   // 手元の D1 にはほかのテストで登録したシールも残るので、開いているマーカーに絞り、コメントには ID を含めて区別する
   await expect(page.getByRole("button", { name: "危ないよのびっくり", expanded: true })).toBeVisible();
   await expect(page.getByText(`ホワイトボードの横に油性ペン ${id}`)).toBeVisible();

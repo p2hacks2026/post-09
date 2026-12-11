@@ -10,7 +10,9 @@ import { Logo } from '@app/components/logo'
 import { StepIndicator } from '@app/components/step-indicator'
 import { Textarea } from '@app/components/textarea'
 import type { FloorId } from '@app/features/floor-map/floors'
+import { MapFrame } from '@app/features/floor-map/map-frame'
 import { PlacementMap } from '@app/features/floor-map/placement-map'
+import { markJustRegistered } from '@app/features/viewing/just-registered'
 import { cn } from '@app/lib/utils'
 
 const steps = ['エリア', 'ピン', 'コメント'] as const
@@ -125,6 +127,7 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
     }
     // 登録画面に戻る操作で送り直せないように、どの遷移でも履歴を置き換える（docs/spec/index.md）
     if (status === 201) {
+      markJustRegistered(id)
       void navigate({ to: '/', search: { mark: id }, replace: true })
     } else if (status === 409) {
       void navigate({ to: '/errors/$kind', params: { kind: 'mark-already-registered' }, replace: true })
@@ -146,20 +149,22 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
       {/* 見た目では進み具合を問いかけで示すので、ステップの印は読み上げにだけ残す */}
       <StepIndicator steps={steps} completed={completed} className="sr-only" />
       {/* 画面を切り替えても拡大した表示を保つため、地図は同じ位置に置いたままにする */}
-      <PlacementMap
-        floor={floor}
-        area={area}
-        placed={placed}
-        onFloorChange={setFloor}
-        onAreaChange={(next) => {
-          setArea(next)
-          setStep('pin')
-        }}
-        onPlace={setPlaced}
-        // 拡大したあとに階を変える使い方はないので、階のスライダーはエリアの画面にだけ出す
-        showFloorSlider={screen === 'area'}
-        className="mt-6 h-auto min-h-0 flex-1 rounded-2xl border-4 border-primary-soft"
-      />
+      <MapFrame className="mt-6 min-h-0 flex-1">
+        <PlacementMap
+          floor={floor}
+          area={area}
+          placed={placed}
+          onFloorChange={setFloor}
+          onAreaChange={(next) => {
+            setArea(next)
+            setStep('pin')
+          }}
+          onPlace={setPlaced}
+          // 拡大したあとに階を変える使い方はないので、階のスライダーはエリアの画面にだけ出す
+          showFloorSlider={screen === 'area'}
+          className="h-full"
+        />
+      </MapFrame>
       <Collapse open={step === 'comment'}>
         <div className="pt-4 pb-1">
           <Textarea

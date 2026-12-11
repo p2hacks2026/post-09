@@ -73,6 +73,22 @@ test("最初はすべての種類を表示する", async ({ page }) => {
   await expect(marker(page, "かいけつしてのびっくり")).toBeVisible();
 });
 
+test("絞り込みのボタンに、表示中の階のシールの数を出し、階を切り替えると数も変わる", async ({ page }) => {
+  await page.goto("/");
+  await expect(filter(page, "危ないよ")).toHaveAccessibleDescription("1 件");
+  await expect(filter(page, "かいけつして")).toHaveAccessibleDescription("1 件");
+  await floorButton(page, "2").click();
+  await expect(filter(page, "危ないよ")).toHaveAccessibleDescription("0 件");
+  await expect(filter(page, "かいけつして")).toHaveAccessibleDescription("1 件");
+});
+
+// 登録した直後の導入は、登録画面から移ってきたときだけ。タグをかざして開いたときは、URL が同じでも出さない
+test("登録せずに /?mark=<ID> を開いたときは、導入のトーストを出さずに、すぐマーカーを開く", async ({ page }) => {
+  await page.goto("/?mark=pen");
+  await expect(pen(page)).toBeVisible();
+  await expect(page.getByText("事務局にお届けします！")).toBeHidden();
+});
+
 test("絞り込みのボタンを押すと、その種類のマーカーを隠し、もう一度押すと戻す", async ({ page }) => {
   await page.goto("/");
   await filter(page, "かいけつして").click();
