@@ -24,7 +24,7 @@ const failureMessages = {
 } as const
 
 /** 「！」を置いてから、コメントの画面に移るまでの時間（ms）。置いた位置を見せてから移る */
-const PLACE_DELAY = 800
+const PLACE_DELAY = 600
 
 /** コメントを書く画面と、種類を選ぶ画面は、コメントを書き始めたかどうかで切り替わる */
 type Step = 'area' | 'pin' | 'comment'
