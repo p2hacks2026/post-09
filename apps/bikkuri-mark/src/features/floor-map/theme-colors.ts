@@ -5,8 +5,11 @@ export function themeColors() {
   return {
     background: read('--background'),
     foreground: read('--foreground'),
-    line: read('--line'),
     muted: read('--muted-foreground'),
-    surface: read('--surface-hover'),
+    mapFloor: read('--map-floor'),
+    mapRoom: read('--map-room'),
+    mapLine: read('--map-line'),
+    mapLabel: read('--map-label'),
+    mapElevator: read('--map-elevator'),
   }
 }

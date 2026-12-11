@@ -10,7 +10,7 @@ const at = (x: number, y: number) => [x, y].map((m) => (m / EARTH_RADIUS) * (180
 // GET /api/v1/marks は、この一覧を返すようにする。1 階には危ないよの pen と、かいけつしての door がある
 const marks = [
   { id: "pen", floor: "1", position: at(35, 16), kind: "abunai", comment: "油性ペンが置きっぱなしで、キャップが外れている" },
-  { id: "door", floor: "1", position: at(94, 4), kind: "kaiketsu", comment: "ドアが重くて開けにくい" },
+  { id: "door", floor: "1", position: at(78, 4), kind: "kaiketsu", comment: "ドアが重くて開けにくい" },
   { id: "stairs", floor: "2", position: at(59, 20), kind: "kaiketsu", comment: "照明が暗くて、夜は足元がほとんど見えない" },
   { id: "shelf", floor: "6", position: at(180, 20), kind: "abunai", comment: "棚の上の段ボールが今にも落ちそう" },
   { id: "exit", floor: "R", position: at(165, 20), kind: "kaiketsu", comment: "非常口の案内の明かりが消えている" },
