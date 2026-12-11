@@ -4,11 +4,20 @@ import { cn } from '@app/lib/utils'
 
 type TextareaProps = ComponentProps<'textarea'>
 
+// 直前の操作がキーボードかどうか。テキストボックスは :focus-visible がマウスのフォーカスにも当てはまるので、
+// フォーカスの輪をキーボードのときだけ出すには、操作の種類を自分で見分ける
+let lastInputWasKeyboard = false
+if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', (e) => { if (e.key === 'Tab') lastInputWasKeyboard = true }, true)
+  document.addEventListener('pointerdown', () => { lastInputWasKeyboard = false }, true)
+}
+
 /** 140 字ほどの文を入力する、「！」の吹き出しの形のテキストボックス。入力した字数を右下に表示する */
-export function Textarea({ className, rows = 8, value, defaultValue, onChange, ...props }: TextareaProps) {
+export function Textarea({ className, rows = 8, value, defaultValue, onChange, onFocus, onBlur, ...props }: TextareaProps) {
   // 非制御（defaultValue）でも字数を表示できるよう、入力した文字列を控えておく。制御のときは渡された値を使う
   const [typed, setTyped] = useState(String(defaultValue ?? ''))
   const text = value !== undefined ? String(value) : typed
+  const [ring, setRing] = useState(false)
   return (
     <div className={cn('relative', className)}>
       <textarea
@@ -20,10 +29,20 @@ export function Textarea({ className, rows = 8, value, defaultValue, onChange, .
           setTyped(e.target.value)
           onChange?.(e)
         }}
+        onFocus={(e) => {
+          setRing(lastInputWasKeyboard)
+          onFocus?.(e)
+        }}
+        onBlur={(e) => {
+          setRing(false)
+          onBlur?.(e)
+        }}
         className={cn(
           // 16px 未満にすると、iOS がフォーカスしたときに画面を拡大する
           'block w-full resize-none rounded-2xl border-4 border-primary bg-surface px-3.5 pt-3 pb-7 text-base leading-6 text-foreground',
-          'placeholder:text-muted-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring',
+          // 輪は、キーボードでフォーカスしたときだけ出す。吹き出しの外側に、背景から浮く白で描く
+          'placeholder:text-muted-foreground outline-offset-2',
+          ring ? 'outline-2 outline-surface' : 'outline-none',
           'disabled:opacity-50',
         )}
         {...props}
