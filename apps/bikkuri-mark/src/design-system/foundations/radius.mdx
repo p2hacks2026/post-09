@@ -1,0 +1,18 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Box } from "../swatch";
+
+<Meta title="基本デザイン/角丸" />
+
+# 角丸
+
+面が大きいほど、角丸も大きくします。段階は 7 つです。
+
+| 値 | Tailwind | 見本 | 用途 | 例 |
+|---|---|---|---|---|
+| 3px | `rounded-[3px]` | <Box radius={3} /> | 小さな部品の面 | エレベーターのかご |
+| 4px | `rounded-[4px]` | <Box radius={4} /> | 地図の上の小さな印 | 閉じたマーカー、ピン |
+| 8px | `rounded-lg` | <Box radius={8} /> | 操作の対象になる小さな面 | 階スライダーのパネル、戻るボタンの押した範囲 |
+| 12px | `rounded-xl` | <Box radius={12} /> | 吹き出しと、種類を選ぶ面 | 開いたマーカーの吹き出し、種類のボタンの押した範囲 |
+| 14px | `rounded-[14px]` | <Box radius={14} /> | 画面に重ねて出る小さな面 | トースト |
+| 16px | `rounded-2xl` | <Box radius={16} /> | 画面を区切る大きな面 | 地図のカード、テキストボックス、種類のボタンのシート |
+| 全角丸 | `rounded-full` | <Box radius={999} /> | 小さな選択肢の面 | 絞り込みのチップ、InlineMessage |

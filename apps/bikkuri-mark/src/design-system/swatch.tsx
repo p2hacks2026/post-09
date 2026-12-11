@@ -64,3 +64,53 @@ export function Pair({ fg, bg, children }: { fg: string; bg: string; children?: 
     </span>
   )
 }
+
+/** 文字の見本。役割ごとの書体、大きさ、太さで描く */
+export function Text({
+  font,
+  size,
+  weight,
+  line,
+  children,
+}: {
+  font: 'display' | 'sans'
+  size: number
+  weight: number
+  line?: number
+  children: ReactNode
+}) {
+  return (
+    <span
+      style={{
+        fontFamily: font === 'display' ? 'var(--font-display)' : 'var(--font-sans)',
+        fontSize: size,
+        fontWeight: weight,
+        lineHeight: line ? `${line}px` : 1.3,
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {children}
+    </span>
+  )
+}
+
+/** 角丸と影の見本 */
+export function Box({
+  radius = 0,
+  shadow = 'inset 0 0 0 1px rgba(0,0,0,0.12)',
+  bg = 'var(--surface)',
+  width = 72,
+  height = 40,
+}: {
+  radius?: number
+  shadow?: string
+  bg?: string
+  width?: number
+  height?: number
+}) {
+  return (
+    <span
+      style={{ display: 'inline-block', width, height, borderRadius: radius, background: bg, boxShadow: shadow, verticalAlign: 'middle' }}
+    />
+  )
+}

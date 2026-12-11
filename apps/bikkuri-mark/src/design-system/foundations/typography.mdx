@@ -1,29 +1,25 @@
 import { Meta } from "@storybook/addon-docs/blocks";
-
-export const Text = ({ font, size, weight, children }) => (
-  <span style={{ fontFamily: font === "display" ? "var(--font-display)" : "var(--font-sans)", fontSize: size, fontWeight: weight, lineHeight: 1.3, whiteSpace: "nowrap" }}>
-    {children}
-  </span>
-);
+import { Text } from "../swatch";
 
 <Meta title="基本デザイン/文字" />
 
 # 文字
 
-見出しとロゴは Zen Maru Gothic（`font-display`）、それ以外は Noto Sans JP（`font-sans`）を使います。
+見出しとロゴは Zen Maru Gothic（`font-display`）、それ以外は Noto Sans JP（`font-sans`）を使います。太さは Regular、Medium、Bold の 3 種類です。
 
-| 用途 | 見本 | フォント | 大きさ | 太さ |
+## 役割
+
+| 役割 | 見本 | 書体 | 大きさと太さ | 行の高さ |
 |---|---|---|---|---|
-| 画面の問いかけ | <Text font="display" size={40} weight={700}>どの辺ですか？</Text> | Zen Maru Gothic | 35px または 40px | Bold |
-| ロゴの「MARK」 | <Text font="display" size={20} weight={700}>MARK</Text> | Zen Maru Gothic | 20px | Bold |
-| テキストボックスの入力 | <Text font="sans" size={16} weight={400}>ホワイトボードペンがカスカスで</Text> | Noto Sans JP | 16px | Regular |
-| 開いたマーカーのコメント | <Text font="sans" size={14} weight={400}>油性ペンが置きっぱなしで</Text> | Noto Sans JP | 14px | Regular |
-| トースト | <Text font="sans" size={14} weight={700}>事務局にお届けします！</Text> | Noto Sans JP | 14px | Bold |
-| 「BACK」 | <Text font="sans" size={13} weight={700}>BACK</Text> | Noto Sans JP | 13px | Bold |
-| チップと種類のボタンの名前 | <Text font="sans" size={13} weight={700}>危ないよ　かいけつして</Text> | Noto Sans JP | 13px | Bold |
-| 階の名前 | <Text font="sans" size={13} weight={500}>R7　5　4　2</Text> | Noto Sans JP | 13px | Medium |
-| チップの数 | <Text font="sans" size={13} weight={400}>2　1</Text> | Noto Sans JP | 13px | Regular |
-| 開いたマーカーの見出し | <Text font="sans" size={12} weight={700}>危ないよ</Text> | Noto Sans JP | 12px | Bold |
-| テキストボックスの字数 | <Text font="sans" size={12} weight={500}>24 / 140</Text> | Noto Sans JP | 12px | Medium |
+| 問いかけ | <Text font="display" size={40} weight={700} line={28}>どの辺ですか？</Text> | Zen Maru Gothic | 35px または 40px、Bold | 28px |
+| ロゴ | <Text font="display" size={20} weight={700}>MARK</Text> | Zen Maru Gothic | 20px、Bold | 文字の高さと同じ |
+| 本文（大） | <Text font="sans" size={16} weight={400} line={24}>ホワイトボードペンがカスカスで</Text> | Noto Sans JP | 16px、Regular | 24px |
+| 本文（小） | <Text font="sans" size={14} weight={400} line={20}>油性ペンが置きっぱなしで</Text> | Noto Sans JP | 14px、Regular | 20px |
+| ラベル | <Text font="sans" size={13} weight={700} line={16}>BACK　危ないよ</Text> | Noto Sans JP | 13px、Bold（階の名前は Medium） | 16px |
+| 補助 | <Text font="sans" size={12} weight={500} line={16}>24 / 140</Text> | Noto Sans JP | 12px、Medium（見出しは Bold） | 16px |
 
-入力欄の文字は 16px 以上にします。16px 未満にすると、iOS がフォーカスしたときに画面を拡大します。
+## 選び方
+
+- 本文は 16px にします。吹き出しのように、面積が限られる場所だけ 14px にします。
+- 13px 以下は、ラベルと補助に使い、本文には使いません。
+- 入力欄は 16px 以上にします。16px 未満にすると、iOS がフォーカスしたときに画面を拡大します。
