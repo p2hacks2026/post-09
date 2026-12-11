@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
-from typing import Protocol
+from typing import Protocol, TypeVar
 
 import ndef
 
@@ -59,9 +59,16 @@ Result = Written | AlreadyWritten | Unwritable | Mismatch | Failed
 def process_tag(
     tag: TagPort, domain: str, used_ids: set[str], pick: Callable[[], str] = random_mark_id
 ) -> Result:
+    return guard(lambda: _process_tag(tag, domain, used_ids, pick))
+
+
+R = TypeVar("R")
+
+
+def guard(run: Callable[[], R]) -> R | Failed:
     # タグが外れたときなどの通信の失敗は nfcpy の種類の違う例外で届く。どれも 1 枚の失敗として扱い、次のタグに進む
     try:
-        return _process_tag(tag, domain, used_ids, pick)
+        return run()
     except Exception as error:
         return Failed(type(error).__name__)
 
@@ -72,7 +79,7 @@ def _process_tag(tag: TagPort, domain: str, used_ids: set[str], pick: Callable[[
         return Unwritable(UnwritableReason.NOT_FORMATTED)
     if not tag.is_writeable:
         return Unwritable(UnwritableReason.READ_ONLY)
-    existing_id = _find_mark_id(current)
+    existing_id = find_mark_id(current)
     if existing_id is not None:
         return AlreadyWritten(existing_id)
     mark_id = generate_mark_id(used_ids, pick)
@@ -94,7 +101,7 @@ def _uris(data: bytes) -> list[str]:
     return [r.iri for r in ndef.message_decoder(data, errors="relax") if isinstance(r, ndef.UriRecord)]
 
 
-def _find_mark_id(data: bytes) -> str | None:
+def find_mark_id(data: bytes) -> str | None:
     for uri in _uris(data):
         mark_id = extract_mark_id(uri)
         if mark_id is not None:
