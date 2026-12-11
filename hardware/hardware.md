@@ -15,6 +15,7 @@ Python使用予定
 
 - 仕様: [docs/spec/index.md](docs/spec/index.md)
 - タグの書き込みのセットアップと使い方: [tag-writer/README.md](tag-writer/README.md)
+- 発券機のセットアップと使い方: [ticket-machine/README.md](ticket-machine/README.md)
 
 ## 配線
 
@@ -28,4 +29,4 @@ Python使用予定
 | 茶 | GND | 6 |
 | 橙 | 信号 | 12（GPIO18） |
 
-信号のパルスは `pigpio` で出す。
+信号のパルスは gpiozero でソフトウェアから出す。3.5mm の音声出力が PWM の回路を使うため、PWM の回路は使わない。
