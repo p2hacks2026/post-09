@@ -1,5 +1,18 @@
 import { Meta } from "@storybook/addon-docs/blocks";
 
+export const Chip = ({ color }) => (
+  <span
+    aria-hidden="true"
+    style={{ display: "inline-block", width: 18, height: 18, marginRight: 8, verticalAlign: "-4px", borderRadius: 4, background: color, boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.15)" }}
+  />
+);
+
+export const Pair = ({ fg, bg, children }) => (
+  <span style={{ display: "inline-block", padding: "2px 10px", borderRadius: 4, color: fg, background: bg, boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.15)" }}>
+    {children ?? "Aa あ"}
+  </span>
+);
+
 <Meta title="基本デザイン/色" />
 
 # 色
@@ -8,37 +21,37 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 ## 地と面
 
-| 変数 | 値 | 用途 |
+| 変数 | 色 | 用途 |
 |---|---|---|
-| `--background` | `--cream-100` | 画面の地 |
-| `--surface` | `#ffffff` | カード、吹き出し、パネル、チップの面 |
-| `--surface-hover` | `--cream-200` | ホバーと押している間の背景 |
-| `--backdrop` | `--cream-200` | PC の画面で、スマートフォンの幅の画面の左右 |
+| `--background` | <Chip color="var(--background)" />`#fbf7ec` | 画面の地 |
+| `--surface` | <Chip color="var(--surface)" />`#ffffff` | カード、吹き出し、パネル、チップの面 |
+| `--surface-hover` | <Chip color="var(--surface-hover)" />`#fff6dc` | ホバーと押している間の背景 |
+| `--backdrop` | <Chip color="var(--backdrop)" />`#fff6dc` | PC の画面で、スマートフォンの幅の画面の左右 |
 
 ## 文字と線
 
-| 変数 | 値 | 用途 |
+| 変数 | 色 | 用途 |
 |---|---|---|
-| `--foreground` | `--navy-900` | 文字とアイコン |
-| `--muted-foreground` | `--navy-700` | 補助の文字。部屋番号、字数、プレースホルダー |
-| `--line` | `--amber-200` | 図面の線と区切り線 |
-| `--ring` | `--navy-900` | フォーカスリング |
-| `--shadow-warm` | `#c9bc9a` | パネル、チップ、カードの影 |
+| `--foreground` | <Chip color="var(--foreground)" />`#1e2240` | 文字とアイコン |
+| `--muted-foreground` | <Chip color="var(--muted-foreground)" />`#5b5f80` | 補助の文字。部屋番号、字数、プレースホルダー |
+| `--line` | <Chip color="var(--line)" />`#ffdf99` | 図面の線と区切り線 |
+| `--ring` | <Chip color="var(--ring)" />`#1e2240` | フォーカスリング |
+| `--shadow-warm` | <Chip color="var(--shadow-warm)" />`#c9bc9a` | パネル、チップ、カードの影 |
 
 ## 強調
 
-| 変数 | 値 | 用途 |
+| 変数 | 色 | 用途 |
 |---|---|---|
-| `--primary` | `--amber-500` | 強調する面と枠。トースト、エレベーターの扉、テキストボックスの枠、ピン |
-| `--primary-strong` | `--amber-600` | ロゴと戻るボタンのグラデーションの下端 |
-| `--primary-soft` | `--amber-300` | 背景のグラデーションの上端 |
+| `--primary` | <Chip color="var(--primary)" />`#ffb300` | 強調する面と枠。トースト、エレベーターの扉、テキストボックスの枠、ピン |
+| `--primary-strong` | <Chip color="var(--primary-strong)" />`#ff9500` | ロゴと戻るボタンのグラデーションの下端 |
+| `--primary-soft` | <Chip color="var(--primary-soft)" />`#ffdd8e` | 背景のグラデーションの上端 |
 
 ## びっくりの種類
 
 | 種類 | 濃い色 | 淡い色 |
 |---|---|---|
-| 危ないよ | `--kind-abunai`（`--red-500`） | `--kind-abunai-soft`（`#ffe2de`） |
-| かいけつして | `--kind-kaiketsu`（`--blue-500`） | `--kind-kaiketsu-soft`（`#e0ecff`） |
+| 危ないよ | <Chip color="var(--kind-abunai)" />`--kind-abunai` `#ff5147` | <Chip color="var(--kind-abunai-soft)" />`--kind-abunai-soft` `#ffe2de` |
+| かいけつして | <Chip color="var(--kind-kaiketsu)" />`--kind-kaiketsu` `#2f7bff` | <Chip color="var(--kind-kaiketsu-soft)" />`--kind-kaiketsu-soft` `#e0ecff` |
 
 - 濃い色は、「！」のマーカー、シール、小さな「！」の印に使う。
 - 淡い色は、開いた吹き出しと、絞り込みのチップの面に使う。
@@ -48,29 +61,29 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 その部品以外には使いません。
 
-| 変数 | 値 | 部品と用途 |
+| 変数 | 色 | 部品と用途 |
 |---|---|---|
-| `--shaft` | `--cream-50` | エレベーターの昇降路の中 |
-| `--map-elevator` | `--amber-100` | 図面のエレベーター |
+| `--shaft` | <Chip color="var(--shaft)" />`#fffcf3` | エレベーターの昇降路の中 |
+| `--map-elevator` | <Chip color="var(--map-elevator)" />`#ffe8b3` | 図面のエレベーター |
 
 ## 文字と図形の組み合わせ
 
 文字は背景に対して 4.5:1 以上、アイコン、図形、枠は 3:1 以上のコントラスト比を確保します（WCAG 2.2 の 1.4.3 と 1.4.11）。次の組み合わせで使います。
 
-| 前景 | 背景 | 比 | 使う場所 |
-|---|---|---|---|
-| `--foreground` | `--background` | 14.45 | 画面の文字 |
-| `--foreground` | `--surface` | 15.46 | カード、吹き出し、パネルの上の文字 |
-| `--foreground` | `--primary` | 8.62 | 橙の面の上の文字 |
-| `--foreground` | `--primary-soft` | 11.77 | 背景のグラデーションの上端の上の文字 |
-| `--foreground` | `--kind-abunai-soft` | 12.65 | 危ないよの吹き出しとチップの上の文字 |
-| `--foreground` | `--kind-kaiketsu-soft` | 12.97 | かいけつしての吹き出しとチップの上の文字 |
-| `--muted-foreground` | `--surface` | 6.19 | 補助の文字 |
-| `--muted-foreground` | `--background` | 5.78 | 補助の文字 |
-| `--ring` | `--background` | 14.45 | フォーカスリング |
-| `--ring` | `--primary` | 8.62 | 橙の面の上のフォーカスリング |
-| `--kind-abunai` | `--surface` | 3.22 | 危ないよのマーカー |
-| `--kind-kaiketsu` | `--surface` | 3.89 | かいけつしてのマーカー |
+| 前景 | 背景 | 見本 | 比 | 使う場所 |
+|---|---|---|---|---|
+| `--foreground` | `--background` | <Pair fg="var(--foreground)" bg="var(--background)" /> | 14.45 | 画面の文字 |
+| `--foreground` | `--surface` | <Pair fg="var(--foreground)" bg="var(--surface)" /> | 15.46 | カード、吹き出し、パネルの上の文字 |
+| `--foreground` | `--primary` | <Pair fg="var(--foreground)" bg="var(--primary)" /> | 8.62 | 橙の面の上の文字 |
+| `--foreground` | `--primary-soft` | <Pair fg="var(--foreground)" bg="var(--primary-soft)" /> | 11.77 | 背景のグラデーションの上端の上の文字 |
+| `--foreground` | `--kind-abunai-soft` | <Pair fg="var(--foreground)" bg="var(--kind-abunai-soft)" /> | 12.65 | 危ないよの吹き出しとチップの上の文字 |
+| `--foreground` | `--kind-kaiketsu-soft` | <Pair fg="var(--foreground)" bg="var(--kind-kaiketsu-soft)" /> | 12.97 | かいけつしての吹き出しとチップの上の文字 |
+| `--muted-foreground` | `--surface` | <Pair fg="var(--muted-foreground)" bg="var(--surface)" /> | 6.19 | 補助の文字 |
+| `--muted-foreground` | `--background` | <Pair fg="var(--muted-foreground)" bg="var(--background)" /> | 5.78 | 補助の文字 |
+| `--ring` | `--background` | <Pair fg="var(--ring)" bg="var(--background)">━━</Pair> | 14.45 | フォーカスリング |
+| `--ring` | `--primary` | <Pair fg="var(--ring)" bg="var(--primary)">━━</Pair> | 8.62 | 橙の面の上のフォーカスリング |
+| `--kind-abunai` | `--surface` | <Pair fg="var(--kind-abunai)" bg="var(--surface)">■</Pair> | 3.22 | 危ないよのマーカー |
+| `--kind-kaiketsu` | `--surface` | <Pair fg="var(--kind-kaiketsu)" bg="var(--surface)">■</Pair> | 3.89 | かいけつしてのマーカー |
 
 ## 決まり
 

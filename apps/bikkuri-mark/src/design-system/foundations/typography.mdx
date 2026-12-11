@@ -1,5 +1,11 @@
 import { Meta } from "@storybook/addon-docs/blocks";
 
+export const Text = ({ font, size, weight, children }) => (
+  <span style={{ fontFamily: font === "display" ? "var(--font-display)" : "var(--font-sans)", fontSize: size, fontWeight: weight, lineHeight: 1.3, whiteSpace: "nowrap" }}>
+    {children}
+  </span>
+);
+
 <Meta title="基本デザイン/文字" />
 
 # 文字
@@ -8,16 +14,16 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 ## 使い分け
 
-| 用途 | フォント | 大きさ | 太さ |
-|---|---|---|---|
-| 画面の問いかけ（「どの辺ですか？」など） | Zen Maru Gothic | 35px または 40px | Bold |
-| ロゴの「MARK」 | Zen Maru Gothic | 20px | Bold |
-| テキストボックスの入力 | Noto Sans JP | 16px | Regular |
-| 開いたマーカーのコメント | Noto Sans JP | 14px | Regular |
-| トースト | Noto Sans JP | 14px | Bold |
-| 「BACK」、チップの名前、種類のボタンの名前 | Noto Sans JP | 13px | Bold |
-| 階の名前、チップの数 | Noto Sans JP | 13px | Medium または Regular |
-| 開いたマーカーの見出し | Noto Sans JP | 12px | Bold |
-| テキストボックスの字数 | Noto Sans JP | 12px | Medium |
+| 用途 | 見本 | フォント | 大きさ | 太さ |
+|---|---|---|---|---|
+| 画面の問いかけ | <Text font="display" size={40} weight={700}>どの辺ですか？</Text> | Zen Maru Gothic | 35px または 40px | Bold |
+| ロゴの「MARK」 | <Text font="display" size={20} weight={700}>MARK</Text> | Zen Maru Gothic | 20px | Bold |
+| テキストボックスの入力 | <Text font="sans" size={16} weight={400}>ホワイトボードペンがカスカスで</Text> | Noto Sans JP | 16px | Regular |
+| 開いたマーカーのコメント | <Text font="sans" size={14} weight={400}>油性ペンが置きっぱなしで</Text> | Noto Sans JP | 14px | Regular |
+| トースト | <Text font="sans" size={14} weight={700}>事務局にお届けします！</Text> | Noto Sans JP | 14px | Bold |
+| 「BACK」、チップの名前、種類のボタンの名前 | <Text font="sans" size={13} weight={700}>BACK　危ないよ　かいけつして</Text> | Noto Sans JP | 13px | Bold |
+| 階の名前、チップの数 | <Text font="sans" size={13} weight={500}>R7　5　4　2</Text> | Noto Sans JP | 13px | Medium または Regular |
+| 開いたマーカーの見出し | <Text font="sans" size={12} weight={700}>危ないよ</Text> | Noto Sans JP | 12px | Bold |
+| テキストボックスの字数 | <Text font="sans" size={12} weight={500}>24 / 140</Text> | Noto Sans JP | 12px | Medium |
 
 - 入力欄の文字は 16px 以上にする。16px 未満にすると、iOS がフォーカスしたときに画面を拡大する。
