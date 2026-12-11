@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { BikkuriShape } from '@app/components/bikkuri-shape'
 import { cn } from '@app/lib/utils'
 
 /** シールの丸の直径（px）。丸の中心がピンの座標になるよう、地図に置くときにこの半分だけ下にずらす */
@@ -110,11 +111,11 @@ type FloorPinProps = {
   className?: string
 }
 
-/** 地図に置く「！」のピン。シールの丸の中心が場所を指す */
+/** 地図に置く「！」のピン。下の丸の中心が場所を指す（種類を選ぶ前なので、橙の「！」） */
 export function FloorPin({ label, className }: FloorPinProps) {
   return (
     <span role="img" aria-label={label} className={cn('block', className)}>
-      <PinShape />
+      <BikkuriShape kind="plain" />
     </span>
   )
 }

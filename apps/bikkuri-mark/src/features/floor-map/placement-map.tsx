@@ -2,9 +2,10 @@ import { Layer, Marker, Source, type MapRef } from '@vis.gl/react-maplibre'
 import type { Feature, FeatureCollection, Polygon } from 'geojson'
 import type { MapLayerMouseEvent } from 'maplibre-gl'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { BIKKURI_DOT_FROM_BOTTOM } from '@app/components/bikkuri-shape'
 import { FloorMap } from './floor-map'
 import { floorPadding } from './floor-padding'
-import { FloorPin, STICKER_SIZE } from './floor-pin'
+import { FloorPin } from './floor-pin'
 import { themeColors } from './theme-colors'
 import { floorBounds, toLngLat, toMeters, type FloorId } from './floors'
 
@@ -113,8 +114,8 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
           longitude={placed[0]}
           latitude={placed[1]}
           anchor="bottom"
-          // シールの丸の半径だけ下げ、丸の中心を座標に合わせる
-          offset={[0, STICKER_SIZE / 2]}
+          // 下の丸の中心を座標に合わせる
+          offset={[0, BIKKURI_DOT_FROM_BOTTOM]}
         >
           <FloorPin label="置いたびっくり" />
         </Marker>
