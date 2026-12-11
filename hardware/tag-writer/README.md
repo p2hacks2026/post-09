@@ -19,21 +19,32 @@ Raspberry Pi で、1 回だけ行います。
    uv --version
    ```
 
-2. リポジトリを置き、依存を入れる
+2. PaSoRi を今のユーザーから使えるようにする
+
+   PaSoRi をつなぎ、nfcpy に読み取り機を探させます。リポジトリを置く前でも、uv の一時的な環境で動かせます。
+
+   ```sh
+   uv run --no-project --with nfcpy python -m nfc
+   ```
+
+   USB の機器の持ち主は最初は `root` なので、「found usb:054c:06c1 at usb:001:004 but access is denied」のように表示されます。続けて nfcpy が、機器のグループを `plugdev` にする udev の規則を足すコマンドを表示します。表示されたコマンドを実行します。RC-S380/S（`054c:06c1`）では、次のコマンドでした。
+
+   ```sh
+   sudo sh -c 'echo SUBSYSTEM==\"usb\", ACTION==\"add\", ATTRS{idVendor}==\"054c\", ATTRS{idProduct}==\"06c1\", GROUP=\"plugdev\" >> /etc/udev/rules.d/nfcdev.rules'
+   sudo udevadm control -R
+   ```
+
+   ユーザーが `plugdev` のグループに入っていなければ、nfcpy は `adduser` でグループに入るコマンドも表示します。そのときは、それも実行します。
+
+   PaSoRi を USB から抜いて挿し直し、もう一度 `uv run --no-project --with nfcpy python -m nfc` を実行します。「found SONY RC-S380/S NFC Port-100 v1.11 at usb:001:005」のように、読み取り機の名前が表示されれば使えます。
+
+3. リポジトリを置き、依存を入れる
 
    ```sh
    git clone https://github.com/p2hacks2026/post-09.git
    cd post-09/hardware
    uv sync
    ```
-
-3. PaSoRi をつなぎ、nfcpy から使えるかを確かめる
-
-   ```sh
-   uv run python -m nfc
-   ```
-
-   読み取り機が見つかれば、その名前が表示されます。権限が足りないときやカーネルのドライバーが読み取り機を使っているときは、nfcpy が udev の規則を足すコマンドやドライバーを止めるコマンドを表示します。表示されたコマンドを実行し、PaSoRi を挿し直してから、もう一度確かめてください。
 
 ## 使い方
 
