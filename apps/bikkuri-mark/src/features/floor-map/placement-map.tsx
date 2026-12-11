@@ -3,6 +3,7 @@ import type { Feature, FeatureCollection, Polygon } from 'geojson'
 import type { MapLayerMouseEvent } from 'maplibre-gl'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BIKKURI_DOT_FROM_BOTTOM } from '@app/components/bikkuri-shape'
+import { durationMs } from '@app/lib/duration'
 import { FloorMap } from './floor-map'
 import { floorPadding } from './floor-padding'
 import { FloorPin } from './floor-pin'
@@ -12,7 +13,6 @@ import { floorBounds, toLngLat, toMeters, type FloorId } from './floors'
 /** 1 回目のタップで示す範囲の半径（m）。この丸が収まるまで拡大する */
 const AREA_RADIUS = 10
 const AREA_OPACITY = 0.35
-const FADE_MS = 200
 
 const emptyArea: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
@@ -58,14 +58,15 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
   const moving = useRef(false)
   const [showArea, setShowArea] = useState(false)
   const colors = useMemo(() => themeColors(), [])
+  const fadeMs = useMemo(() => durationMs('fade'), [])
 
   // 状態を外で持つので、階と拡大の範囲が変わったら、地図をそれに合わせて動かす
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
     moving.current = true
-    if (area) map.fitBounds(areaBounds(area), { padding: 48, duration: 400 })
-    else map.fitBounds(floorBounds(floor), { padding: floorPadding(showFloorSlider), duration: 300 })
+    if (area) map.fitBounds(areaBounds(area), { padding: 48, duration: durationMs('move') })
+    else map.fitBounds(floorBounds(floor), { padding: floorPadding(showFloorSlider), duration: durationMs('expand') })
   }, [floor, area, showFloorSlider])
 
   const tap = (e: MapLayerMouseEvent) => {
@@ -105,7 +106,7 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
           paint={{
             'fill-color': colors.primary,
             'fill-opacity': showArea ? AREA_OPACITY : 0,
-            'fill-opacity-transition': { duration: FADE_MS, delay: 0 },
+            'fill-opacity-transition': { duration: fadeMs, delay: 0 },
           }}
         />
       </Source>

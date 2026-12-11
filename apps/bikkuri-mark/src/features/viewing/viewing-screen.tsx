@@ -80,7 +80,7 @@ export function ViewingScreen({ mark }: ViewingScreenProps) {
       <div
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-0 -z-10 transition-opacity duration-200 ease-out motion-reduce:transition-none',
+          'pointer-events-none absolute inset-0 -z-10 transition-opacity duration-(--duration-fade) ease-out motion-reduce:transition-none',
           intro ? 'opacity-100' : 'opacity-0',
         )}
         style={{ backgroundImage: 'linear-gradient(in srgb to bottom, var(--primary-soft) 5%, var(--primary) 100%)' }}
@@ -102,7 +102,7 @@ export function ViewingScreen({ mark }: ViewingScreenProps) {
         <div
           inert={intro}
           className={cn(
-            'absolute inset-x-3 top-3 flex gap-2 transition-[opacity,visibility] duration-200 motion-reduce:transition-none',
+            'absolute inset-x-3 top-3 flex gap-2 transition-[opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
             intro ? 'invisible opacity-0' : 'visible opacity-100',
           )}
         >
@@ -118,7 +118,7 @@ export function ViewingScreen({ mark }: ViewingScreenProps) {
         </div>
         <DeliveredToast
           className={cn(
-            'absolute bottom-3 left-1/2 -translate-x-1/2 transition-[opacity,visibility] duration-200 motion-reduce:transition-none',
+            'absolute bottom-3 left-1/2 -translate-x-1/2 transition-[opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
             intro ? 'visible opacity-100' : 'invisible opacity-0',
           )}
         />

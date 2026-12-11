@@ -151,7 +151,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
           inert={!showFloorSlider}
           className={cn(
             'absolute inset-y-0 right-0 flex items-center pr-2',
-            'transition-[opacity,visibility] duration-300 motion-reduce:transition-none',
+            'transition-[opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
             showFloorSlider ? 'visible opacity-100' : 'invisible opacity-0',
           )}
         >

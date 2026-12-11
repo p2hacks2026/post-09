@@ -64,13 +64,13 @@ export function PinShape({ kind, open = false, children, className }: PinShapePr
           style={size}
           className={cn(
             'block overflow-hidden border-2 border-white',
-            'transition-[width,height,background-color,border-radius] duration-300 ease-out motion-reduce:transition-none',
+            'transition-[width,height,background-color,border-radius] duration-(--duration-expand) ease-out motion-reduce:transition-none',
             // 閉じた形は種類の色の四角、開くと種類の淡い色の吹き出しになる
             open
               ? cn(tone.soft, 'rounded-xl shadow-overlay')
               : cn(tone.solid, 'rounded-sm shadow-marker'),
             // 開くときはすぐ広げ、閉じるときは中身が消えてから縮める
-            open ? 'delay-0' : 'delay-200',
+            open ? 'delay-0' : 'delay-(--duration-fade)',
           )}
         >
           <span
@@ -80,8 +80,8 @@ export function PinShape({ kind, open = false, children, className }: PinShapePr
             style={{ width: OPEN_WIDTH - BORDER * 2 }}
             className={cn(
               'block px-4 py-3 text-left text-body-s text-foreground wrap-anywhere',
-              'transition-[opacity,visibility] duration-200 motion-reduce:transition-none',
-              open ? 'visible opacity-100 delay-300' : 'invisible opacity-0 delay-0',
+              'transition-[opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
+              open ? 'visible opacity-100 delay-(--duration-expand)' : 'invisible opacity-0 delay-0',
             )}
           >
             {children}

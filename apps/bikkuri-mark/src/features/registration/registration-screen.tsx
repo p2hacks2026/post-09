@@ -237,11 +237,12 @@ function Backdrop({ screen }: { screen: Screen }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <div
-        className="absolute inset-x-0 transition-[height,bottom,opacity] duration-300 ease-out motion-reduce:transition-none"
-        style={{ ...bandStyle(band), opacity: full ? 0 : 1 }}
+        className="absolute inset-x-0 transition-[height,bottom,opacity] ease-out motion-reduce:transition-none"
+        // 高さと位置は展開、不透明度はフェードの時間で動かす（プロパティの並びと同じ順）
+        style={{ ...bandStyle(band), opacity: full ? 0 : 1, transitionDuration: 'var(--duration-expand), var(--duration-expand), var(--duration-fade)' }}
       />
       <div
-        className="absolute inset-0 transition-opacity duration-300 ease-out motion-reduce:transition-none"
+        className="absolute inset-0 transition-opacity duration-(--duration-fade) ease-out motion-reduce:transition-none"
         // 上の端は薄い黄色のまま、下の端で橙になる（Figma の登録 5 の塗り）
         style={{ backgroundImage: 'linear-gradient(in srgb to bottom, var(--primary-soft) 5%, var(--primary) 100%)', opacity: full ? 1 : 0 }}
       />
@@ -252,7 +253,7 @@ function Backdrop({ screen }: { screen: Screen }) {
 // 見えなくするときは visibility も変え、フェードが終わってから読み上げとフォーカスから外す
 function fade(visible: boolean) {
   return cn(
-    'transition-[opacity,visibility] duration-200 motion-reduce:transition-none',
+    'transition-[opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
     visible ? 'visible opacity-100' : 'invisible opacity-0',
   )
 }
@@ -266,7 +267,7 @@ function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
     <div
       inert={!open}
       className={cn(
-        'grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-out motion-reduce:transition-none',
+        'grid transition-[grid-template-rows,opacity,visibility] duration-(--duration-expand) ease-out motion-reduce:transition-none',
         open ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0',
       )}
     >
