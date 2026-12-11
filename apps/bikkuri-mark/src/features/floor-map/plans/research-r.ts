@@ -6,11 +6,11 @@ import { area, box, stairs, type AreaKind, type FloorDrawing } from '../plan-sha
 export function researchFloorR(): FloorDrawing {
   const b = (kind: AreaKind, name: string, number: string, edges: [number, number, number, number]) => box('R', kind, name, number, edges)
   const areas = [
-    area('R', 'structure', '', '', [[19.06, 6.37], [21.5, 6.37], [21.5, 6.64], [19.06, 6.64]]),
+    area('R', 'structure', '', '', [[19.07, 6.37], [21.5, 6.37], [21.5, 6.64], [19.07, 6.64]]),
     b('corridor', '渡り廊下', '', [19.31, 6.37, 21.5, 6.64]),
     // R7 から上がる階段 11。位置は R7 の図面と同じ
     stairs('R', [19.556, 6.37, 19.687, 6.49], 'east'),
-    b('elevator', 'EV', '', [19.06, 6.37, 19.31, 6.64]),
+    b('elevator', 'EV', '', [19.07, 6.37, 19.31, 6.64]),
   ]
   return { areas, doors: [] }
 }
