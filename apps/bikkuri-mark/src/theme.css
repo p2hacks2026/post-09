@@ -1,8 +1,6 @@
 /* Figma の登録画面のデザインから取った色 */
 :root {
-  --cream-50: #fffcf3;
   --cream-200: #fff6dc;
-  --amber-100: #ffe8b3;
   --amber-300: #ffdd8e;
   --amber-500: #ffb300;
   --amber-600: #ff9500;
@@ -11,7 +9,7 @@
   --red-500: #ff5147;
   --blue-500: #2f7bff;
 
-  --background: var(--cream-50);
+  --background: var(--cream-200);
   --foreground: var(--navy-900);
   --muted-foreground: var(--navy-700);
   --line: var(--amber-300);
@@ -19,20 +17,20 @@
   --surface: #ffffff;
   --surface-hover: var(--cream-200);
   /* PC などの広い画面で、スマートフォンの幅に収めた画面の左右に見える部分 */
-  --backdrop: var(--amber-100);
+  --backdrop: var(--amber-300);
   /* エレベーターの昇降路の中 */
-  --shaft: var(--cream-50);
+  --shaft: var(--cream-200);
   /* パネルの下に落とす影の色 */
   --shadow-warm: #c9bc9a;
 
   /* 地図の図面。歩いて通れる場所（モール、廊下など）を淡い色にして、白い部屋と見分ける */
-  --map-floor: var(--cream-50);
+  --map-floor: var(--cream-200);
   --map-room: var(--surface);
   --map-line: var(--line);
   /* 図面の線の太さ（px）。単位は付けない */
   --map-line-width: 2;
   --map-label: var(--muted-foreground);
-  --map-elevator: var(--amber-100);
+  --map-elevator: var(--amber-300);
 
   --primary: var(--amber-500);
   --primary-strong: var(--amber-600);
