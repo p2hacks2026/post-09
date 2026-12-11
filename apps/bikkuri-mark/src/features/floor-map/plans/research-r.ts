@@ -1,6 +1,14 @@
-import { rect, type FloorDrawing } from '../plan-shapes'
+import { area, box, type AreaKind, type FloorDrawing } from '../plan-shapes'
 
-// 研究棟 R 階。まだ図面を起こしていないので、建物の外形だけを四角で描く。位置は仮
+// 研究棟 R 階。平面図がないので、現地の形状と 2 階の平面図から描いた。
+// 昇降機 2 から東へ、EV と同じ幅の渡り廊下が、本部棟の体育館の南のモールの西の端まで延びる。
+// 長さは、2 階の平面図に写っている本部棟の西の端までの距離
 export function researchFloorR(): FloorDrawing {
-  return { areas: [rect('R', 'room', '', 150, 0, 60, 40)], doors: [] }
+  const b = (kind: AreaKind, name: string, number: string, edges: [number, number, number, number]) => box('R', kind, name, number, edges)
+  const areas = [
+    area('R', 'structure', '', '', [[19.06, 6.37], [21.5, 6.37], [21.5, 6.64], [19.06, 6.64]]),
+    b('corridor', '渡り廊下', '', [19.31, 6.37, 21.5, 6.64]),
+    b('elevator', 'EV', '', [19.06, 6.37, 19.31, 6.64]),
+  ]
+  return { areas, doors: [] }
 }
