@@ -1,10 +1,8 @@
 /* Figma の登録画面のデザインから取った色 */
 :root {
   --cream-50: #fffcf3;
-  --cream-100: #fbf7ec;
   --cream-200: #fff6dc;
   --amber-100: #ffe8b3;
-  --amber-200: #ffdf99;
   --amber-300: #ffdd8e;
   --amber-500: #ffb300;
   --amber-600: #ff9500;
@@ -13,10 +11,10 @@
   --red-500: #ff5147;
   --blue-500: #2f7bff;
 
-  --background: var(--cream-100);
+  --background: var(--cream-50);
   --foreground: var(--navy-900);
   --muted-foreground: var(--navy-700);
-  --line: var(--amber-200);
+  --line: var(--amber-300);
   --ring: var(--navy-900);
   --surface: #ffffff;
   --surface-hover: var(--cream-200);
