@@ -11,11 +11,13 @@ Raspberry Pi で、1 回だけ行います。
    ```sh
    sudo apt install libusb-1.0-0
    curl -LsSf https://astral.sh/uv/install.sh | sh
-   source $HOME/.local/bin/env
-   uv --version
    ```
 
-   Debian 13（trixie）には libusb が最初から入っており、`apt install` は何も変えません。uv は `~/.local/bin` に入ります。`source` の行で、今のシェルの PATH に `~/.local/bin` を足します。新しく開いたシェルでは、この行は要りません。
+   Debian 13（trixie）には libusb が最初から入っており、`apt install` は何も変えません。uv は `~/.local/bin` に入り、インストーラーがシェルの設定ファイルに PATH の設定を書き足します。シェルを開き直してから、uv が使えるかを確かめてください。
+
+   ```sh
+   uv --version
+   ```
 
 2. リポジトリを置き、依存を入れる
 
