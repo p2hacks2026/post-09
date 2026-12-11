@@ -3,9 +3,10 @@ import type { FloorId } from '@shared/entity/mark/mark'
 
 /**
  * room は部屋、corridor はモールや廊下、スタジオなど歩いて通れる場所。
+ * terrace は屋外のテラス。部屋と同じように線で囲み、塗りは建物の外と同じ背景の色にする。
  * structure は階の建物の外形で、ほかの場所の下に敷き、外周の線を引く。隣り合う場所は壁の中心の線を共有させ、外形の中に隙間を残さない
  */
-export type AreaKind = 'structure' | 'room' | 'corridor' | 'wc' | 'stairs' | 'elevator'
+export type AreaKind = 'structure' | 'room' | 'corridor' | 'wc' | 'stairs' | 'elevator' | 'terrace'
 
 /**
  * name は地図に描く名前。名前を描かない場所は空にする。number は部屋番号で、名前の下に描く。

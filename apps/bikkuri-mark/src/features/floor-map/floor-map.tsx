@@ -97,7 +97,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
               type="fill"
               filter={['==', ['get', 'level'], floor]}
               paint={{
-                'fill-color': ['match', ['get', 'kind'], 'corridor', colors.mapFloor, 'elevator', colors.mapElevator, colors.mapRoom],
+                'fill-color': ['match', ['get', 'kind'], 'corridor', colors.mapFloor, 'elevator', colors.mapElevator, 'terrace', colors.background, colors.mapRoom],
               }}
             />
             <Layer

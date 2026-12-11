@@ -90,7 +90,7 @@ function boxOf(f: AreaFeature): [number, number, number, number] {
 }
 
 /** 文字の高さ（メートル）の上限。部屋に収まらないときは、収まるまで小さくする */
-const maxLabelSize: Record<AreaKind, number> = { structure: 1, corridor: 2.5, room: 1, wc: 1, elevator: 0.8, stairs: 1 }
+const maxLabelSize: Record<AreaKind, number> = { structure: 1, corridor: 2.5, room: 1, wc: 1, elevator: 0.8, stairs: 1, terrace: 1 }
 
 // 文字の幅を、文字の高さを 1 とした値で見積もる。英数字と記号は全角の文字より細い
 function textWidth(line: string): number {
