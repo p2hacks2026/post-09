@@ -1,0 +1,5 @@
+[tool.uv.workspace]
+members = ["tag-writer"]
+
+[dependency-groups]
+dev = ["pytest"]

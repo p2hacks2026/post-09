@@ -1,0 +1,16 @@
+[project]
+name = "tag-writer"
+version = "0.1.0"
+description = "シールの NFC タグに bikkuri-mark の URL を続けて書き込む"
+requires-python = ">=3.11"
+dependencies = [
+    "nanoid>=2.0.0",
+    "nfcpy>=1.0.4",
+]
+
+[project.scripts]
+tag-writer = "tag_writer.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
