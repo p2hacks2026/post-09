@@ -1,17 +1,45 @@
-import { ColorItem, ColorPalette, Meta } from "@storybook/addon-docs/blocks";
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Code, Var } from "../swatch";
 
 <Meta title="基本デザイン/パレット" />
 
 # パレット
 
-用途ごとの変数（[色](?path=/docs/基本デザイン-色--docs)）の値になる色です。画面とコンポーネントでは使わず、用途ごとの変数を使います。
+用途ごとの変数（[色](?path=/docs/基本デザイン-色--docs)）の値になる色です。変数の名前は、色相の名前に階調の番号を付けた形で、番号が大きいほど暗い色です。
 
-<ColorPalette>
-  <ColorItem title="クリーム" subtitle="--cream-50 / 100 / 200" colors={{ "50": "#fffcf3", "100": "#fbf7ec", "200": "#fff6dc" }} />
-  <ColorItem title="橙" subtitle="--amber-100 / 200 / 300 / 500 / 600" colors={{ "100": "#ffe8b3", "200": "#ffdf99", "300": "#ffdd8e", "500": "#ffb300", "600": "#ff9500" }} />
-  <ColorItem title="紺" subtitle="--navy-700 / 900" colors={{ "700": "#5b5f80", "900": "#1e2240" }} />
-  <ColorItem title="赤" subtitle="--red-500" colors={{ "500": "#ff5147" }} />
-  <ColorItem title="青" subtitle="--blue-500" colors={{ "500": "#2f7bff" }} />
-</ColorPalette>
+## クリーム
 
-変数の名前は、色相の名前に階調の番号を付けた形です。番号が大きいほど暗い色です。
+| 変数 | 値 |
+|---|---|
+| <Var name="--cream-50" /> | <Code>#fffcf3</Code> |
+| <Var name="--cream-100" /> | <Code>#fbf7ec</Code> |
+| <Var name="--cream-200" /> | <Code>#fff6dc</Code> |
+
+## 橙
+
+| 変数 | 値 |
+|---|---|
+| <Var name="--amber-100" /> | <Code>#ffe8b3</Code> |
+| <Var name="--amber-200" /> | <Code>#ffdf99</Code> |
+| <Var name="--amber-300" /> | <Code>#ffdd8e</Code> |
+| <Var name="--amber-500" /> | <Code>#ffb300</Code> |
+| <Var name="--amber-600" /> | <Code>#ff9500</Code> |
+
+## 紺
+
+| 変数 | 値 |
+|---|---|
+| <Var name="--navy-700" /> | <Code>#5b5f80</Code> |
+| <Var name="--navy-900" /> | <Code>#1e2240</Code> |
+
+## 赤
+
+| 変数 | 値 |
+|---|---|
+| <Var name="--red-500" /> | <Code>#ff5147</Code> |
+
+## 青
+
+| 変数 | 値 |
+|---|---|
+| <Var name="--blue-500" /> | <Code>#2f7bff</Code> |

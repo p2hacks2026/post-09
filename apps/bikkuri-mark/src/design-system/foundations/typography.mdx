@@ -10,9 +10,7 @@ export const Text = ({ font, size, weight, children }) => (
 
 # 文字
 
-見出しとロゴは Zen Maru Gothic、それ以外は Noto Sans JP を使います。どちらも `index.html` と Storybook の `preview-head.html` で Google Fonts から読み込み、`--font-display`（Zen Maru Gothic）と `--font-sans`（Noto Sans JP）で指定します。
-
-## 使い分け
+見出しとロゴは Zen Maru Gothic（`font-display`）、それ以外は Noto Sans JP（`font-sans`）を使います。
 
 | 用途 | 見本 | フォント | 大きさ | 太さ |
 |---|---|---|---|---|
@@ -21,9 +19,11 @@ export const Text = ({ font, size, weight, children }) => (
 | テキストボックスの入力 | <Text font="sans" size={16} weight={400}>ホワイトボードペンがカスカスで</Text> | Noto Sans JP | 16px | Regular |
 | 開いたマーカーのコメント | <Text font="sans" size={14} weight={400}>油性ペンが置きっぱなしで</Text> | Noto Sans JP | 14px | Regular |
 | トースト | <Text font="sans" size={14} weight={700}>事務局にお届けします！</Text> | Noto Sans JP | 14px | Bold |
-| 「BACK」、チップの名前、種類のボタンの名前 | <Text font="sans" size={13} weight={700}>BACK　危ないよ　かいけつして</Text> | Noto Sans JP | 13px | Bold |
-| 階の名前、チップの数 | <Text font="sans" size={13} weight={500}>R7　5　4　2</Text> | Noto Sans JP | 13px | Medium または Regular |
+| 「BACK」 | <Text font="sans" size={13} weight={700}>BACK</Text> | Noto Sans JP | 13px | Bold |
+| チップと種類のボタンの名前 | <Text font="sans" size={13} weight={700}>危ないよ　かいけつして</Text> | Noto Sans JP | 13px | Bold |
+| 階の名前 | <Text font="sans" size={13} weight={500}>R7　5　4　2</Text> | Noto Sans JP | 13px | Medium |
+| チップの数 | <Text font="sans" size={13} weight={400}>2　1</Text> | Noto Sans JP | 13px | Regular |
 | 開いたマーカーの見出し | <Text font="sans" size={12} weight={700}>危ないよ</Text> | Noto Sans JP | 12px | Bold |
 | テキストボックスの字数 | <Text font="sans" size={12} weight={500}>24 / 140</Text> | Noto Sans JP | 12px | Medium |
 
-- 入力欄の文字は 16px 以上にする。16px 未満にすると、iOS がフォーカスしたときに画面を拡大する。
+入力欄の文字は 16px 以上にします。16px 未満にすると、iOS がフォーカスしたときに画面を拡大します。
