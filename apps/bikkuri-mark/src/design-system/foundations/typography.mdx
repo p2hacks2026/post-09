@@ -5,21 +5,21 @@ import { Text } from "../swatch";
 
 # 文字
 
-見出しとロゴは Zen Maru Gothic（`font-display`）、それ以外は Noto Sans JP（`font-sans`）を使います。太さは Regular、Medium、Bold の 3 種類です。
+見出しとロゴには Zen Maru Gothic（`font-display`）、それ以外には Noto Sans JP（`font-sans`）を使います。ウェイトは Regular、Medium、Bold の 3 種類です。
 
-## 役割
+## テキストスタイル
 
-| 役割 | 見本 | 書体 | 大きさと太さ | 行の高さ |
+| 用途 | 見本 | フォント | サイズ・ウェイト | 行の高さ |
 |---|---|---|---|---|
-| 問いかけ | <Text font="display" size={40} weight={700} line={28}>どの辺ですか？</Text> | Zen Maru Gothic | 35px または 40px、Bold | 28px |
+| 見出し | <Text font="display" size={40} weight={700} line={28}>どの辺ですか？</Text> | Zen Maru Gothic | 35px または 40px、Bold | 28px |
 | ロゴ | <Text font="display" size={20} weight={700}>MARK</Text> | Zen Maru Gothic | 20px、Bold | 文字の高さと同じ |
-| 本文（大） | <Text font="sans" size={16} weight={400} line={24}>ホワイトボードペンがカスカスで</Text> | Noto Sans JP | 16px、Regular | 24px |
-| 本文（小） | <Text font="sans" size={14} weight={400} line={20}>油性ペンが置きっぱなしで</Text> | Noto Sans JP | 14px、Regular | 20px |
+| 本文 L | <Text font="sans" size={16} weight={400} line={24}>ホワイトボードペンがカスカスで</Text> | Noto Sans JP | 16px、Regular | 24px |
+| 本文 S | <Text font="sans" size={14} weight={400} line={20}>油性ペンが置きっぱなしで</Text> | Noto Sans JP | 14px、Regular | 20px |
 | ラベル | <Text font="sans" size={13} weight={700} line={16}>BACK　危ないよ</Text> | Noto Sans JP | 13px、Bold（階の名前は Medium） | 16px |
-| 補助 | <Text font="sans" size={12} weight={500} line={16}>24 / 140</Text> | Noto Sans JP | 12px、Medium（見出しは Bold） | 16px |
+| キャプション | <Text font="sans" size={12} weight={500} line={16}>24 / 140</Text> | Noto Sans JP | 12px、Medium（見出しは Bold） | 16px |
 
-## 選び方
+## ガイドライン
 
-- 本文は 16px にします。吹き出しのように、面積が限られる場所だけ 14px にします。
-- 13px 以下は、ラベルと補助に使い、本文には使いません。
-- 入力欄は 16px 以上にします。16px 未満にすると、iOS がフォーカスしたときに画面を拡大します。
+- 本文は 16px を基本とします。吹き出しなど面積が限られる場所だけ 14px にします。
+- 13px 以下はラベルとキャプションに限り、本文には使いません。
+- 入力欄は 16px 以上にします。16px 未満だと、iOS ではフォーカス時に画面が拡大されます。
