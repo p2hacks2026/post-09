@@ -29,4 +29,4 @@ Python使用予定
 | 茶 | GND | 6 |
 | 橙 | 信号 | 7（GPIO4） |
 
-信号のパルスは gpiozero でソフトウェアから出す。3.5mm の音声出力が PWM の回路を使うため、PWM の回路は使わない。
+信号のパルスは、カーネルの `pwm-gpio` のドライバーで出す（`/boot/firmware/config.txt` に `dtoverlay=pwm-gpio,gpio=4`）。3.5mm の音声出力が PWM の回路を使うため、PWM の回路は使わない。

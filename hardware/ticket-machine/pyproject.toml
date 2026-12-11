@@ -4,10 +4,7 @@ version = "0.1.0"
 description = "カードのタッチでシールを 1 枚排出する発券機"
 requires-python = ">=3.11"
 dependencies = [
-    "gpiozero>=2.0.1",
     "nfcpy>=1.0.4",
-    # Raspberry Pi でだけ使う。手元のテストは gpiozero の偽のピンで動かす
-    "rpi-gpio>=0.7.1; platform_machine == 'aarch64'",
 ]
 
 [project.scripts]

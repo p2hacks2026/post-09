@@ -4,7 +4,7 @@
 
 今は仕様のうちサーボで排出するところまでを作っています。音はまだ鳴らしません。
 
-実機ではまだ動かしていません。
+カードの検出と、`pwm-gpio` でサーボが震えずに動くことは、実機で確かめました。このプログラムでサーボを動かすことは、まだ確かめていません。
 
 ## セットアップ
 
@@ -18,12 +18,27 @@ Raspberry Pi で、1 回だけ行います。
 
    [tag-writer の README](../tag-writer/README.md) の「セットアップ」の 1 と 2 を行います。tag-writer のセットアップを済ませていれば、この手順は要りません。
 
-3. RPi.GPIO をビルドするための道具を入れる
+3. サーボのパルスを出す `pwm-gpio` を有効にする
 
-   サーボのパルスは gpiozero が RPi.GPIO を使って出します。RPi.GPIO は、Python 3.13 用の配布物がないので、`uv sync` のときにソースからビルドします。
+   サーボのパルスは、カーネルの `pwm-gpio` のドライバーが GPIO4 から出します。`/boot/firmware/config.txt` の最後に次の 1 行を足し、再起動します。
+
+   ```text
+   dtoverlay=pwm-gpio,gpio=4
+   ```
+
+   再起動したら、PWM ができたかを確かめます。
 
    ```sh
-   sudo apt install gcc python3-dev
+   ls -l /sys/class/pwm/
+   ```
+
+   `pwmchip0 -> ../../devices/platform/pwm_gpio@4/pwm/pwmchip0` のように、`pwm_gpio@4` を指す `pwmchip0` があれば使えます。プログラムは `pwmchip0` に書き込みます。
+
+   `/sys/class/pwm/pwmchip0/export` には、gpio のグループが書き込めます。`groups` の出力に `gpio` がなければ、グループに入ってからログインし直します。
+
+   ```sh
+   groups
+   sudo adduser $USER gpio
    ```
 
 4. リポジトリを置き、依存を入れる
@@ -61,11 +76,11 @@ uv run ticket-machine --standby-angle <待機の角度> --eject-angle <排出の
 | `--hold-seconds <秒>` | 排出の角度で止めておく時間。待機の角度に戻ってから、パルスを止めるまでも同じだけ待つ。既定は 0.5 |
 | `--device <パス>` | nfcpy に渡す読み取り機のパス。既定は `usb`（最初に見つかった USB の読み取り機） |
 
-角度とパルスの幅は、gpiozero の既定（0 度で 1 ms、180 度で 2 ms）で対応させています。サーボが思った角度まで回らないときは、この対応を直す必要があります。
+角度とパルスの幅は、0 度で 1 ms、180 度で 2 ms に対応させています。サーボが思った角度まで回らないときは、この対応を直す必要があります。
 
 ## テスト
 
-サーボと読み取り機がなくても動くテストです。サーボは gpiozero の偽のピンに置き換えます。`hardware/` で実行します。
+サーボと読み取り機がなくても動くテストです。サーボは `/sys/class/pwm/pwmchip0` への書き込みを記録する偽物に置き換えます。`hardware/` で実行します。
 
 ```sh
 uv run pytest ticket-machine/tests
