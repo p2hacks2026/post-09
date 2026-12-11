@@ -9,7 +9,7 @@ import * as ErrorScreenStories from './error-screen.stories'
 
 <Canvas of={ErrorScreenStories.Default} />
 
-## 使い方
+## 用途
 
 - 利用者がその画面でこれ以上操作できないときに使う。送り直せるなど、その場で続けられる失敗には [InlineMessage](?path=/docs/ui-inlinemessage--docs) を使う。
 - 見出しで何が起きたかを伝え、説明で見出しを補う。説明では見出しを言い直さない。
@@ -29,9 +29,6 @@ import * as ErrorScreenStories from './error-screen.stories'
 
 | 項目 | 値 |
 |---|---|
-| 「！」 | 60px、太字 |
-| 見出し | 20px、太字 |
-| 説明 | 14px |
 | リンク | 線の太さ 2px。背景 `--foreground`、文字 `--background` |
 
 <Controls of={ErrorScreenStories.Default} />

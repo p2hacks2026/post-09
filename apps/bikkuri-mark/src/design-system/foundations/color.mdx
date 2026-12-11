@@ -5,7 +5,7 @@ import { Code, Pair, Var } from "../swatch";
 
 # 色
 
-画面とコンポーネントでは、用途で名付けた変数で色を指定します。変数の値は、[パレット](?path=/docs/基本デザイン-パレット--docs)の色です。変数は `src/theme.css` にあります。指定の仕方は[色の変数](?path=/docs/開発-色の変数--docs)を見てください。
+画面とコンポーネントの色は、用途で名付けた変数で指定します。変数の値は、[パレット](?path=/docs/基本デザイン-パレット--docs)の色です。指定の仕方は[色の変数](?path=/docs/開発-色の変数--docs)を見てください。
 
 ## 地と面
 
@@ -16,7 +16,7 @@ import { Code, Pair, Var } from "../swatch";
 | <Var name="--surface-hover" /> | <Code>#fff6dc</Code> | ホバーと押している間の背景 |
 | <Var name="--backdrop" /> | <Code>#ffdd8e</Code> | PC の画面で、スマートフォンの幅の画面の左右 |
 
-## 文字と線
+## 文字、線、影
 
 | 変数 | 値 | 用途 |
 |---|---|---|
@@ -58,21 +58,21 @@ import { Code, Pair, Var } from "../swatch";
 | <Var name="--map-label" /> | <Code>#5b5f80</Code> | 図面の部屋の名前 |
 | <Var name="--map-elevator" /> | <Code>#ffdd8e</Code> | 図面のエレベーター |
 
-## 文字と図形の組み合わせ
+## コントラスト比
 
-文字は背景に対して 4.5:1 以上、アイコン、図形、枠は 3:1 以上のコントラスト比を確保します（WCAG 2.2 の 1.4.3 と 1.4.11）。次の組み合わせで使います。
+文字は 4.5:1 以上、アイコン、図形、枠は 3:1 以上のコントラスト比が必要です（WCAG 2.2 の 1.4.3 と 1.4.11）。次の組み合わせは、この基準を満たします。
 
 | 前景 | 背景 | 見本 | 比 | 使う場所 |
 |---|---|---|---|---|
-| <Var name="--foreground" /> | <Var name="--background" /> | <Pair fg="--foreground" bg="--background" /> | 14.45 | 画面の文字 |
+| <Var name="--foreground" /> | <Var name="--background" /> | <Pair fg="--foreground" bg="--background" /> | 14.34 | 画面の文字 |
 | <Var name="--foreground" /> | <Var name="--surface" /> | <Pair fg="--foreground" bg="--surface" /> | 15.46 | カード、吹き出し、パネルの上の文字 |
 | <Var name="--foreground" /> | <Var name="--primary" /> | <Pair fg="--foreground" bg="--primary" /> | 8.62 | 橙の面の上の文字 |
 | <Var name="--foreground" /> | <Var name="--primary-soft" /> | <Pair fg="--foreground" bg="--primary-soft" /> | 11.77 | 背景のグラデーションの上端の上の文字 |
 | <Var name="--foreground" /> | <Var name="--kind-abunai-soft" /> | <Pair fg="--foreground" bg="--kind-abunai-soft" /> | 12.65 | 危ないよの吹き出しとチップの上の文字 |
 | <Var name="--foreground" /> | <Var name="--kind-kaiketsu-soft" /> | <Pair fg="--foreground" bg="--kind-kaiketsu-soft" /> | 12.97 | かいけつしての吹き出しとチップの上の文字 |
 | <Var name="--muted-foreground" /> | <Var name="--surface" /> | <Pair fg="--muted-foreground" bg="--surface" /> | 6.19 | 補助の文字 |
-| <Var name="--muted-foreground" /> | <Var name="--background" /> | <Pair fg="--muted-foreground" bg="--background" /> | 5.78 | 補助の文字 |
-| <Var name="--ring" /> | <Var name="--background" /> | <Pair fg="--ring" bg="--background">━━</Pair> | 14.45 | フォーカスリング |
+| <Var name="--muted-foreground" /> | <Var name="--background" /> | <Pair fg="--muted-foreground" bg="--background" /> | 5.74 | 補助の文字 |
+| <Var name="--ring" /> | <Var name="--background" /> | <Pair fg="--ring" bg="--background">━━</Pair> | 14.34 | フォーカスリング |
 | <Var name="--ring" /> | <Var name="--primary" /> | <Pair fg="--ring" bg="--primary">━━</Pair> | 8.62 | 橙の面の上のフォーカスリング |
 | <Var name="--kind-abunai" /> | <Var name="--surface" /> | <Pair fg="--kind-abunai" bg="--surface">■</Pair> | 3.22 | 危ないよのマーカー |
 | <Var name="--kind-kaiketsu" /> | <Var name="--surface" /> | <Pair fg="--kind-kaiketsu" bg="--surface">■</Pair> | 3.89 | かいけつしてのマーカー |

@@ -1,12 +1,16 @@
 /* Figma の登録画面のデザインから取った色 */
 :root {
+  --white: #ffffff;
   --cream-200: #fff6dc;
+  --sand-400: #c9bc9a;
   --amber-300: #ffdd8e;
   --amber-500: #ffb300;
   --amber-600: #ff9500;
   --navy-700: #5b5f80;
   --navy-900: #1e2240;
+  --red-100: #ffe2de;
   --red-500: #ff5147;
+  --blue-100: #e0ecff;
   --blue-500: #2f7bff;
 
   --background: var(--cream-200);
@@ -14,14 +18,14 @@
   --muted-foreground: var(--navy-700);
   --line: var(--amber-300);
   --ring: var(--navy-900);
-  --surface: #ffffff;
+  --surface: var(--white);
   --surface-hover: var(--cream-200);
   /* PC などの広い画面で、スマートフォンの幅に収めた画面の左右に見える部分 */
   --backdrop: var(--amber-300);
   /* エレベーターの昇降路の中 */
   --shaft: var(--cream-200);
   /* パネルの下に落とす影の色 */
-  --warm-shadow-color: #c9bc9a;
+  --warm-shadow-color: var(--sand-400);
 
   /* 地図の図面。歩いて通れる場所（モール、廊下など）を淡い色にして、白い部屋と見分ける */
   --map-floor: var(--cream-200);
@@ -40,8 +44,8 @@
   --kind-abunai: var(--red-500);
   --kind-kaiketsu: var(--blue-500);
   /* 開いたマーカーと絞り込みのチップの地の色 */
-  --kind-abunai-soft: #ffe2de;
-  --kind-kaiketsu-soft: #e0ecff;
+  --kind-abunai-soft: var(--red-100);
+  --kind-kaiketsu-soft: var(--blue-100);
 }
 
 /* :root の変数を bg-background や text-foreground などのクラスで使えるようにする */
