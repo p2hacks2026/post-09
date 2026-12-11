@@ -1,18 +1,35 @@
-/* ワイヤーフレームの段階なので、グレーだけで組む */
+/* Figma の登録画面のデザインから取った色 */
 :root {
-  --gray-50: #fafafa;
-  --gray-200: #e5e5e5;
-  --gray-500: #737373;
-  --gray-900: #171717;
+  --cream-50: #fffcf3;
+  --cream-100: #fbf7ec;
+  --cream-200: #fff6dc;
+  --amber-100: #ffe8b3;
+  --amber-200: #ffdf99;
+  --amber-300: #ffdd8e;
+  --amber-500: #ffb300;
+  --amber-600: #ff9500;
+  --navy-700: #5b5f80;
+  --navy-900: #1e2240;
+  --red-500: #ff5147;
+  --blue-500: #2f7bff;
 
-  --background: var(--gray-50);
-  --foreground: var(--gray-900);
-  --muted-foreground: var(--gray-500);
-  --line: var(--gray-500);
-  --ring: var(--gray-900);
-  --surface-hover: var(--gray-200);
+  --background: var(--cream-100);
+  --foreground: var(--navy-900);
+  --muted-foreground: var(--navy-700);
+  --line: var(--amber-200);
+  --ring: var(--navy-900);
+  --surface: #ffffff;
+  --surface-hover: var(--cream-200);
   /* PC などの広い画面で、スマートフォンの幅に収めた画面の左右に見える部分 */
-  --backdrop: var(--gray-200);
+  --backdrop: var(--cream-200);
+
+  --primary: var(--amber-500);
+  --primary-strong: var(--amber-600);
+  --primary-soft: var(--amber-300);
+
+  /* びっくりの種類の色 */
+  --kind-abunai: var(--red-500);
+  --kind-kaiketsu: var(--blue-500);
 }
 
 /* :root の変数を bg-background や text-foreground などのクラスで使えるようにする */
@@ -22,6 +39,16 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-line: var(--line);
   --color-ring: var(--ring);
+  --color-surface: var(--surface);
   --color-surface-hover: var(--surface-hover);
   --color-backdrop: var(--backdrop);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-kind-abunai: var(--kind-abunai);
+  --color-kind-kaiketsu: var(--kind-kaiketsu);
+
+  /* 見出しや「MARK」のロゴは Zen Maru Gothic、本文は Noto Sans JP（index.html で読み込む） */
+  --font-sans: "Noto Sans JP", sans-serif;
+  --font-display: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
 }
