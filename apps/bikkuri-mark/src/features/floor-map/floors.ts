@@ -37,6 +37,8 @@ type AreaProperties = {
   labelBox?: [number, number, number, number]
   /** 階段を上り下りする向き。段の線はこの向きに直交させて引く */
   climb?: Climb
+  /** 段のある部分（上り下りする向きの経度か緯度の範囲）。ないところは踊り場。書かなければ階段の全体に段がある */
+  flights?: [number, number][]
 }
 
 /** east は東西に、north は南北に上り下りする */
@@ -92,10 +94,14 @@ function area(level: FloorId, kind: AreaKind, name: string, number: string, corn
   }
 }
 
-/** 階段。範囲は段のある部分だけにし、踊り場は含めない */
-function stairs(level: FloorId, edges: [number, number, number, number], climb: Climb): AreaFeature {
+/**
+ * 階段。範囲は踊り場を含めた階段の全体にする
+ * @param flights 段のある部分（上り下りする向きのスパンの範囲）。書かなければ範囲の全体に段がある
+ */
+function stairs(level: FloorId, edges: [number, number, number, number], climb: Climb, flights?: [number, number][]): AreaFeature {
   const f = box(level, 'stairs', '', '', edges)
-  return { ...f, properties: { ...f.properties, climb } }
+  const toAxis = (v: number) => toDegrees(v * SPAN)
+  return { ...f, properties: { ...f.properties, climb, ...(flights && { flights: flights.map(([a, b]) => [toAxis(a), toAxis(b)] as [number, number]) }) } }
 }
 
 /** 西、南、東、北の端（スパン）で四角形を作る */
@@ -192,11 +198,9 @@ function mainFloor3(): AreaFeature[] {
     b('room', '車庫', '', [7.5, 8.5, 8, 9.1]),
     b('room', 'ミュージアム', '', [7, 7, 8, 8.35]),
 
-    // 階段 7 と 8 は、途中の踊り場を挟んで 2 つに分かれている
-    stairs('3', [2.7, 3.1, 3, 3.4], 'north'),
-    stairs('3', [2.7, 3.5, 3, 3.8], 'north'),
-    stairs('3', [6.7, 3.1, 7, 3.4], 'north'),
-    stairs('3', [6.7, 3.5, 7, 3.8], 'north'),
+    // 階段 7 と 8 は、段の途中に踊り場がある
+    stairs('3', [2.7, 3.1, 3, 3.8], 'north', [[3.1, 3.4], [3.5, 3.8]]),
+    stairs('3', [6.7, 3.1, 7, 3.8], 'north', [[3.1, 3.4], [3.5, 3.8]]),
     stairs('3', [2.35, 6.4, 2.55, 6.5], 'east'),
     stairs('3', [6.35, 6.4, 6.55, 6.5], 'east'),
     stairs('3', [2.3, 3, 2.5, 3.15], 'east'),
@@ -344,15 +348,17 @@ export const stairTreads: FeatureCollection<LineString, { level: FloorId }> = {
     .flatMap((f) => {
       const [west, south, east, north] = boxOf(f)
       const alongEast = f.properties.climb === 'east'
-      const [from, to] = alongEast ? [west, east] : [south, north]
       const step = toDegrees(TREAD_DEPTH)
-      const count = Math.floor((to - from) / step)
-      // 余りを両端に分け、線が階段の中央に寄るようにする
-      const start = from + (to - from - count * step) / 2
-      return Array.from({ length: count + 1 }, (_, i) => {
-        const at = start + i * step
-        const coordinates = alongEast ? [[at, south], [at, north]] : [[west, at], [east, at]]
-        return { type: 'Feature' as const, properties: { level: f.properties.level }, geometry: { type: 'LineString' as const, coordinates } }
+      const flights = f.properties.flights ?? [alongEast ? [west, east] : [south, north]]
+      return flights.flatMap(([from, to]) => {
+        const count = Math.floor((to - from) / step)
+        // 余りを両端に分け、線が段のある部分の中央に寄るようにする
+        const start = from + (to - from - count * step) / 2
+        return Array.from({ length: count + 1 }, (_, i) => {
+          const at = start + i * step
+          const coordinates = alongEast ? [[at, south], [at, north]] : [[west, at], [east, at]]
+          return { type: 'Feature' as const, properties: { level: f.properties.level }, geometry: { type: 'LineString' as const, coordinates } }
+        })
       })
     }),
 }
