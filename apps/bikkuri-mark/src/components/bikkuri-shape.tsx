@@ -1,9 +1,7 @@
 import type { MarkKind } from '@shared/entity/mark/mark'
 import { cn } from '@app/lib/utils'
 
-/** ピンの SVG の幅と高さ（px）。下の丸の中心は、下端から `BIKKURI_DOT_FROM_BOTTOM` だけ上にある */
-export const BIKKURI_WIDTH = 28
-export const BIKKURI_HEIGHT = 72
+/** ピンの SVG の下端から、下の丸の中心までの高さ（px） */
 export const BIKKURI_DOT_FROM_BOTTOM = 14
 
 const colors = {

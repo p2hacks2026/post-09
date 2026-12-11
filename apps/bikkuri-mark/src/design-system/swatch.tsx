@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 /** 色の見本。ドキュメントのページの表で、色を見せるために使う */
-export function Chip({ color }: { color: string }) {
+function Chip({ color }: { color: string }) {
   return (
     <span
       aria-hidden="true"
