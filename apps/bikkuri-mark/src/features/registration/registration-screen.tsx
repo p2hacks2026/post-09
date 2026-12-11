@@ -6,6 +6,7 @@ import { apiClient } from '@app/api/client'
 import { BackButton } from '@app/components/back-button'
 import { BikkuriButton } from '@app/components/bikkuri-button'
 import { InlineMessage } from '@app/components/inline-message'
+import { Logo } from '@app/components/logo'
 import { StepIndicator } from '@app/components/step-indicator'
 import { Textarea } from '@app/components/textarea'
 import type { FloorId } from '@app/features/floor-map/floors'
@@ -23,7 +24,20 @@ const failureMessages = {
 /** 「！」を置いてから、コメントの画面に移るまでの時間（ms）。置いた位置を見せてから移る */
 const PLACE_DELAY = 800
 
-type Screen = 'area' | 'pin' | 'comment'
+/** コメントを書く画面と、種類を選ぶ画面は、コメントを書き始めたかどうかで切り替わる */
+type Step = 'area' | 'pin' | 'comment'
+type Screen = Step | 'type'
+
+/** 画面ごとの問いかけ。Figma のプロトタイプの文字の大きさ（px）に合わせる */
+const prompts = [
+  { screen: 'area', text: 'どの辺ですか？', size: 40 },
+  { screen: 'pin', text: 'ピンを指してください', size: 35 },
+  { screen: 'comment', text: 'どんなびっくり？', size: 40 },
+  { screen: 'type', text: 'どのタイプ？', size: 40 },
+] as const satisfies readonly { screen: Screen; text: string; size: number }[]
+
+/** 背景の橙の帯の、画面の下からの高さ（px）。ステップが進むと帯が上がる。種類を選ぶ画面では画面全体を覆う */
+const bandHeights = { area: 136, pin: 408, comment: 660, type: 980 } as const satisfies Record<Screen, number>
 
 type RegistrationScreenProps = {
   /** シールの ID。URL の `/register/<ID>` の `<ID>` */
@@ -35,7 +49,7 @@ type RegistrationScreenProps = {
  * エリア、ピン、コメントのステップごとに画面を切り替える
  */
 export function RegistrationScreen({ id }: RegistrationScreenProps) {
-  const [screen, setScreen] = useState<Screen>('area')
+  const [step, setStep] = useState<Step>('area')
   const height = useKeyboardSafeHeight()
   const buttonsRef = useRef<HTMLDivElement>(null)
 
@@ -53,13 +67,14 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
   const [area, setArea] = useState<[number, number] | null>(null)
   const [placed, setPlaced] = useState<[number, number] | null>(null)
   const [comment, setComment] = useState('')
+  const screen: Screen = step === 'comment' && comment !== '' ? 'type' : step
 
   // 「！」を置き直すたびに待ち直す。待つ間に戻ったり階を変えたりしたら、移らない
   useEffect(() => {
-    if (screen !== 'pin' || !placed) return
-    const timer = setTimeout(() => setScreen('comment'), PLACE_DELAY)
+    if (step !== 'pin' || !placed) return
+    const timer = setTimeout(() => setStep('comment'), PLACE_DELAY)
     return () => clearTimeout(timer)
-  }, [screen, placed])
+  }, [step, placed])
 
   // ステップは順に完了するので、前のステップが済んでいないときは後ろのステップを完了と数えない
   const completed = !area ? null : !placed ? 'エリア' : comment === '' ? 'ピン' : 'コメント'
@@ -67,7 +82,7 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
   const reselectArea = () => {
     setArea(null)
     setPlaced(null)
-    setScreen('area')
+    setStep('area')
   }
 
   const navigate = useNavigate()
@@ -98,17 +113,14 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
 
   return (
     // 画面の高さに収め、スクロールを出さない。地図が残りの高さを使う。高さはキーボードが開いても変えない
-    <main className="flex flex-col p-4" style={{ height }}>
-      <header className="relative flex min-h-11 items-center justify-center">
-        <BackButton onClick={reselectArea} inert={screen === 'area'} className={cn('absolute left-0', fade(screen !== 'area'))} />
-        <StepIndicator steps={steps} completed={completed} />
+    <main className="relative flex flex-col px-4 pb-9" style={{ height }}>
+      <Backdrop screen={screen} />
+      <header className="relative flex min-h-11 items-center justify-between pt-5">
+        <BackButton onClick={reselectArea} inert={step === 'area'} className={cn('-ml-1.5', fade(step !== 'area'))} />
+        <Logo />
       </header>
-      <Collapse open={screen !== 'comment'}>
-        <div className="grid pt-4 text-center text-lg">
-          <p className={cn('col-start-1 row-start-1', fade(screen === 'area'))}>どの辺ですか？</p>
-          <p className={cn('col-start-1 row-start-1', fade(screen === 'pin'))}>ピンを指してください</p>
-        </div>
-      </Collapse>
+      {/* 見た目では進み具合を問いかけで示すので、ステップの印は読み上げにだけ残す */}
+      <StepIndicator steps={steps} completed={completed} className="sr-only" />
       {/* 画面を切り替えても拡大した表示を保つため、地図は同じ位置に置いたままにする */}
       <PlacementMap
         floor={floor}
@@ -117,25 +129,28 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
         onFloorChange={setFloor}
         onAreaChange={(next) => {
           setArea(next)
-          setScreen('pin')
+          setStep('pin')
         }}
         onPlace={setPlaced}
         // 拡大したあとに階を変える使い方はないので、階のスライダーはエリアの画面にだけ出す
         showFloorSlider={screen === 'area'}
-        className="mt-4 h-auto min-h-0 flex-1"
+        className="mt-6 h-auto min-h-0 flex-1 rounded-2xl border-4 border-primary-soft"
       />
-      <Collapse open={screen === 'comment'}>
-        <div className="flex flex-col gap-4 pt-4 pb-1">
+      <Collapse open={step === 'comment'}>
+        <div className="pt-4 pb-1">
           <Textarea
             aria-label="コメント"
-            placeholder="詳細を教えてください"
+            placeholder="どんなびっくりか、つぶやこう"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
           />
+        </div>
+      </Collapse>
+      <Collapse open={screen === 'type'}>
+        <div ref={buttonsRef} className="flex flex-col pt-4 pb-1">
           {/* 失敗を伝えたときにボタンがずれないよう、メッセージの場所も先に取っておく */}
           <InlineMessage message={failure && failureMessages[failure]} />
-          {/* 入力を始めたときに地図が縮まないよう、ボタンの場所は先に取っておき、入力するまで見えなくする */}
-          <div ref={buttonsRef} className={cn('flex justify-center gap-4', fade(comment !== ''))}>
+          <div className="flex justify-center gap-[11px] rounded-2xl bg-surface p-1">
             {markKinds.map((kind) => (
               <BikkuriButton
                 key={kind}
@@ -147,7 +162,38 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
           </div>
         </div>
       </Collapse>
+      {/* 問いかけは画面ごとに重ねて置き、いまの画面のものだけを見せる */}
+      <div className="relative mt-4 grid h-7 place-items-center text-center font-display font-bold whitespace-nowrap text-white" style={{ lineHeight: '28px' }}>
+        {prompts.map((prompt) => (
+          <p key={prompt.screen} style={{ fontSize: prompt.size }} className={cn('col-start-1 row-start-1', fade(screen === prompt.screen))}>
+            {prompt.text}
+          </p>
+        ))}
+      </div>
     </main>
+  )
+}
+
+/**
+ * 背景。クリーム色の地に、橙の波形の帯が下から上がってくる。ステップが進むほど帯が高くなり、
+ * 種類を選ぶ画面では画面全体を橙が覆う。上の帯は、地図のカードの上端の後ろに少しだけ見える
+ */
+function Backdrop({ screen }: { screen: Screen }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <svg viewBox="0 0 530 118" className="absolute top-[86px] left-1/2 h-[118px] w-[530px] -translate-x-1/2 fill-primary">
+        <path d="M0 18.0153C0 18.0153 79.9478 36.0305 132.5 36.0305C185.052 36.0305 213.256 25.0507 265 18.0153C316.744 10.9799 344.948 0 397.5 0C450.052 0 530 18.0153 530 18.0153L530 118L0 118L0 18.0153Z" />
+      </svg>
+      <div
+        className="absolute inset-x-0 bottom-0 flex flex-col transition-[height] duration-300 ease-out motion-reduce:transition-none"
+        style={{ height: bandHeights[screen] }}
+      >
+        <svg viewBox="0 0 530 113" className="h-[113px] w-[530px] shrink-0 self-center fill-primary-soft">
+          <path d="M0 66.4503C0 66.4503 79.9478 0 132.5 0C185.052 0 344.948 112.013 397.5 112.013C450.052 112.013 530 66.4503 530 66.4503V113H0Z" />
+        </svg>
+        <div className="-mt-px min-h-0 flex-1 bg-linear-to-b from-primary-soft to-primary" />
+      </div>
+    </div>
   )
 }
 

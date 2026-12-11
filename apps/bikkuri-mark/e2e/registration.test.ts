@@ -40,7 +40,12 @@ test("ステップごとに画面が切り替わり、びっくりボタンを�
   await expect(comment(page)).toBeVisible();
   await expect(page.getByText("ピンを指してください")).toBeHidden();
   await expect(page.getByRole("group", { name: "階" })).toBeHidden();
+  // コメントを書く画面と、種類を選ぶ画面は分かれていて、書き始めると種類を選ぶ画面に移る
+  await expect(page.getByText("どんなびっくり？")).toBeVisible();
+  await expect(kindButton(page)).toBeHidden();
   await comment(page).fill(`ホワイトボードの横に油性ペン ${id}`);
+  await expect(page.getByText("どのタイプ？")).toBeVisible();
+  await expect(page.getByText("どんなびっくり？")).toBeHidden();
   await expect(steps(page, 3)).toBeVisible();
   await page.getByRole("button", { name: "危ないよ" }).click();
   await expect(page).toHaveURL(`/?mark=${id}`);
