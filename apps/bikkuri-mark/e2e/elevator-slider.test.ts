@@ -1,14 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // 階を選んでから、扉の開閉とかごの移動が起きた順を記録する。時間の長さは確かめない（Figma と見比べる）
+// e2e は DOM の型を読まない設定で型検査されるので、document と MutationObserver は html 要素からたどる
 async function recordMovement(page: Page) {
-  return page.evaluate(
-    () =>
+  return page.locator("html").evaluate(
+    (html) =>
       new Promise<string[]>((resolve) => {
-        const root = document.querySelector<HTMLElement>('[role="group"][aria-label="階"]');
+        const root = html.ownerDocument.querySelector('[role="group"][aria-label="階"]');
         if (!root) throw new Error("階のスライダーがない");
         const seen: string[] = [];
-        new MutationObserver(() => seen.push(`${root.dataset.door},${root.dataset.carFloor}`)).observe(root, {
+        new html.ownerDocument.defaultView.MutationObserver(() => seen.push(`${root.dataset.door},${root.dataset.carFloor}`)).observe(root, {
           attributes: true,
           attributeFilter: ["data-door", "data-car-floor"],
         });
