@@ -58,7 +58,6 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
   const moving = useRef(false)
   const [showArea, setShowArea] = useState(false)
   const colors = useMemo(() => themeColors(), [])
-  const fadeMs = useMemo(() => durationMs('fade'), [])
 
   // 状態を外で持つので、階と拡大の範囲が変わったら、地図をそれに合わせて動かす
   useEffect(() => {
@@ -106,7 +105,7 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
           paint={{
             'fill-color': colors.primary,
             'fill-opacity': showArea ? AREA_OPACITY : 0,
-            'fill-opacity-transition': { duration: fadeMs, delay: 0 },
+            'fill-opacity-transition': { duration: durationMs('fade'), delay: 0 },
           }}
         />
       </Source>

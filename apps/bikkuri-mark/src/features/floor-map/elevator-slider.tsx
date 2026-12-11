@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { durationMs } from '@app/lib/duration'
 import { cn } from '@app/lib/utils'
 
@@ -31,9 +31,6 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
   // かごがいる階と扉の状態。選んだ階（value）に着くまでの間は、value と違う
   const [carFloor, setCarFloor] = useState(value)
   const [door, setDoor] = useState<'open' | 'closed'>('open')
-  // 扉が開閉する時間、かごが階の間を動く時間、つまみが消えて現れる時間
-  const { doorMs, moveMs, fadeMs } = useMemo(() => ({ doorMs: durationMs('interaction'), moveMs: durationMs('move'), fadeMs: durationMs('fade') }), [])
-
   // 選んだ階が変わったその描画で、扉と、動きを減らす設定でのかごの位置を決める。
   // effect の本体で setState を呼ぶと、react-hooks/set-state-in-effect に触れ、タイマーに移すと描画がまとまって途中の状態が消える
   const [seenValue, setSeenValue] = useState(value)
@@ -55,6 +52,9 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
       carRef.current = value
       setCarFloor(value)
     }
+    // タイマーの時間は、描画のときでなく、ここで読む。CSS の読み込みより先に描画されると、変数が空で読めない
+    const doorMs = durationMs('interaction')
+    const moveMs = durationMs('move')
     // 扉を開けるタイマーは、かごが着いてから作る。最初から作ると、遅い環境で 2 つのタイマーが続けて動き、
     // 1 回の描画にまとまって、途中の状態（閉まったまま着いた）が画面に出ない
     let open: ReturnType<typeof setTimeout> | undefined
@@ -66,7 +66,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
       clearTimeout(move)
       clearTimeout(open)
     }
-  }, [value, reduceMotion, doorMs, moveMs])
+  }, [value, reduceMotion])
 
   // 下からの位置（px）。棟の境目にはすき間がある
   const stops = groups.flatMap((floors, g) =>
@@ -150,8 +150,8 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
                   opacity: active ? 1 : 0,
                   // 消えるのを待ってから現れる
                   transition: active
-                    ? `opacity ${fadeMs}ms ${fadeMs}ms, bottom ${moveMs}ms ease-out`
-                    : `opacity ${fadeMs}ms, bottom 0ms ${fadeMs}ms`,
+                    ? 'opacity var(--duration-fade) var(--duration-fade), bottom var(--duration-move) ease-out'
+                    : 'opacity var(--duration-fade), bottom 0ms var(--duration-fade)',
                 }}
               >
                 {/* かごの中の階の名前。扉が閉まると扉に隠れる */}
@@ -164,7 +164,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
                     className="absolute top-0 h-full w-[19px] bg-primary transition-transform ease-out motion-reduce:transition-none"
                     style={{
                       [side]: 0,
-                      transitionDuration: `${doorMs}ms`,
+                      transitionDuration: 'var(--duration-interaction)',
                       transform: door === 'open' ? `translateX(${side === 'left' ? -DOOR_TRAVEL : DOOR_TRAVEL}px)` : 'none',
                     }}
                   />
