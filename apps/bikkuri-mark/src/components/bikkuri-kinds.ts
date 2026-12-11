@@ -5,3 +5,9 @@ export const bikkuriKinds = {
   abunai: '危ないよ',
   kaiketsu: 'かいけつして',
 } as const satisfies Record<MarkKind, string>
+
+/** 種類ごとの「！」の塗り（Tailwind のクラス）。コンポーネントのファイルに置くと、react-refresh のルールに触れる */
+export const bikkuriMarkFills = {
+  abunai: 'fill-kind-abunai',
+  kaiketsu: 'fill-kind-kaiketsu',
+} as const satisfies Record<MarkKind, string>

@@ -5,7 +5,7 @@ import * as BikkuriButtonStories from './bikkuri-button.stories'
 
 # BikkuriButton
 
-びっくりボタンは、どんなびっくりだったかを、種類を選んで確定するコンポーネントです。1 つのボタンが 1 つの種類を表します。今はワイヤーフレームで、種類ごとの「！」の形と色は決まっていません。
+びっくりボタンは、どんなびっくりだったかを、種類を選んで確定するコンポーネントです。1 つのボタンが 1 つの種類を表します。
 
 <Canvas of={BikkuriButtonStories.All} />
 
@@ -22,13 +22,13 @@ import * as BikkuriButtonStories from './bikkuri-button.stories'
 | abunai | 危ないよ |
 | kaiketsu | かいけつして |
 
-3 つ目の種類と、種類ごとの「！」の形は決まっていません。今はどの種類も同じ「！」を表示し、下に出す種類の名前で見分けます。
+種類ごとに、「！」の色が変わります（[色](?path=/docs/基本デザイン-色--docs)）。種類の名前は「！」の下に出します。
 
 ## 状態
 
 | 状態 | 表示 |
 |---|---|
-| 通常 | 枠線の中に「！」と種類の名前を表示する |
+| 通常 | 種類の色の「！」のシールと、その下に種類の名前を表示する |
 | ホバー | 背景を `--surface-hover` にする |
 | 押している間 | 背景を `--surface-hover` にする。ホバーのないスマートフォンでも、押したことが分かるようにする |
 | フォーカス | キーボードで選んだときに、フォーカスリングを表示する（`:focus-visible`） |
@@ -36,14 +36,20 @@ import * as BikkuriButtonStories from './bikkuri-button.stories'
 
 ## アクセシビリティ
 
-## チェックリスト
+- 読み上げの名前は、種類の名前（「危ないよ」など）。「！」のシールは飾りで、読み上げない。
 
 ## 実装
 
-- 種類は `variant` で指定する。種類は `shared/entity/mark/mark.ts` の `markKinds`、名前は `bikkuri-kinds.ts` で定義し、[BikkuriMarker](?path=/docs/ui-bikkurimarker--docs) と共通で使う。種類の名前は「！」の下に表示し、読み上げの名前にもなる。
+- 種類は `variant` で指定する。種類は `shared/entity/mark/mark.ts` の `markKinds`、名前は `bikkuri-kinds.ts` で定義し、[BikkuriMarker](?path=/docs/ui-bikkurimarker--docs) と共通で使う。
+- 「！」の形は `BikkuriShape`（`sticker`）で描く。
 - `type` の既定は `button`。
 - 押すと `onClick` を呼ぶ。`onClick` には種類を渡さないので、どの種類が選ばれたかは、ボタンを置いた画面が判断する。
 
 ### 寸法と色
+
+| 項目 | 値 |
+|---|---|
+| ボタン | 112px 四方 |
+| 「！」のシール | 36 × 80px。白い縁を付ける |
 
 <Controls of={BikkuriButtonStories.Default} />

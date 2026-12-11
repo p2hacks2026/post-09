@@ -14,7 +14,7 @@ import { researchFloorR } from './plans/research-r'
 export { floorIds, type FloorId }
 export { toLngLat, toMeters } from './plan-shapes'
 
-// 研究棟を 6 階・7 階と呼ぶ人は少ないので、表示では研究棟に R を付ける
+// 研究棟の階は、1 階が R6、2 階が R7、3 階が RF と表示する。R6 と R7 は研究棟の部屋番号に、RF はエレベーターの案内に合わせた
 export const floorLabels: Record<FloorId, string> = {
   '1': '1',
   '2': '2',

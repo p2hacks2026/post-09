@@ -14,11 +14,11 @@ type ErrorScreenProps = Omit<ComponentProps<'main'>, 'children' | 'title'> & {
 export function ErrorScreen({ title, description, action, className, ...props }: ErrorScreenProps) {
   return (
     <main className={cn('flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center', className)} {...props}>
-      <p aria-hidden="true" className="text-6xl font-bold">
+      <p aria-hidden="true" className="text-display font-bold">
         ！
       </p>
-      <h1 className="text-xl font-bold">{title}</h1>
-      <p className="text-sm">{description}</p>
+      <h1 className="text-title font-bold">{title}</h1>
+      <p className="text-body-s">{description}</p>
       {/* リンクはルーターの Link を使うので、要素は使う側が作り、見た目だけをここで付ける */}
       <div
         className={cn(

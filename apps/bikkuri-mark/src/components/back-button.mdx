@@ -9,11 +9,17 @@ import * as BackButtonStories from './back-button.stories'
 
 <Canvas of={BackButtonStories.All} />
 
+## 用途
+
+- 1 つ前のステップや画面に戻るときに使う。
+- 登録画面では、ヘッダーの左に置く（[ステップ形式の入力](?path=/docs/デザインパターン-ステップ形式の入力--docs)）。
+
 ## 状態
 
 | 状態 | 表示 |
 |---|---|
-| 通常 | 左に曲がる矢印のアイコン |
+| 通常 | 左に曲がる矢印のアイコンと「BACK」。どちらも `--primary` から `--primary-strong` への縦のグラデーション |
+| 橙の背景の上 | アイコンと「BACK」を白にする（`light`） |
 | ホバー | 背景を `--surface-hover` にする |
 | 押している間 | 背景を `--surface-hover` にする。ホバーのないスマートフォンでも、押したことが分かるようにする |
 | フォーカス | キーボードで選んだときに、フォーカスリングを表示する（`:focus-visible`） |
@@ -22,7 +28,7 @@ import * as BackButtonStories from './back-button.stories'
 ## アクセシビリティ
 
 - アクセシブルネームは既定で「戻る」。`aria-label` を渡すと置き換わる。
-- 押せる範囲は 44px 四方。
+- 押せる範囲は高さ 44px。「BACK」の文字は読み上げない。
 
 ## 実装
 
@@ -33,6 +39,6 @@ import * as BackButtonStories from './back-button.stories'
 
 | 項目 | 値 |
 |---|---|
-| アイコン | 24px、線の太さ 2px、`--foreground` |
+| アイコン | 20px、線の太さ 1.83px |
 
 <Controls of={BackButtonStories.Default} />

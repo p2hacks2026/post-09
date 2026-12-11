@@ -2,16 +2,17 @@ import { Layer, Marker, Source, type MapRef } from '@vis.gl/react-maplibre'
 import type { Feature, FeatureCollection, Polygon } from 'geojson'
 import type { MapLayerMouseEvent } from 'maplibre-gl'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { BIKKURI_DOT_FROM_BOTTOM } from '@app/components/bikkuri-shape'
+import { durationMs } from '@app/lib/duration'
 import { FloorMap } from './floor-map'
 import { floorPadding } from './floor-padding'
-import { FloorPin, STICKER_SIZE } from './floor-pin'
+import { FloorPin } from './floor-pin'
 import { themeColors } from './theme-colors'
 import { floorBounds, toLngLat, toMeters, type FloorId } from './floors'
 
 /** 1 回目のタップで示す範囲の半径（m）。この丸が収まるまで拡大する */
 const AREA_RADIUS = 10
 const AREA_OPACITY = 0.35
-const FADE_MS = 200
 
 const emptyArea: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
@@ -63,8 +64,8 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
     const map = mapRef.current
     if (!map) return
     moving.current = true
-    if (area) map.fitBounds(areaBounds(area), { padding: 48, duration: 400 })
-    else map.fitBounds(floorBounds(floor), { padding: floorPadding(showFloorSlider), duration: 300 })
+    if (area) map.fitBounds(areaBounds(area), { padding: 48, duration: durationMs('move') })
+    else map.fitBounds(floorBounds(floor), { padding: floorPadding(showFloorSlider), duration: durationMs('expand') })
   }, [floor, area, showFloorSlider])
 
   const tap = (e: MapLayerMouseEvent) => {
@@ -102,9 +103,9 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
           id="placement-area-fill"
           type="fill"
           paint={{
-            'fill-color': colors.muted,
+            'fill-color': colors.primary,
             'fill-opacity': showArea ? AREA_OPACITY : 0,
-            'fill-opacity-transition': { duration: FADE_MS, delay: 0 },
+            'fill-opacity-transition': { duration: durationMs('fade'), delay: 0 },
           }}
         />
       </Source>
@@ -113,8 +114,8 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
           longitude={placed[0]}
           latitude={placed[1]}
           anchor="bottom"
-          // シールの丸の半径だけ下げ、丸の中心を座標に合わせる
-          offset={[0, STICKER_SIZE / 2]}
+          // 下の丸の中心を座標に合わせる
+          offset={[0, BIKKURI_DOT_FROM_BOTTOM]}
         >
           <FloorPin label="置いたびっくり" />
         </Marker>

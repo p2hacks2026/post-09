@@ -1,0 +1,32 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Text } from "../swatch";
+
+<Meta title="基本デザイン/文字" />
+
+# 文字
+
+フォントは Zen Maru Gothic（`font-sans`）です。ウェイトは Regular、Medium、Bold の 3 種類です。
+
+## テキストスタイル
+
+文字の大きさと行の高さは、`theme.css` の `--text-*` で決めています。クラスは、トークンの名前（`text-label` など）で指定します。
+
+| トークン | 見本 | 大きさ・ウェイト | 行の高さ | 用途 |
+|---|---|---|---|---|
+| `text-display` | <Text token="display" weight={700}>！</Text> | 60px、Bold | 1 | ErrorScreen の「！」 |
+| `text-heading` | <Text token="heading" weight={700}>どの辺ですか？</Text> | 40px、Bold | 28px | 登録画面の見出し |
+| `text-heading-s` | <Text token="heading-s" weight={700}>ピンを指してください</Text> | 35px、Bold | 28px | 登録画面のピンの画面の見出し |
+| `text-title` | <Text token="title" weight={700}>ページが見つかりません</Text> | 20px、Bold | 28px | ErrorScreen の題 |
+| `text-logo` | <Text token="logo" weight={700}>MARK</Text> | 20px、Bold | 1 | Logo |
+| `text-body-l` | <Text token="body-l" weight={400}>ホワイトボードペンがカスカスで</Text> | 16px、Regular | 24px | Textarea の入力 |
+| `text-body-s` | <Text token="body-s" weight={400}>油性ペンが置きっぱなしで</Text> | 14px、Regular | 20px | マーカーの吹き出し、InlineMessage、DeliveredToast、ErrorScreen の説明 |
+| `text-label` | <Text token="label" weight={700}>BACK　危ないよ</Text> | 14px、Bold | 16px | BackButton、BikkuriButton、BikkuriFilterButton、ElevatorSlider の階の名前 |
+| `text-caption` | <Text token="caption" weight={500}>24 / 140</Text> | 12px、Medium（BikkuriMarker の吹き出しの見出しと InlineMessage のアイコンは Bold） | 16px | Textarea の字数、BikkuriMarker の吹き出しの見出し、InlineMessage のアイコン |
+
+## 選び方
+
+- 本文は `text-body-l` を基本にします。吹き出し、通知、説明など、面積が限られる場所では `text-body-s` にします。
+- 入力欄の文字は `text-body-l` にします。16px 未満にすると、iOS ではフォーカス時に画面が拡大されます。
+- ボタン、チップ、階の名前など、操作の対象の名前は `text-label` にします。
+- 字数やアイコンの中の数字など、補助的な情報は `text-caption` にします。
+- 表にない大きさが必要なときは、`theme.css` にトークンを足します。Tailwind の `text-sm` などは使えません。

@@ -39,7 +39,7 @@ API の仕様は Markdown の文書に書かず、ルートの定義だけで決
 |---|---|
 | ID | `/mark/<ID>` に含まれる ID |
 | 階 | シールを貼った階 |
-| 位置 | 図面上の位置（[PlacementMap](../../src/features/floor-map/placement-map.mdx)） |
+| 位置 | 地図上の位置（[PlacementMap](../../src/features/floor-map/placement-map.mdx)） |
 | びっくりの種類 | [BikkuriButton](../../src/components/bikkuri-button.mdx) で選べる種類のいずれか |
 | コメント | びっくりの内容を説明する文 |
 

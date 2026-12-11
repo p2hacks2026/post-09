@@ -3,12 +3,15 @@ export function themeColors() {
   const style = getComputedStyle(document.documentElement)
   const read = (name: string) => style.getPropertyValue(name).trim()
   return {
-    background: read('--background'),
+    // 地図の下地。白
+    background: read('--surface'),
     foreground: read('--foreground'),
     muted: read('--muted-foreground'),
+    primary: read('--primary'),
     mapFloor: read('--map-floor'),
     mapRoom: read('--map-room'),
     mapLine: read('--map-line'),
+    mapLineWidth: Number(read('--map-line-width')),
     mapLabel: read('--map-label'),
     mapElevator: read('--map-elevator'),
   }

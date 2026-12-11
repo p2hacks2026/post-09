@@ -9,7 +9,7 @@ const meta = {
   // 説明ページは bikkuri-filter-button.mdx に書くので、自動の説明ページは作らない
   tags: ['!autodocs'],
   component: BikkuriFilterButton,
-  args: { variant: 'abunai', pressed: true, onClick: fn() },
+  args: { variant: 'abunai', pressed: true, count: 2, onClick: fn() },
   argTypes: {
     variant: { control: 'select', options: variants },
   },

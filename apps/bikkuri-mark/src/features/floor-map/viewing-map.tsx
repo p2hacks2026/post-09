@@ -1,6 +1,7 @@
 import { Marker, type MapRef } from '@vis.gl/react-maplibre'
 import { useEffect, useRef } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
+import { durationMs } from '@app/lib/duration'
 import { BikkuriMarker } from './bikkuri-marker'
 import { FloorMap } from './floor-map'
 import { floorPadding, SLIDER_SPACE } from './floor-padding'
@@ -55,7 +56,7 @@ function fitInside(map: MapRef | null, marker: HTMLElement | null) {
   }
   const dx = overflow(box.left, box.right, frame.left, frame.right - SLIDER_SPACE)
   const dy = overflow(box.top, box.bottom, frame.top, frame.bottom)
-  if (dx !== 0 || dy !== 0) map.panBy([dx, dy], { duration: 300 })
+  if (dx !== 0 || dy !== 0) map.panBy([dx, dy], { duration: durationMs('expand') })
 }
 
 /** 地図に表示する、登録されたびっくり */
@@ -93,7 +94,7 @@ export function ViewingMap({ floor, marks, openId, onFloorChange, onOpenChange, 
   const building = buildingOf(floor)
 
   useEffect(() => {
-    mapRef.current?.fitBounds(buildingBounds(building), { padding, duration: 300 })
+    mapRef.current?.fitBounds(buildingBounds(building), { padding, duration: durationMs('expand') })
   }, [building])
 
   // 初期表示で開いているときは、地図の初期化が終わる前に測っても位置が定まっていないので、onLoad でも収める
