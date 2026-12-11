@@ -1,10 +1,16 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@app/lib/utils'
 
 const STOP_HEIGHT = 44
 /** 棟の境目のすき間（px）。間に横線を引く */
 const GAP = 16
 const FADE_MS = 150
+/** 扉が開閉する時間（ms）。Figma のプロトタイプの値 */
+const DOOR_MS = 50
+/** かごが階の間を動く時間（ms）。Figma のプロトタイプの値 */
+const MOVE_MS = 400
+/** かごが閉じているとき、左右の扉を外へ動かして開ける距離（px）。開くと、扉の端がかごの外に隠れる */
+const DOOR_TRAVEL = 11
 
 type ElevatorSliderProps<T extends string> = {
   /** 棟ごとの階。棟も階も下から順に並べる。エレベーターは棟ごとに分かれている */
@@ -20,11 +26,40 @@ type ElevatorSliderProps<T extends string> = {
 
 /**
  * エレベーターの形のつまみで階を選ぶ縦のスライダー。いま何階を表示しているかを示す。
+ * 階を選ぶと、かごの扉が閉まり、閉まったまま行き先の階へ動き、着いたら開く。
  * 棟をまたぐときは、つまみがいったん消えてから行き先の棟に現れ、乗り換えたことを示す
  */
 export function ElevatorSlider<T extends string>({ groups, labels, value, onChange, className }: ElevatorSliderProps<T>) {
   const trackRef = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
+  // かごがいる階と扉の状態。選んだ階（value）に着くまでの間は、value と違う
+  const [carFloor, setCarFloor] = useState(value)
+  const [door, setDoor] = useState<'open' | 'closed'>('open')
+
+  // 動いている途中でも、いまのかごの位置から行き先を変える。すでにその階にいるときは動かさず、扉だけ開ける
+  const carRef = useRef(value)
+  useEffect(() => {
+    const arrive = () => {
+      carRef.current = value
+      setCarFloor(value)
+    }
+    if (value === carRef.current) {
+      setDoor('open')
+      return
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      arrive()
+      setDoor('open')
+      return
+    }
+    setDoor('closed')
+    const move = setTimeout(arrive, DOOR_MS)
+    const open = setTimeout(() => setDoor('open'), DOOR_MS + MOVE_MS)
+    return () => {
+      clearTimeout(move)
+      clearTimeout(open)
+    }
+  }, [value])
 
   // 下からの位置（px）。棟の境目にはすき間がある
   const stops = groups.flatMap((floors, g) =>
@@ -34,7 +69,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
     }),
   )
   const height = stops.length * STOP_HEIGHT + (groups.length - 1) * GAP
-  const current = stops.find((s) => s.floor === value)
+  const current = stops.find((s) => s.floor === carFloor)
 
   // ドラッグしている間、指の高さに一番近い階を選ぶ
   const selectAt = (clientY: number) => {
@@ -48,7 +83,7 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
   }
 
   return (
-    <div role="group" aria-label="階" className={cn('flex touch-none select-none gap-2', className)}>
+    <div role="group" aria-label="階" data-door={door} data-car-floor={carFloor} className={cn('flex touch-none select-none gap-2', className)}>
       <div
         ref={trackRef}
         className="relative w-12"
@@ -85,20 +120,32 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
                 className="absolute inset-x-0 border-x-2 border-line"
                 style={{ bottom: first.bottom, height: last.bottom + STOP_HEIGHT - first.bottom }}
               />
-              {/* エレベーターのかご */}
+              {/* エレベーターのかご。白い箱に、橙の扉が左右から閉まる */}
               <div
                 aria-hidden="true"
-                className="absolute inset-x-1 flex justify-center border-2 border-foreground bg-background"
+                className="absolute inset-x-[5px] overflow-hidden rounded-[3px] bg-surface shadow-[0_2px_3px_rgba(0,0,0,0.22)]"
                 style={{
-                  height: STOP_HEIGHT - 8,
-                  bottom: knobBottom + 4,
+                  height: STOP_HEIGHT - 4,
+                  bottom: knobBottom + 2,
                   opacity: active ? 1 : 0,
                   // 消えるのを待ってから現れる
                   transition: active
-                    ? `opacity ${FADE_MS}ms ${FADE_MS}ms, bottom 200ms`
+                    ? `opacity ${FADE_MS}ms ${FADE_MS}ms, bottom ${MOVE_MS}ms ease-out`
                     : `opacity ${FADE_MS}ms, bottom 0ms ${FADE_MS}ms`,
                 }}
-              />
+              >
+                {(['left', 'right'] as const).map((side) => (
+                  <span
+                    key={side}
+                    className="absolute top-0 h-full w-[19px] bg-primary transition-transform ease-out motion-reduce:transition-none"
+                    style={{
+                      [side]: 0,
+                      transitionDuration: `${DOOR_MS}ms`,
+                      transform: door === 'open' ? `translateX(${side === 'left' ? -DOOR_TRAVEL : DOOR_TRAVEL}px)` : 'none',
+                    }}
+                  />
+                ))}
+              </div>
             </div>
           )
         })}
@@ -126,6 +173,8 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
               'absolute inset-x-0 z-10 flex items-center justify-center text-sm',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               stop.floor === value ? 'font-bold text-foreground' : 'text-muted-foreground hover:text-foreground',
+              // 扉が閉まっている間は、かごの中の階の名前が扉に隠れる
+              stop.floor === carFloor && door === 'closed' && 'opacity-0',
             )}
             style={{ height: STOP_HEIGHT, bottom: stop.bottom }}
           >
