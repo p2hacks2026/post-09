@@ -17,6 +17,13 @@ const steps = (page: Page, completed: number) =>
 const map = (page: Page) => page.getByRole("region", { name: "Map" });
 const comment = (page: Page) => page.getByRole("textbox", { name: "コメント" });
 
+// 開始の画面のボタンを押して、エリアの画面まで進める
+async function openAreaScreen(page: Page) {
+  await page.goto(registerURL);
+  await page.getByRole("button", { name: "登録をはじめる" }).click();
+  await expect(page.getByText("大体の場所をタップすると、ズームします")).toBeVisible();
+}
+
 // 拡大の動きの途中のタップは受け付けないので、「！」が置かれるまでタップし直す
 async function selectAreaAndPlace(page: Page) {
   await map(page).click();
@@ -27,8 +34,21 @@ async function selectAreaAndPlace(page: Page) {
   }).toPass();
 }
 
-test("ステップごとに画面が切り替わり、びっくりボタンを押すと閲覧画面に遷移する", async ({ page }) => {
+test("開くと開始の画面を表示し、「登録をはじめる」を押すとエリアの画面に移る", async ({ page }) => {
   await page.goto(registerURL);
+  await expect(page.getByRole("heading", { level: 1, name: "びっくりを登録しよう！" })).toBeVisible();
+  await expect(page.getByText("シールを貼った場所と、気づいたことを教えてください")).toBeVisible();
+  await expect(map(page)).toBeHidden();
+  await page.getByRole("button", { name: "登録をはじめる" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "登録モード" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "びっくりを登録しよう！" })).toBeHidden();
+  await expect(map(page)).toBeVisible();
+  await expect(steps(page, 0)).toBeAttached();
+  await expect(page).toHaveURL(registerURL);
+});
+
+test("ステップごとに画面が切り替わり、びっくりボタンを押すと閲覧画面に遷移する", async ({ page }) => {
+  await openAreaScreen(page);
   await expect(page.getByText("大体の場所をタップすると、ズームします")).toBeVisible();
   await map(page).click();
   await expect(page.getByText("タッチでピンを指します")).toBeVisible();
@@ -61,7 +81,7 @@ test("ステップごとに画面が切り替わり、びっくりボタンを�
 });
 
 test("戻ると、エリアと「！」を消してエリアの画面に戻り、コメントは残す", async ({ page }) => {
-  await page.goto(registerURL);
+  await openAreaScreen(page);
   await selectAreaAndPlace(page);
   await comment(page).fill("油性ペン");
   await page.getByRole("button", { name: "戻る" }).click();
@@ -73,7 +93,7 @@ test("戻ると、エリアと「！」を消してエリアの画面に戻り�
 });
 
 test("ピンの画面では、階のスライダーを出さない", async ({ page }) => {
-  await page.goto(registerURL);
+  await openAreaScreen(page);
   await expect(page.getByRole("group", { name: "階" })).toBeVisible();
   await map(page).click();
   await expect(page.getByText("タッチでピンを指します")).toBeVisible();
@@ -83,7 +103,7 @@ test("ピンの画面では、階のスライダーを出さない", async ({ pa
 // ソフトウェアキーボードが開くとレイアウトごと縮めるブラウザ（Android の Firefox など）を、表示領域の高さを縮めて再現する
 test("キーボードが開くと、地図を縮めずに画面全体を押し上げて、びっくりボタンを見せる", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(registerURL);
+  await openAreaScreen(page);
   await selectAreaAndPlace(page);
   await comment(page).fill("油性ペン");
   // コメントの欄が広がる動きの間は地図の高さが変わるので、止まってから測る
@@ -105,7 +125,7 @@ test("ID が形式に合わないと、/errors/invalid-mark-id に移る", async
 });
 
 async function fillUntilComment(page: Page) {
-  await page.goto(registerURL);
+  await openAreaScreen(page);
   await selectAreaAndPlace(page);
   await comment(page).fill("油性ペン");
 }

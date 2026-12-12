@@ -1,53 +1,31 @@
-import type { ComponentProps, ReactNode } from 'react'
-import type { MarkKind } from '@shared/entity/mark/mark'
+import type { ComponentProps } from 'react'
+import { SURFACE_DROP } from '@app/lib/motion'
 import { cn } from '@app/lib/utils'
-import { Bikkuri } from './bikkuri'
+import { CharacterMessage, type CharacterMessageProps } from './character-message'
 import { Logo } from './logo'
 
-type ErrorScreenProps = Omit<ComponentProps<'main'>, 'children' | 'title'> & {
-  /** 出す「！」。種類の意味は持たせず、顔で気持ちを伝える */
-  character: MarkKind
-  /** 何が起きたか */
-  title: string
-  /** 見出しの補足。語の途中で折り返さないよう、折り返してよい所で分けて渡す */
-  description: readonly string[]
-  /** 次の操作のリンク。ボタンの形にする */
-  action: ReactNode
-}
+/** 橙の面の上端が、画面の下端に来るまでの距離 */
+const DROP = 'translate-y-[50dvh]'
+
+type ErrorScreenProps = Omit<ComponentProps<'main'>, 'children' | 'title'> & CharacterMessageProps
 
 /** 画面全体を使って、続けられないエラーを伝える。登録画面と同じ橙の面の上に、顔の付いた「！」を立たせる */
-export function ErrorScreen({ character, title, description, action, className, ...props }: ErrorScreenProps) {
+export function ErrorScreen({ character, title, description, action, leaving = false, className, ...props }: ErrorScreenProps) {
   return (
-    <main className={cn('relative isolate flex min-h-dvh flex-col overflow-hidden px-4 text-center', className)} {...props}>
-      {/* 登録画面のピンの画面の背景と同じ楕円 */}
-      <div aria-hidden="true" className="pointer-events-none absolute top-1/2 -bottom-[142px] left-1/2 -z-10 w-[1040px] -translate-x-1/2 rounded-[50%] bg-primary-deep" />
-      {/* 「！」の足元が、橙の面の上端に来る高さ */}
-      <div className="flex h-[50dvh] shrink-0 flex-col items-center justify-between">
-        <div className="flex h-[58px] shrink-0 items-center self-end pt-3">
-          <Logo />
-        </div>
-        <Bikkuri kind={character} size="min(200px, 28dvh)" />
+    <main className={cn('relative isolate min-h-dvh overflow-hidden', className)} {...props}>
+      {/* 登録画面の開始の画面の背景と同じ楕円 */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute top-1/2 -bottom-[142px] left-1/2 -z-10 w-[1040px] -translate-x-1/2 rounded-[50%] bg-primary-deep transition-transform motion-reduce:transition-none',
+          SURFACE_DROP,
+          leaving && DROP,
+        )}
+      />
+      <div className="absolute top-0 right-4 flex h-[58px] items-center pt-3">
+        <Logo />
       </div>
-      <div className="flex flex-col items-center pt-10 pb-8 font-bold text-white">
-        <h1 className="text-title text-balance">{title}</h1>
-        <p className="mt-2 text-lead">
-          {description.map((phrase) => (
-            <span key={phrase} className="inline-block">
-              {phrase}
-            </span>
-          ))}
-        </p>
-        {/* リンクはルーターの Link を使うので、要素は使う側が作り、見た目だけをここで付ける */}
-        <div
-          className={cn(
-            'mt-8 *:flex *:h-14 *:items-center *:rounded-full *:bg-surface *:px-8 *:text-body-l *:text-foreground *:shadow-overlay',
-            '*:transition-transform *:duration-(--duration-interaction) *:active:translate-y-0.5 *:motion-reduce:transition-none',
-            '*:hover:bg-surface-hover *:active:bg-surface-hover *:focus-visible:outline-2 *:focus-visible:outline-offset-2 *:focus-visible:outline-ring',
-          )}
-        >
-          {action}
-        </div>
-      </div>
+      <CharacterMessage character={character} title={title} description={description} action={action} leaving={leaving} dropClassName={DROP} />
     </main>
   )
 }

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode }
 import type { MarkKind } from '@shared/entity/mark/mark'
 import { cn } from '@app/lib/utils'
 
-// 形、顔、めくれた部分の色は、Figma の「ブラッシュアップ案 v7」の「登録 5」にある BikkuriSticker から取った。
+// 形、顔、種類ごとのめくれた部分の色は、Figma の「ブラッシュアップ案 v7」の「登録 5」にある BikkuriSticker から取った。
 // 座標は、棒の左上を原点とし、全体の高さを 113 とする
 const HEIGHT = 113
 const BAR = { width: 35.8957, height: 81.7745, radius: 3.9 }
@@ -106,7 +106,8 @@ const unselected: Look = {
   soft: 'bg-surface',
   fill: 'fill-primary',
   softFill: 'fill-surface',
-  fold: 'white',
+  // Figma では白だが、白い背景の上で丸が欠けて見えるので、ほかの種類と同じく淡い色にする
+  fold: '#FFDD8E',
   face: null,
 }
 

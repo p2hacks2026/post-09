@@ -19,7 +19,17 @@ import * as ErrorScreenStories from './error-screen.stories'
 
 - 上半分は白い地にロゴを置き、下半分は登録画面の背景と同じ橙の面（`--primary-deep`）にする。
 - 橙の面の頂上に、顔の付いた「！」（[Bikkuri](?path=/docs/ui-bikkuri--docs)）を立たせる。顔は `character` で選び、泣いた顔は謝るとき、目の回った顔は見つからないときや分からないときに使う。怒った顔は使わない。利用者を責めているように見えるため。
-- 見出しと説明は、橙の面の上に白で書く。
+- 見出しと説明は、橙の面の上に白で書く。見出しとリンクの文字は、登録画面の見出しと同じ `text-heading` にする。
+- リンクの文字は `--primary-deep` にする。ほかのボタンと違い、ホバーと押している間も背景を `--surface` のままにする。`--surface-hover` の上では、コントラスト比が 3:1 を下回るため。
+- 見出しは 14 字までにする。幅 360px の画面で 1 行に収まる長さ。
+
+## 動き
+
+`leaving` を渡すと、次の画面に移る前の動きを 400ms（`--duration-move`）で見せる。
+
+- 橙の面と「！」を一緒に少し上げてから、画面の下端の外まで下げる。上げる高さは、下げる距離の約 17%。緩急は `--ease-anticipate`（[動き](?path=/docs/基本デザイン-動き--docs)）。
+- 動き始めると同時に、見出し、説明、リンクをその場で 200ms（`--duration-fade`）かけてフェードして消す。
+- 動き始めてから 200ms たったら、「！」を 200ms かけてフェードして消す。
 
 ## アクセシビリティ
 
@@ -30,6 +40,8 @@ import * as ErrorScreenStories from './error-screen.stories'
 
 - `action` には、ルーターの `Link` などのリンクの要素を 1 つ渡す。ボタンの形の見た目はこのコンポーネントが付ける。
 - `description` は、折り返してよい所で分けた配列で渡す。語の途中で折り返さないようにするため。
+- 画面の遷移は使う側が行う。`leaving` を渡してから 400ms 後に遷移する。動きを減らす設定のときは、`leaving` を渡さずにすぐ遷移する。
+- 「！」、見出し、説明、リンクは `CharacterMessage` で描く。登録画面の開始の画面も同じ部品を使い、`character` に `plain`（顔のない「！」）を渡す。
 - `main` 要素の props を `children` と `title` 以外すべて受け取り、そのまま渡す。
 
 ### 寸法と色
@@ -37,8 +49,8 @@ import * as ErrorScreenStories from './error-screen.stories'
 | 項目 | 値 |
 |---|---|
 | 「！」 | 高さ 200px。低い画面では、画面の高さの 28% まで縮める |
-| 見出し | `text-title`、白 |
+| 見出し | `text-heading`、Bold、白。左右の余白は 8px |
 | 説明 | `text-lead`、Bold、白 |
-| リンク | 高さ 56px、`rounded-full`、`shadow-overlay`。背景 `--surface`、文字 `--foreground` |
+| リンク | 高さ 56px、`rounded-full`、`shadow-overlay`。背景 `--surface`、文字 `text-heading`、Bold、`--primary-deep` |
 
 <Controls of={ErrorScreenStories.Default} />
