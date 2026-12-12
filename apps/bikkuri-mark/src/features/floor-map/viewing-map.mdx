@@ -48,6 +48,7 @@ import * as ViewingMapStories from './viewing-map.stories'
 
 ## 実装
 
+- `highlightId` を渡すと、その ID 以外のマーカーを薄くする。
 - 状態は使う側が持つ。表示する階（`floor`）と開いているびっくりの ID（`openId`）を props で渡し、操作されたときは `onFloorChange` と `onOpenChange` で受け取る。`onOpenChange` には、マーカーを開いたときはそのびっくりの ID を、閉じたときは `null` を渡す。別のマーカーを開いたときは、開いたびっくりの ID を渡して 1 回だけ呼ぶ。
 - 階をスライダーで選ぶと、`onFloorChange` に続けて `onOpenChange(null)` を呼ぶ。
 - 表示するびっくりは `marks` で渡す。1 件ごとに、ID（`id`）、階（`floor`）、位置（`position`）、種類（`kind`）、コメント（`comment`）を持つ（`ViewingMark`）。どこから取得するかと、種類での絞り込みは、使う側が決める。

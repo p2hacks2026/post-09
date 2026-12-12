@@ -11,7 +11,7 @@ import { Code, Pair, Var } from "../swatch";
 
 | 変数 | 値 | 用途 |
 |---|---|---|
-| <Var name="--background" /> | <Code>#fff6dc</Code> | 画面の地 |
+| <Var name="--background" /> | <Code>#ffffff</Code> | 画面の地 |
 | <Var name="--surface" /> | <Code>#ffffff</Code> | カード、吹き出し、パネル、チップの面 |
 | <Var name="--surface-hover" /> | <Code>#fff6dc</Code> | ホバーと押している間の背景 |
 | <Var name="--backdrop" /> | <Code>#ffdd8e</Code> | PC の画面で、スマートフォンの幅の画面の左右 |
@@ -30,18 +30,20 @@ import { Code, Pair, Var } from "../swatch";
 
 | 変数 | 値 | 用途 |
 |---|---|---|
-| <Var name="--primary" /> | <Code>#ffb300</Code> | 強調する面と枠。トースト、エレベーターの扉、テキストボックスの枠、ピン |
-| <Var name="--primary-strong" /> | <Code>#ff9500</Code> | ロゴと戻るボタンのグラデーションの下端 |
-| <Var name="--primary-soft" /> | <Code>#ffdd8e</Code> | 背景のグラデーションの上端 |
+| <Var name="--primary" /> | <Code>#ffb300</Code> | 強調する面と枠。地図のカード、トースト、エレベーターの扉、テキストボックスの枠、ピン |
+| <Var name="--primary-strong" /> | <Code>#ff9500</Code> | モードの名前、ロゴ、戻るボタンのグラデーションの上端 |
+| <Var name="--primary-deep" /> | <Code>#f66200</Code> | 登録画面の背景。モードの名前、ロゴ、戻るボタンのグラデーションの下端 |
 
 ## びっくりの種類
 
 | 変数 | 値 | 用途 |
 |---|---|---|
-| <Var name="--kind-abunai" /> | <Code>#ff5147</Code> | 危ないよの「！」のマーカー、シール、小さな「！」の印 |
-| <Var name="--kind-abunai-soft" /> | <Code>#ffe2de</Code> | 危ないよの開いた吹き出しと、チップの面 |
-| <Var name="--kind-kaiketsu" /> | <Code>#2f7bff</Code> | かいけつしての「！」のマーカー、シール、小さな「！」の印 |
-| <Var name="--kind-kaiketsu-soft" /> | <Code>#e0ecff</Code> | かいけつしての開いた吹き出しと、チップの面 |
+| <Var name="--kind-abunai" /> | <Code>#ff4900</Code> | 危ないの「！」のマーカー、種類のボタン、小さな「！」の印 |
+| <Var name="--kind-abunai-soft" /> | <Code>#ffe2de</Code> | 危ないの開いた吹き出しと、チップの面 |
+| <Var name="--kind-tsukaenai" /> | <Code>#f5c118</Code> | 使えないの「！」のマーカー、種類のボタン、小さな「！」の印 |
+| <Var name="--kind-tsukaenai-soft" /> | <Code>#fff3c4</Code> | 使えないの開いた吹き出しと、チップの面 |
+| <Var name="--kind-magirawashii" /> | <Code>#0786d1</Code> | 紛らわしいの「！」のマーカー、種類のボタン、小さな「！」の印 |
+| <Var name="--kind-magirawashii-soft" /> | <Code>#dff0fb</Code> | 紛らわしいの開いた吹き出しと、チップの面 |
 
 種類を足すときは、濃い色と淡い色を 1 組足します。
 
@@ -52,12 +54,12 @@ import { Code, Pair, Var } from "../swatch";
 | 変数 | 値 | 部品と用途 |
 |---|---|---|
 | <Var name="--shaft" /> | <Code>#fff6dc</Code> | エレベーターの昇降路の中 |
-| <Var name="--map-outside" /> | <Code>#fff6dc</Code> | 地図の建物の外 |
+| <Var name="--map-outside" /> | <Code>#fffcef</Code> | 地図の建物の外 |
 | <Var name="--map-floor" /> | <Code>#ffffff</Code> | 地図で歩いて通れる場所（モール、廊下など）。部屋と同じ白で、部屋とは線で見分ける |
 | <Var name="--map-room" /> | <Code>#ffffff</Code> | 地図の部屋 |
 | <Var name="--map-line" /> | <Code>#ffb300</Code> | 地図の線。エレベーターのスライダーの扉と同じ色（`--primary`） |
 | <Var name="--map-label" /> | <Code>#5b5f80</Code> | 地図の部屋の名前 |
-| <Var name="--map-elevator" /> | <Code>#ffdd8e</Code> | 地図のエレベーター |
+| <Var name="--map-elevator" /> | <Code>#ffe8b3</Code> | 地図のエレベーター |
 
 ## コントラスト比
 
@@ -65,17 +67,18 @@ import { Code, Pair, Var } from "../swatch";
 
 | 前景 | 背景 | 見本 | 比 | 使う場所 |
 |---|---|---|---|---|
-| <Var name="--foreground" /> | <Var name="--background" /> | <Pair fg="--foreground" bg="--background" /> | 14.34 | 画面の文字 |
+| <Var name="--foreground" /> | <Var name="--background" /> | <Pair fg="--foreground" bg="--background" /> | 15.46 | 画面の文字 |
 | <Var name="--foreground" /> | <Var name="--surface" /> | <Pair fg="--foreground" bg="--surface" /> | 15.46 | カード、吹き出し、パネルの上の文字 |
 | <Var name="--foreground" /> | <Var name="--primary" /> | <Pair fg="--foreground" bg="--primary" /> | 8.62 | 橙の面の上の文字 |
-| <Var name="--foreground" /> | <Var name="--primary-soft" /> | <Pair fg="--foreground" bg="--primary-soft" /> | 11.77 | 背景のグラデーションの上端の上の文字 |
-| <Var name="--foreground" /> | <Var name="--kind-abunai-soft" /> | <Pair fg="--foreground" bg="--kind-abunai-soft" /> | 12.65 | 危ないよの吹き出しとチップの上の文字 |
-| <Var name="--foreground" /> | <Var name="--kind-kaiketsu-soft" /> | <Pair fg="--foreground" bg="--kind-kaiketsu-soft" /> | 12.97 | かいけつしての吹き出しとチップの上の文字 |
+| <Var name="--foreground" /> | <Var name="--primary-deep" /> | <Pair fg="--foreground" bg="--primary-deep" /> | 4.90 | 登録画面の背景の上の失敗のメッセージ |
+| <Var name="--foreground" /> | <Var name="--kind-abunai-soft" /> | <Pair fg="--foreground" bg="--kind-abunai-soft" /> | 12.65 | 危ないの吹き出しとチップの上の文字 |
+| <Var name="--foreground" /> | <Var name="--kind-tsukaenai-soft" /> | <Pair fg="--foreground" bg="--kind-tsukaenai-soft" /> | 13.89 | 使えないの吹き出しとチップの上の文字 |
+| <Var name="--foreground" /> | <Var name="--kind-magirawashii-soft" /> | <Pair fg="--foreground" bg="--kind-magirawashii-soft" /> | 13.25 | 紛らわしいの吹き出しとチップの上の文字 |
 | <Var name="--muted-foreground" /> | <Var name="--surface" /> | <Pair fg="--muted-foreground" bg="--surface" /> | 6.19 | 補助の文字 |
-| <Var name="--muted-foreground" /> | <Var name="--background" /> | <Pair fg="--muted-foreground" bg="--background" /> | 5.74 | 補助の文字 |
-| <Var name="--ring" /> | <Var name="--background" /> | <Pair fg="--ring" bg="--background">━━</Pair> | 14.34 | フォーカスリング |
+| <Var name="--muted-foreground" /> | <Var name="--background" /> | <Pair fg="--muted-foreground" bg="--background" /> | 6.18 | 補助の文字 |
+| <Var name="--ring" /> | <Var name="--background" /> | <Pair fg="--ring" bg="--background">━━</Pair> | 15.46 | フォーカスリング |
 | <Var name="--ring" /> | <Var name="--primary" /> | <Pair fg="--ring" bg="--primary">━━</Pair> | 8.62 | 橙の面の上のフォーカスリング |
-| <Var name="--kind-abunai" /> | <Var name="--surface" /> | <Pair fg="--kind-abunai" bg="--surface">■</Pair> | 3.22 | 危ないよのマーカー |
-| <Var name="--kind-kaiketsu" /> | <Var name="--surface" /> | <Pair fg="--kind-kaiketsu" bg="--surface">■</Pair> | 3.89 | かいけつしてのマーカー |
+| <Var name="--kind-abunai" /> | <Var name="--surface" /> | <Pair fg="--kind-abunai" bg="--surface">■</Pair> | 3.38 | 危ないのマーカー |
+| <Var name="--kind-magirawashii" /> | <Var name="--surface" /> | <Pair fg="--kind-magirawashii" bg="--surface">■</Pair> | 3.93 | 紛らわしいのマーカー |
 
 色だけで種類や状態を伝えないでください。びっくりの種類は、マーカーでは読み上げの名前、チップでは名前でも伝えます。

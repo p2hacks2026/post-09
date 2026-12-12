@@ -17,31 +17,32 @@ import * as BikkuriButtonStories from './bikkuri-button.stories'
 
 ## 種類と使い分け
 
-| 種類 | 名前 |
-|---|---|
-| abunai | 危ないよ |
-| kaiketsu | かいけつして |
+| 種類 | 名前 | 説明 |
+|---|---|---|
+| abunai | 危ない | 安全を脅かしている |
+| tsukaenai | 使えない | 行動を妨げている |
+| magirawashii | 紛らわしい | 行動を誤りそう |
 
-種類ごとに、「！」の色が変わります（[色](?path=/docs/基本デザイン-色--docs)）。種類の名前は「！」の下に出します。
+種類ごとに、「！」の色（[色](?path=/docs/基本デザイン-色--docs)）と顔が変わります。「！」の下に、種類の名前に「！」を付けたものと、説明を出します。
 
 ## 状態
 
 | 状態 | 表示 |
 |---|---|
-| 通常 | 種類の色の「！」のシールと、その下に種類の名前を表示する |
+| 通常 | 白いカードに、顔の付いた「！」、種類の名前、説明を表示する。影を付けて、押せることを示す |
 | ホバー | 背景を `--surface-hover` にする |
-| 押している間 | 背景を `--surface-hover` にする。ホバーのないスマートフォンでも、押したことが分かるようにする |
+| 押している間 | 背景を `--surface-hover` にし、2px 沈める。ホバーのないスマートフォンでも、押したことが分かるようにする |
 | フォーカス | キーボードで選んだときに、フォーカスリングを表示する（`:focus-visible`） |
 | 無効 | 不透明度を下げる（`disabled:opacity-50`） |
 
 ## アクセシビリティ
 
-- 読み上げの名前は、種類の名前（「危ないよ」など）。「！」のシールは飾りで、読み上げない。
+- 読み上げの名前は、種類の名前と説明（「危ない！ 安全を脅かしている」など）。「！」の絵は飾りで、読み上げない。
 
 ## 実装
 
 - 種類は `variant` で指定する。種類は `shared/entity/mark/mark.ts` の `markKinds`、名前は `bikkuri-kinds.ts` で定義し、[BikkuriMarker](?path=/docs/ui-bikkurimarker--docs) と共通で使う。
-- 「！」の形は `BikkuriShape`（`sticker`）で描く。
+- 「！」の絵は `BikkuriCharacter` で描く。
 - `type` の既定は `button`。
 - 押すと `onClick` を呼ぶ。`onClick` には種類を渡さないので、どの種類が選ばれたかは、ボタンを置いた画面が判断する。
 
@@ -49,7 +50,7 @@ import * as BikkuriButtonStories from './bikkuri-button.stories'
 
 | 項目 | 値 |
 |---|---|
-| ボタン | 112px 四方 |
-| 「！」のシール | 36 × 80px。白い縁を付ける |
+| ボタン | 112 × 150px。画面の高さが 740px 以下なら、高さを 106px にする |
+| 「！」の絵 | 高さ 100px。画面の高さが 740px 以下なら 60px |
 
 <Controls of={BikkuriButtonStories.Default} />
