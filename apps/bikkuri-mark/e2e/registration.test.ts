@@ -167,7 +167,7 @@ test("通信に失敗したら、ボタンの位置を変えずにメッセー�
   const before = await settledBox(kindButton(page));
   const mapBefore = await settledBox(map(page));
   await kindButton(page).click();
-  await expect(page.getByRole("alert").getByText("送れません！電波を確かめて、もう一度", { exact: true })).toBeVisible();
+  await expect(page.getByRole("alert").getByText("送れません！電波を確かめてください", { exact: true })).toBeVisible();
   expect(await kindButton(page).boundingBox()).toEqual(before);
   expect(await map(page).boundingBox()).toEqual(mapBefore);
   await expect(comment(page)).toHaveValue("油性ペン");
@@ -182,7 +182,7 @@ test("409 以外のエラーなら、保存に失敗したメッセージを出�
     route.fulfill({ status: 500, contentType: "application/problem+json", json: { type: "about:blank", title: "Internal Server Error", status: 500 } }),
   );
   await kindButton(page).click();
-  await expect(page.getByRole("alert").getByText("保存できません！少し待って、もう一度", { exact: true })).toBeVisible();
+  await expect(page.getByRole("alert").getByText("保存できません！もう一度押してください", { exact: true })).toBeVisible();
   await expect(kindButton(page)).toBeEnabled();
 });
 
@@ -194,13 +194,13 @@ test("幅 360px の画面でも、通信と保存の失敗のメッセージを�
   const isTruncated = () => message.evaluate((el) => el.scrollWidth > el.clientWidth);
   await page.route("**/api/v1/marks", (route) => route.abort());
   await kindButton(page).click();
-  await expect(page.getByRole("alert").getByText("送れません！電波を確かめて、もう一度", { exact: true })).toBeVisible();
+  await expect(page.getByRole("alert").getByText("送れません！電波を確かめてください", { exact: true })).toBeVisible();
   expect(await isTruncated()).toBe(false);
   await page.unroute("**/api/v1/marks");
   await page.route("**/api/v1/marks", (route) =>
     route.fulfill({ status: 500, contentType: "application/problem+json", json: { type: "about:blank", title: "Internal Server Error", status: 500 } }),
   );
   await kindButton(page).click();
-  await expect(page.getByRole("alert").getByText("保存できません！少し待って、もう一度", { exact: true })).toBeVisible();
+  await expect(page.getByRole("alert").getByText("保存できません！もう一度押してください", { exact: true })).toBeVisible();
   expect(await isTruncated()).toBe(false);
 });
