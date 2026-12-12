@@ -97,6 +97,8 @@ export function RegistrationScreen({ id, started = false, initial }: Registratio
   const completedSteps = !area ? 0 : !placed ? 1 : comment === '' ? 2 : 3
 
   const starting = step === 'start'
+  // 開始の画面からエリアの画面に移ったときだけ、背景の面の動かし方を変える
+  const [opening, setOpening] = useState(false)
   const canGoBack = !starting && step !== 'area'
 
   const reselectArea = () => {
@@ -140,14 +142,14 @@ export function RegistrationScreen({ id, started = false, initial }: Registratio
       className={cn('relative isolate flex flex-col px-4 transition-[padding] duration-(--duration-expand) ease-out motion-reduce:transition-none', registered ? 'pb-4' : 'pb-7')}
       style={{ height }}
     >
-      <Backdrop screen={registered ? 'registered' : screen} />
+      <Backdrop screen={registered ? 'registered' : screen} opening={opening} />
       <ScreenHeader title="登録モード" light={registered} titleHidden={starting}>
         <BackButton onClick={reselectArea} inert={!canGoBack} className={cn('-ml-1.5', fade(canGoBack && !registered))} />
       </ScreenHeader>
       {/* 背景の面で示している進み具合は読み上げられないので、文で伝える */}
       <p role="status" className="sr-only">{!starting && `3 ステップ中 ${completedSteps} ステップ完了`}</p>
       {/* 画面を切り替えても拡大した表示を保つため、地図は同じ位置に置いたままにする */}
-      <MapFrame inert={starting} className={cn('mt-4 min-h-0 flex-1', fade(!starting))}>
+      <MapFrame inert={starting} className={cn('mt-4 min-h-0 flex-1', fade(!starting), opening && OPENING_DELAY)}>
         <PlacementMap
           floor={floor}
           area={area}
@@ -162,6 +164,7 @@ export function RegistrationScreen({ id, started = false, initial }: Registratio
           onFloorChange={setFloor}
           onAreaChange={(next) => {
             setArea(next)
+            setOpening(false)
             setStep('pin')
           }}
           onPlace={setPlaced}
@@ -211,43 +214,61 @@ export function RegistrationScreen({ id, started = false, initial }: Registratio
           </div>
         ))}
       </div>
-      <StartMessage open={starting} onStart={() => setStep('area')} />
+      <StartMessage
+        open={starting}
+        onStart={() => {
+          setOpening(true)
+          setStep('area')
+        }}
+      />
     </main>
   )
 }
 
-/** 開始の画面の「！」と文言。始めると、背景の面と同じ距離を同じ時間で下がりながら消え、白い文字が面の外に出ない */
+/** 開始の画面から始めるときの、背景の面と「！」の動き。「！」が面に立ったまま動くよう、時間と緩急を揃える */
+const OPENING_MOVE = 'duration-(--duration-move) ease-(--ease-anticipate)'
+/** 面が下がる動きを隠さないよう、地図を出すのと「！」を消すのを、動きの後半まで遅らせる */
+const OPENING_DELAY = 'delay-(--duration-fade)'
+
+/** 開始の画面の「！」と文言。始めると、文言はその場で消え、「！」は背景の面と一緒に動く */
 function StartMessage({ open, onStart }: { open: boolean; onStart: () => void }) {
   return (
-    <div inert={!open} className={cn('absolute inset-0', open ? 'overflow-x-hidden overflow-y-auto' : 'overflow-hidden', fade(open))}>
-      <div
-        className={cn(
-          'transition-transform duration-(--duration-expand) ease-out motion-reduce:transition-none',
+    <div
+      inert={!open}
+      className={cn('absolute inset-0', open ? 'overflow-x-hidden overflow-y-auto' : 'pointer-events-none overflow-hidden')}
+    >
+      <CharacterMessage
+        character="plain"
+        characterClassName={cn(
+          'transition-transform motion-reduce:transition-none',
+          OPENING_MOVE,
           // エリアの画面の面の上端（100% - 122px）と、開始の画面の面の上端（50%）の差
           !open && 'translate-y-[calc(50dvh-122px)]',
+          '*:transition-[opacity,visibility] *:duration-(--duration-fade) *:motion-reduce:transition-none',
+          !open && '*:invisible *:opacity-0 *:delay-(--duration-fade)',
         )}
-      >
-        <CharacterMessage
-          character="plain"
-          title="びっくりを登録しよう！"
-          description={['シールを貼った場所と、', '気づいたことを教えてください']}
-          action={
-            <button type="button" onClick={onStart}>
-              登録をはじめる
-            </button>
-          }
-        />
-      </div>
+        bodyClassName={fade(open)}
+        title="びっくりを登録しよう！"
+        description={['シールを貼った場所と、', '気づいたことを教えてください']}
+        action={
+          <button type="button" onClick={onStart}>
+            登録をはじめる
+          </button>
+        }
+      />
     </div>
   )
 }
 
 /** 背景。白い地に、橙の楕円が下から上がってくる */
-function Backdrop({ screen }: { screen: keyof typeof ellipses }) {
+function Backdrop({ screen, opening }: { screen: keyof typeof ellipses; opening: boolean }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <div
-        className="absolute left-1/2 -translate-x-1/2 rounded-[50%] bg-primary-deep transition-[top,width] duration-(--duration-expand) ease-out motion-reduce:transition-none"
+        className={cn(
+          'absolute left-1/2 -translate-x-1/2 rounded-[50%] bg-primary-deep transition-[top,width] motion-reduce:transition-none',
+          opening ? OPENING_MOVE : 'duration-(--duration-expand) ease-out',
+        )}
         style={{ ...ellipses[screen], bottom: -ELLIPSE_OVERHANG }}
       />
     </div>

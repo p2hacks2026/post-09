@@ -15,11 +15,18 @@ export type CharacterMessageProps = {
 }
 
 /** 画面の下半分を覆う橙の面に重ねる、「！」と文言と次の操作。面は使う側が描く */
-export function CharacterMessage({ character, title, description, action }: CharacterMessageProps) {
+export function CharacterMessage({
+  character,
+  title,
+  description,
+  action,
+  characterClassName,
+  bodyClassName,
+}: CharacterMessageProps & { characterClassName?: string; bodyClassName?: string }) {
   return (
     <div className="flex flex-col px-4 text-center">
       {/* 「！」の足元が、橙の面の上端に来る高さ */}
-      <div className="flex h-[50dvh] shrink-0 flex-col items-center justify-end">
+      <div className={cn('flex h-[50dvh] shrink-0 flex-col items-center justify-end', characterClassName)}>
         {character === 'plain' ? (
           // SVG の下端には影のための余白があるので、その分だけ下げて丸を橙の面に付ける
           <BikkuriShape className="h-[min(200px,28dvh)] w-auto translate-y-[9%]" />
@@ -27,7 +34,7 @@ export function CharacterMessage({ character, title, description, action }: Char
           <BikkuriCharacter kind={character} className="h-[min(200px,28dvh)]" />
         )}
       </div>
-      <div className="flex flex-col items-center pt-10 pb-8 font-bold text-white">
+      <div className={cn('flex flex-col items-center pt-10 pb-8 font-bold text-white', bodyClassName)}>
         <h1 className="text-title text-balance">{title}</h1>
         <p className="mt-2 text-lead">
           {description.map((phrase) => (
