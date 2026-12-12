@@ -8,7 +8,7 @@ export function Registration({ id }: { id: string }) {
   if (started) return <RegistrationScreen id={id} />
   return (
     <ErrorScreen
-      character="abunai"
+      character="plain"
       title="びっくりを登録しよう！"
       description={['シールを貼った場所と、', '気づいたことを教えてください']}
       action={

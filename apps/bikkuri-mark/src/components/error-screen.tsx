@@ -2,11 +2,12 @@ import type { ComponentProps, ReactNode } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
 import { cn } from '@app/lib/utils'
 import { BikkuriCharacter } from './bikkuri-character'
+import { BikkuriShape } from './bikkuri-shape'
 import { Logo } from './logo'
 
 type ErrorScreenProps = Omit<ComponentProps<'main'>, 'children' | 'title'> & {
-  /** 出す「！」。種類の意味は持たせず、顔で気持ちを伝える */
-  character: MarkKind
+  /** 出す「！」。種類の意味は持たせず、顔で気持ちを伝える。`plain` は、種類を選ぶ前の地図のピンと同じ、顔のない「！」 */
+  character: MarkKind | 'plain'
   /** 何が起きたか */
   title: string
   /** 見出しの補足。語の途中で折り返さないよう、折り返してよい所で分けて渡す */
@@ -26,7 +27,12 @@ export function ErrorScreen({ character, title, description, action, className, 
         <div className="flex h-[58px] shrink-0 items-center self-end pt-3">
           <Logo />
         </div>
-        <BikkuriCharacter kind={character} className="h-[min(200px,28dvh)]" />
+        {character === 'plain' ? (
+          // SVG の下端には影のための余白があるので、その分だけ下げて丸を橙の面に付ける
+          <BikkuriShape className="h-[min(200px,28dvh)] w-auto translate-y-[9%]" />
+        ) : (
+          <BikkuriCharacter kind={character} className="h-[min(200px,28dvh)]" />
+        )}
       </div>
       <div className="flex flex-col items-center pt-10 pb-8 font-bold text-white">
         <h1 className="text-title text-balance">{title}</h1>
