@@ -27,12 +27,15 @@
   /* パネルの下に落とす影の色 */
   --warm-shadow-color: var(--sand-400);
 
-  /* 地図の図面。歩いて通れる場所（モール、廊下など）を淡い色にして、白い部屋と見分ける */
-  --map-floor: var(--cream-200);
+  /* 地図の図面。建物の外を淡い色にして、白い建物の中と見分ける。部屋と廊下は、線で見分ける */
+  --map-outside: var(--cream-200);
+  --map-floor: var(--surface);
   --map-room: var(--surface);
-  --map-line: var(--line);
-  /* 図面の線の太さ（px）。単位は付けない */
-  --map-line-width: 2;
+  /* エレベーターのスライダーの扉と同じ色 */
+  --map-line: var(--primary);
+  /* 図面の線の太さ（px）。単位は付けない。建物の外形の線だけを太くする */
+  --map-line-width: 1;
+  --map-outline-width: 2;
   --map-label: var(--muted-foreground);
   --map-elevator: var(--amber-300);
 

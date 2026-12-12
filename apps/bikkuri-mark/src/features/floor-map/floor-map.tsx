@@ -72,7 +72,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
     () => ({
       version: 8,
       sources: {},
-      layers: [{ id: 'background', type: 'background', paint: { 'background-color': colors.background } }],
+      layers: [{ id: 'background', type: 'background', paint: { 'background-color': colors.mapOutside } }],
     }),
     [colors],
   )
@@ -118,7 +118,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
               type="fill"
               filter={['==', ['get', 'level'], floor]}
               paint={{
-                'fill-color': ['match', ['get', 'kind'], 'corridor', colors.mapFloor, 'elevator', colors.mapElevator, 'terrace', colors.background, colors.mapRoom],
+                'fill-color': ['match', ['get', 'kind'], 'corridor', colors.mapFloor, 'elevator', colors.mapElevator, 'terrace', colors.mapOutside, colors.mapRoom],
               }}
             />
             <Layer
@@ -126,15 +126,15 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
               type="line"
               // 歩いて通れる場所どうしの境目は線で区切らず、ひと続きの床に見せる
               filter={['all', ['==', ['get', 'level'], floor], ['!=', ['get', 'kind'], 'corridor']]}
-              paint={{ 'line-color': colors.mapLine, 'line-width': colors.mapLineWidth }}
+              paint={{ 'line-color': colors.mapLine, 'line-width': ['case', ['==', ['get', 'kind'], 'structure'], colors.mapOutlineWidth, colors.mapLineWidth] }}
             />
           </Source>
           <Source id="stair-treads" type="geojson" data={stairTreads}>
             <Layer id="stair-tread" type="line" filter={['==', ['get', 'level'], floor]} paint={{ 'line-color': colors.mapLine, 'line-width': colors.mapLineWidth }} />
           </Source>
           <Source id="doors" type="geojson" data={doors}>
-            {/* 壁の線（幅 1）を、なめらかにした縁まで覆うように太くする */}
-            <Layer id="door" type="line" filter={['==', ['get', 'level'], floor]} paint={{ 'line-color': ['case', ['get', 'outside'], colors.background, colors.mapRoom], 'line-width': ['case', ['get', 'outside'], colors.mapLineWidth + 1.5, colors.mapLineWidth + 0.4] }} />
+            {/* 壁の線を、なめらかにした縁まで覆うように太くする。建物の外に面するドアは外形の線を覆う */}
+            <Layer id="door" type="line" filter={['==', ['get', 'level'], floor]} paint={{ 'line-color': ['case', ['get', 'outside'], colors.mapOutside, colors.mapRoom], 'line-width': ['case', ['get', 'outside'], colors.mapOutlineWidth + 1.5, colors.mapLineWidth + 0.4] }} />
           </Source>
           <Source id="room-labels" type="geojson" data={roomLabelPoints}>
             <Layer
