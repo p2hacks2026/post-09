@@ -106,8 +106,6 @@
   --duration-fade: 200ms;
   --duration-expand: 300ms;
   --duration-move: 400ms;
-  /* 逆向きに少し動いて勢いをつけてから、目的の位置へ動く */
-  --ease-anticipate: cubic-bezier(0.5, -0.7, 0.5, 1);
 }
 
 /* 文字の大きさと行の高さ。Tailwind の標準の text-sm などは使わず、ここにある用途の名前（text-label など）で指定する */
