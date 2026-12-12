@@ -6,7 +6,7 @@ import { cn } from '@app/lib/utils'
 import { PinShape } from './floor-pin'
 
 type BikkuriMarkerProps = {
-  /** びっくりの種類。見た目は種類によらず同じで、読み上げの名前に使う */
+  /** びっくりの種類。色、顔、読み上げの名前を決める */
   kind: MarkKind
   /** びっくりのコメント */
   comment: string

@@ -69,6 +69,21 @@ const characters = {
   },
 } as const satisfies Record<MarkKind, { fill: string; fold: string; face: ReactNode }>
 
+/** 種類ごとの顔だけ。種類の色で塗った、地図のマーカーの四角に重ねる。飾りなので読み上げない */
+export function BikkuriFace({ kind, className }: { kind: MarkKind; className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="-2 21 39.8957 17"
+      fill="none"
+      // マーカーでは半分ほどに縮むので、元の太さでは線がつぶれる
+      className={cn('[&_[stroke]]:[stroke-width:1.6] [&_rect]:stroke-white [&_rect]:[stroke-width:0.8]', className)}
+    >
+      {characters[kind].face}
+    </svg>
+  )
+}
+
 /** 種類ごとに違う顔の「！」。種類のボタンに使う。飾りなので読み上げない */
 export function BikkuriCharacter({ kind, className }: { kind: MarkKind; className?: string }) {
   const { fill, fold, face } = characters[kind]
