@@ -32,7 +32,7 @@ import { Code, Pair, Var } from "../swatch";
 |---|---|---|
 | <Var name="--primary" /> | <Code>#ffb300</Code> | 強調する面と枠。地図のカード、トースト、エレベーターの扉、テキストボックスの枠、ピン |
 | <Var name="--primary-strong" /> | <Code>#ff9500</Code> | モードの名前、ロゴ、戻るボタンのグラデーションの上端 |
-| <Var name="--primary-deep" /> | <Code>#f66200</Code> | 登録画面とエラーページの背景、InlineMessage のアイコン。モードの名前、ロゴ、戻るボタンのグラデーションの下端 |
+| <Var name="--primary-deep" /> | <Code>#f66200</Code> | 登録画面とエラーページの背景、InlineMessage のアイコン。ErrorScreen と登録画面の開始の画面のボタンの文字。モードの名前、ロゴ、戻るボタンのグラデーションの下端 |
 
 ## びっくりの種類
 
@@ -63,7 +63,7 @@ import { Code, Pair, Var } from "../swatch";
 
 ## コントラスト比
 
-文字は 4.5:1 以上、アイコン、図形、枠は 3:1 以上のコントラスト比が必要です（WCAG 2.2 の 1.4.3 と 1.4.11）。次の組み合わせは、この基準を満たします。
+文字は 4.5:1 以上、大きい文字（18.66px 以上の Bold か、24px 以上）とアイコン、図形、枠は 3:1 以上のコントラスト比が必要です（WCAG 2.2 の 1.4.3 と 1.4.11）。次の組み合わせは、この基準を満たします。
 
 | 前景 | 背景 | 見本 | 比 | 使う場所 |
 |---|---|---|---|---|
@@ -78,6 +78,7 @@ import { Code, Pair, Var } from "../swatch";
 | <Var name="--muted-foreground" /> | <Var name="--background" /> | <Pair fg="--muted-foreground" bg="--background" /> | 6.18 | 補助の文字 |
 | <Var name="--ring" /> | <Var name="--background" /> | <Pair fg="--ring" bg="--background">━━</Pair> | 15.46 | フォーカスリング |
 | <Var name="--ring" /> | <Var name="--primary" /> | <Pair fg="--ring" bg="--primary">━━</Pair> | 8.62 | 橙の面の上のフォーカスリング |
+| <Var name="--primary-deep" /> | <Var name="--surface" /> | <Pair fg="--primary-deep" bg="--surface" /> | 3.15 | ErrorScreen と登録画面の開始の画面のボタンの文字（24px、Bold） |
 | <Var name="--kind-abunai" /> | <Var name="--surface" /> | <Pair fg="--kind-abunai" bg="--surface">■</Pair> | 3.38 | 危ないのマーカー |
 | <Var name="--kind-magirawashii" /> | <Var name="--surface" /> | <Pair fg="--kind-magirawashii" bg="--surface">■</Pair> | 3.93 | 紛らわしいのマーカー |
 
