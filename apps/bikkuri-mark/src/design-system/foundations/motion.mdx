@@ -17,13 +17,14 @@ import { Meta } from "@storybook/addon-docs/blocks";
 | インタラクション | `--duration-interaction` | 50ms | 要素内の小さな部分の開閉。エレベーターの扉 |
 | フェード | `--duration-fade` | 200ms | 要素の表示と非表示。ElevatorSlider の切り替え、マーカーの吹き出しの中身、BikkuriFilterButton、DeliveredToast の非表示、ScreenHeader の色 |
 | 展開 | `--duration-expand` | 300ms | 面の展開と高さの変化。マーカーの吹き出し、DeliveredToast の表示、登録画面の入力エリアの表示と非表示、背景の面の高さ、階の切り替え時の地図の範囲の変更 |
-| 移動 | `--duration-move` | 400ms | 画面内での長い移動。エレベーターのかごの階間の移動、地図のズーム、登録が済んだあとの地図の縮小 |
+| 移動 | `--duration-move` | 400ms | 画面内での長い移動。エレベーターのかごの階間の移動、地図のズーム、登録が済んだあとの地図の縮小、ErrorScreen と登録画面の開始の画面から移るときの、橙の面と「！」の下降 |
 
 ## イージング
 
 | 名前 | 値 | 対象 |
 |---|---|---|
 | Ease out | `ease-out` | 展開、移動、インタラクション |
+| Anticipate | `--ease-anticipate`（`cubic-bezier(0.5, -0.7, 0.5, 1)`） | ErrorScreen と登録画面の開始の画面から移るときの、橙の面と「！」の下降。下げる距離の約 17% だけ上がってから下がる |
 | Standard | `cubic-bezier(0.4, 0, 0.2, 1)` | フェード |
 
 ## 動きを減らす設定

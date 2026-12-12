@@ -13,11 +13,11 @@ import { Text } from "../swatch";
 
 | トークン | 見本 | 大きさ・ウェイト | 行の高さ | 用途 |
 |---|---|---|---|---|
-| `text-heading` | <Text token="heading" weight={700}>どの辺りですか？</Text> | 24px、Bold | 28px | 登録画面の見出し |
-| `text-lead` | <Text token="lead" weight={700}>タッチでピンを指します</Text> | 16px、Bold | 28px | 登録画面の見出しの補足、ErrorScreen の説明 |
-| `text-title` | <Text token="title" weight={700}>ページが見つかりません</Text> | 20px、Bold | 28px | ScreenHeader のモードの名前、ErrorScreen の題、DeliveredToast |
+| `text-heading` | <Text token="heading" weight={700}>どの辺りですか？</Text> | 24px、Bold | 28px | 登録画面の見出し、ErrorScreen と登録画面の開始の画面の見出しとボタン |
+| `text-lead` | <Text token="lead" weight={700}>タッチでピンを指します</Text> | 16px、Bold | 28px | 登録画面の見出しの補足、ErrorScreen と登録画面の開始の画面の説明 |
+| `text-title` | <Text token="title" weight={700}>登録モード</Text> | 20px、Bold | 28px | ScreenHeader のモードの名前、DeliveredToast |
 | `text-logo` | <Text token="logo" weight={700}>MARK</Text> | 20px、Bold | 1 | Logo |
-| `text-body-l` | <Text token="body-l" weight={400}>ホワイトボードペンがカスカスで</Text> | 16px、Regular | 24px | Textarea の入力、ErrorScreen のリンク（Bold） |
+| `text-body-l` | <Text token="body-l" weight={400}>ホワイトボードペンがカスカスで</Text> | 16px、Regular | 24px | Textarea の入力 |
 | `text-body-s` | <Text token="body-s" weight={400}>油性ペンが置きっぱなしで</Text> | 14px、Regular | 20px | マーカーの吹き出し、InlineMessage |
 | `text-label` | <Text token="label" weight={700}>BACK　危ない</Text> | 14px、Bold | 16px | BackButton、BikkuriButton、BikkuriFilterButton、ElevatorSlider の階の名前 |
 | `text-caption` | <Text token="caption" weight={500}>24 / 140</Text> | 12px、Medium（BikkuriMarker の吹き出しの見出しと InlineMessage のアイコンは Bold） | 16px | Textarea の字数、BikkuriButton の説明、BikkuriMarker の吹き出しの見出し、InlineMessage のアイコン |
@@ -26,6 +26,6 @@ import { Text } from "../swatch";
 
 - 本文は `text-body-l` を基本にします。吹き出し、通知、説明など、面積が限られる場所では `text-body-s` にします。
 - 入力欄の文字は `text-body-l` にします。16px 未満にすると、iOS ではフォーカス時に画面が拡大されます。
-- ボタン、チップ、階の名前など、操作の対象の名前は `text-label` にします。
+- ボタン、チップ、階の名前など、操作の対象の名前は `text-label` にします。ErrorScreen と登録画面の開始の画面のボタンは、その画面でする操作を 1 つだけ示すので、見出しと同じ `text-heading` にします。
 - 字数やアイコンの中の数字など、補助的な情報は `text-caption` にします。
 - 表にない大きさが必要なときは、`theme.css` にトークンを足します。Tailwind の `text-sm` などは使えません。

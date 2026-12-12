@@ -25,6 +25,7 @@ export const All: Story = {
   render: () => (
     <Flow
       screens={[
+        { storyId: '画面の流れ-登録する--start', label: '開始' },
         { storyId: '画面の流れ-登録する--area', label: 'エリア' },
         { storyId: '画面の流れ-登録する--pin', label: 'ピン' },
         { storyId: '画面の流れ-登録する--comment', label: 'コメント' },
@@ -36,7 +37,9 @@ export const All: Story = {
   ),
 }
 
-export const Area: Story = { name: 'エリア' }
+export const Start: Story = { name: '開始' }
+
+export const Area: Story = { name: 'エリア', args: { started: true } }
 
 export const Pin: Story = { name: 'ピン', args: { initial: { area } } }
 
