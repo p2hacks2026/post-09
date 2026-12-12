@@ -24,6 +24,15 @@ async function expectInsideMap(page: Page, comment: Locator) {
 const floorButton = (page: Page, label: string) =>
   page.getByRole("group", { name: "階" }).getByRole("button", { name: label, exact: true });
 
+// 部屋名はフォントが届いてから描く。その描画が操作と重なると、遅い環境では動きが遅れるので、描き終わるのを待つ
+async function waitForRoomNames(page: Page) {
+  await page.waitForLoadState("networkidle");
+  await page.locator("html").evaluate((html) => {
+    const view = html.ownerDocument.defaultView;
+    return new Promise((resolve) => view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)));
+  });
+}
+
 test("表示中の階のびっくりだけを地図に置く", async ({ page }) => {
   await page.goto(storyURL);
   await expect(page.getByRole("button", { name: /びっくり$/ })).toHaveCount(3);
@@ -156,6 +165,7 @@ test("ドラッグで地図を動かせる", async ({ page }) => {
   await page.goto(storyURL);
   const door = marker(page, "紛らわしいびっくり");
   await expect(door).toBeVisible();
+  await waitForRoomNames(page);
   const before = await door.boundingBox();
   const center = await mapCenter(page);
   await page.mouse.move(center.x, center.y);
@@ -209,6 +219,7 @@ async function recordFloorChange(page: Page, label: string) {
 test("階を選ぶと、かごが動いている間に元の階が消え、行き先の階が現れる", async ({ page }) => {
   await page.goto(storyURL);
   await expect(marker(page, "紛らわしいびっくり")).toBeVisible();
+  await waitForRoomNames(page);
   const seen = await recordFloorChange(page, "2");
   expect(seen.filter((entry) => entry.startsWith("地図"))).toEqual(["地図 out 1", "地図 in 2", "地図 idle 2"]);
   expect(seen.indexOf("かご closed 2")).toBeGreaterThanOrEqual(0);
@@ -219,6 +230,7 @@ test("階を選ぶと、かごが動いている間に元の階が消え、行�
 test("元の階が消えている途中で選び直すと、先に選んだ階を出さずに、選び直した階を出す", async ({ page }) => {
   await page.goto(storyURL);
   await expect(marker(page, "紛らわしいびっくり")).toBeVisible();
+  await waitForRoomNames(page);
   const seen = await page.locator("html").evaluate(
     (html) =>
       new Promise<string[]>((resolve, reject) => {
