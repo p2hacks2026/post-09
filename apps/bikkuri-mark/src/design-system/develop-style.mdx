@@ -4,4 +4,18 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # スタイルの指定
 
-スタイルは Tailwind CSS のクラスで指定します。色は[色の変数](?path=/docs/開発-色の変数--docs)のページを見てください。
+スタイルは Tailwind CSS のクラスで指定します。色、文字、角丸、影、動きの時間は、`src/theme.css` で決めた変数の名前で指定します。
+
+| 指定するもの | 変数 | 指定の仕方 | 値の一覧 |
+|---|---|---|---|
+| 色 | `--background`、`--primary` など | `bg-background`、`text-foreground` | [色](?path=/docs/基本デザイン-色--docs)、[色の変数](?path=/docs/開発-色の変数--docs) |
+| 文字の大きさと行の高さ | `--text-*` | `text-body-s` | [文字](?path=/docs/基本デザイン-文字--docs) |
+| 角丸 | `--radius-*` | `rounded-xl` | [角丸](?path=/docs/基本デザイン-角丸--docs) |
+| 影 | `--shadow-*` | `shadow-overlay` | [影](?path=/docs/基本デザイン-影--docs) |
+| 動きの時間 | `--duration-*` | `duration-(--duration-fade)`。JS では `durationMs('fade')` | [動き](?path=/docs/基本デザイン-動き--docs) |
+
+Tailwind の標準の値（`text-sm`、`rounded-md`、`shadow-md` など）は使えません。ここにない値が必要なときは、`theme.css` に変数を足してから使います。
+
+## フォント
+
+フォントは Google Fonts から読み込みます。`index.html` に加えて、Storybook は `.storybook/preview-head.html` でも読み込みます。使うフォントを変えるときは、両方を直してください。

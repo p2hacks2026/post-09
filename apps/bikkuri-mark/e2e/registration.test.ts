@@ -40,10 +40,18 @@ test("ステップごとに画面が切り替わり、びっくりボタンを�
   await expect(comment(page)).toBeVisible();
   await expect(page.getByText("ピンを指してください")).toBeHidden();
   await expect(page.getByRole("group", { name: "階" })).toBeHidden();
+  // コメントを書く画面と、種類を選ぶ画面は分かれていて、書き始めると種類を選ぶ画面に移る
+  await expect(page.getByText("どんなびっくり？")).toBeVisible();
+  await expect(kindButton(page)).toBeHidden();
   await comment(page).fill(`ホワイトボードの横に油性ペン ${id}`);
+  await expect(page.getByText("どのタイプ？")).toBeVisible();
+  await expect(page.getByText("どんなびっくり？")).toBeHidden();
   await expect(steps(page, 3)).toBeVisible();
   await page.getByRole("button", { name: "危ないよ" }).click();
   await expect(page).toHaveURL(`/?mark=${id}`);
+  // 登録した直後は、事務局に届くことを伝えるトーストを出してから、通常の閲覧画面に切り替える
+  await expect(page.getByText("事務局にお届けします！")).toBeVisible();
+  await expect(page.getByText("事務局にお届けします！")).toBeHidden();
   // 手元の D1 にはほかのテストで登録したシールも残るので、開いているマーカーに絞り、コメントには ID を含めて区別する
   await expect(page.getByRole("button", { name: "危ないよのびっくり", expanded: true })).toBeVisible();
   await expect(page.getByText(`ホワイトボードの横に油性ペン ${id}`)).toBeVisible();
@@ -105,6 +113,8 @@ async function settledBox(locator: Locator) {
   let previous = await locator.boundingBox();
   await expect
     .poll(async () => {
+      // 同じフレームの中で続けて測ると、動いている途中でも同じ値になるので、間を空けてから測る
+      await locator.page().waitForTimeout(100);
       const current = await locator.boundingBox();
       const settled = JSON.stringify(current) === JSON.stringify(previous);
       previous = current;

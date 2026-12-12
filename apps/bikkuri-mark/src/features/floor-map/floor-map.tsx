@@ -60,7 +60,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
   return (
     // 高さは使う側が className で変えられる。画面に収めるときは flex-1 などで残りの高さに合わせる
     <div className={cn('flex h-[60vh] min-h-80', className)}>
-      <div className="relative flex-1 border-2 border-line">
+      <div className="relative flex-1">
         <Map
           ref={mapRef}
           // マーカーの z-index を地図の中だけで効かせ、地図に重ねたスライダーより前に出さない
@@ -105,15 +105,15 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
               type="line"
               // 歩いて通れる場所どうしの境目は線で区切らず、ひと続きの床に見せる
               filter={['all', ['==', ['get', 'level'], floor], ['!=', ['get', 'kind'], 'corridor']]}
-              paint={{ 'line-color': colors.mapLine, 'line-width': 1 }}
+              paint={{ 'line-color': colors.mapLine, 'line-width': colors.mapLineWidth }}
             />
           </Source>
           <Source id="stair-treads" type="geojson" data={stairTreads}>
-            <Layer id="stair-tread" type="line" filter={['==', ['get', 'level'], floor]} paint={{ 'line-color': colors.mapLine, 'line-width': 1 }} />
+            <Layer id="stair-tread" type="line" filter={['==', ['get', 'level'], floor]} paint={{ 'line-color': colors.mapLine, 'line-width': colors.mapLineWidth }} />
           </Source>
           <Source id="doors" type="geojson" data={doors}>
             {/* 壁の線（幅 1）を、なめらかにした縁まで覆うように太くする */}
-            <Layer id="door" type="line" filter={['==', ['get', 'level'], floor]} paint={{ 'line-color': ['case', ['get', 'outside'], colors.background, colors.mapRoom], 'line-width': ['case', ['get', 'outside'], 2.5, 1.4] }} />
+            <Layer id="door" type="line" filter={['==', ['get', 'level'], floor]} paint={{ 'line-color': ['case', ['get', 'outside'], colors.background, colors.mapRoom], 'line-width': ['case', ['get', 'outside'], colors.mapLineWidth + 1.5, colors.mapLineWidth + 0.4] }} />
           </Source>
           <Source id="room-labels" type="geojson" data={roomLabelPoints}>
             <Layer
@@ -141,7 +141,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
                 'text-allow-overlap': true,
                 'text-ignore-placement': true,
               }}
-              paint={{ 'text-color': ['match', ['get', 'kind'], 'elevator', colors.mapRoom, colors.mapLabel] }}
+              paint={{ 'text-color': colors.mapLabel }}
             />
           </Source>
           {children}
@@ -151,7 +151,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
           inert={!showFloorSlider}
           className={cn(
             'absolute inset-y-0 right-0 flex items-center pr-2',
-            'transition-[opacity,visibility] duration-300 motion-reduce:transition-none',
+            'transition-[opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
             showFloorSlider ? 'visible opacity-100' : 'invisible opacity-0',
           )}
         >

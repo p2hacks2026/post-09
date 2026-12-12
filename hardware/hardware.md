@@ -30,3 +30,15 @@ Python使用予定
 | 橙 | 信号 | 7（GPIO4） |
 
 信号のパルスは、カーネルの `pwm-gpio` のドライバーで出す（`/boot/firmware/config.txt` に `dtoverlay=pwm-gpio,gpio=4`）。3.5mm の音声出力が PWM の回路を使うため、PWM の回路は使わない。
+
+## 発券機の起動
+
+Raspberry Pi で、`hardware/` から次のコマンドを実行する。
+
+```sh
+uv run ticket-machine --standby-angle <待機の角度> --eject-angle <排出の角度>
+```
+
+起動すると、サーボが待機の角度に動き、カードのタッチを待つ。終了は Ctrl+C。
+
+オプションの一覧は `uv run ticket-machine --help`、詳しい使い方は [ticket-machine/README.md](ticket-machine/README.md) にある。

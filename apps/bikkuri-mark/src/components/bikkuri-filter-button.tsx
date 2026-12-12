@@ -1,34 +1,48 @@
-import type { ComponentProps } from 'react'
+import { useId, type ComponentProps } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
 import { cn } from '@app/lib/utils'
-import { bikkuriKinds } from './bikkuri-kinds'
+import { BikkuriMark } from './bikkuri-shape'
+import { bikkuriKinds, bikkuriMarkFills } from './bikkuri-kinds'
 
 type BikkuriFilterButtonProps = Omit<ComponentProps<'button'>, 'children' | 'aria-pressed'> & {
   /** びっくりの種類 */
   variant: MarkKind
   /** その種類を表示しているか */
   pressed: boolean
+  /** その種類のシールの数 */
+  count: number
 }
 
-/** びっくりの種類ごとに、表示と非表示を切り替えるボタン */
-export function BikkuriFilterButton({ variant, pressed, className, type = 'button', ...props }: BikkuriFilterButtonProps) {
+/** 表示しているときの地の色 */
+const tones = {
+  abunai: 'bg-kind-abunai-soft',
+  kaiketsu: 'bg-kind-kaiketsu-soft',
+} as const satisfies Record<MarkKind, string>
+
+/** びっくりの種類と数を示し、押すたびにその種類の表示と非表示を切り替えるチップ */
+export function BikkuriFilterButton({ variant, pressed, count, className, type = 'button', ...props }: BikkuriFilterButtonProps) {
+  const countId = useId()
   return (
     <button
       type={type}
       aria-pressed={pressed}
+      aria-describedby={countId}
       className={cn(
-        'inline-flex h-16 items-center justify-center gap-2 border-2 border-line bg-background px-3 text-foreground',
-        'hover:bg-surface-hover active:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-        !pressed && 'border-dashed',
+        'inline-flex h-[34px] items-center gap-1.5 rounded-full px-2.5 text-label text-foreground',
+        'shadow-raised',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        pressed ? tones[variant] : 'bg-surface',
         className,
       )}
       {...props}
     >
-      {/* 種類ごとの「！」の形は決まっていないので、どの種類も同じ「！」を表示し、横に出す名前で見分ける */}
-      <span aria-hidden="true" className={cn('text-3xl leading-none font-bold', !pressed && 'text-muted-foreground')}>
-        ！
+      <BikkuriMark className={pressed ? bikkuriMarkFills[variant] : 'fill-muted-foreground'} />
+      <span className="font-bold">{bikkuriKinds[variant]}</span>
+      {/* 数は見た目では名前の横に出し、読み上げでは名前に含めず、補足（aria-describedby）として読む。補足の要素は、隠れていても読まれる */}
+      <span aria-hidden="true">{count}</span>
+      <span id={countId} hidden>
+        {count} 件
       </span>
-      <span className="text-sm">{bikkuriKinds[variant]}</span>
     </button>
   )
 }

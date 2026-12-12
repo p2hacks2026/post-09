@@ -10,12 +10,12 @@ type InlineMessageProps = Omit<ComponentProps<'p'>, 'children'> & {
 export function InlineMessage({ message, className, ...props }: InlineMessageProps) {
   return (
     // 読み上げは、role="alert" の要素が先にあって中身が変わったときに起きるので、メッセージがなくても要素は残す
-    <p role="alert" className={cn('flex h-6 items-center gap-2 text-sm text-foreground', className)} {...props}>
+    <p role="alert" className={cn('flex h-6 items-center gap-2 text-body-s text-foreground', className)} {...props}>
       {message !== null && (
         <>
           <span
             aria-hidden="true"
-            className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-foreground text-xs font-bold text-background"
+            className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-foreground text-caption font-bold text-background"
           >
             ！
           </span>

@@ -1,5 +1,6 @@
 import argparse
 import functools
+import math
 from pathlib import Path
 import sys
 from collections.abc import Callable
@@ -20,11 +21,19 @@ def _angle(value: str) -> float:
     return angle
 
 
+def _positive_seconds(value: str) -> float:
+    seconds = float(value)
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise argparse.ArgumentTypeError("移動時間は 0 より大きい有限の秒数で指定してください")
+    return seconds
+
+
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="カードのタッチでシールを 1 枚排出する")
     parser.add_argument("--standby-angle", type=_angle, required=True, help="シールを出していないときのサーボの角度（0〜180 度）")
     parser.add_argument("--eject-angle", type=_angle, required=True, help="シールを押し出すときのサーボの角度（0〜180 度）")
     parser.add_argument("--hold-seconds", type=float, default=0.5, help="排出の角度で止めておく時間（秒、既定: 0.5）")
+    parser.add_argument("--move-seconds", type=_positive_seconds, default=1.0, help="角度間の片道移動時間（秒、既定: 1.0）")
     parser.add_argument("--device", default="usb", help="nfcpy に渡す読み取り機のパス（既定: usb）")
     parser.add_argument("--sound", type=Path, default=DEFAULT_SOUND, help="カードを検出したときに鳴らす WAV ファイル（既定: 同梱のタッチ音）")
     return parser.parse_args(argv)
@@ -50,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
                 pass
 
     show = functools.partial(print, flush=True)
-    servo = Servo(args.standby_angle, args.eject_angle, args.hold_seconds)
+    servo = Servo(args.standby_angle, args.eject_angle, args.hold_seconds, args.move_seconds)
     sound = Sound(args.sound, show=show)
     print("カードをタッチしてください（Ctrl+C で終了）", flush=True)
     run(servo, sound.play, listen, show=show)

@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
-import { bikkuriKinds } from '@app/components/bikkuri-kinds'
+import { bikkuriKinds, bikkuriMarkFills } from '@app/components/bikkuri-kinds'
+import { BikkuriMark } from '@app/components/bikkuri-shape'
 import { cn } from '@app/lib/utils'
 import { PinShape } from './floor-pin'
 
@@ -29,7 +30,12 @@ export function BikkuriMarker({ kind, comment, open, onToggle, className }: Bikk
         onToggle()
       }}
     >
-      <PinShape open={open}>
+      <PinShape kind={kind} open={open}>
+        {/* 開いた吹き出しの見出し。種類の名前は、ボタンの読み上げの名前にあるので、ここは読み上げない */}
+        <span aria-hidden="true" className="mb-1 flex items-center gap-[5px] text-caption font-bold">
+          <BikkuriMark className={bikkuriMarkFills[kind]} />
+          {bikkuriKinds[kind]}
+        </span>
         <span id={commentId} className="select-text">
           {comment}
         </span>

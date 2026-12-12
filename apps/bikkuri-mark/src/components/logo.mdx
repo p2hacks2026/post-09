@@ -1,0 +1,39 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as LogoStories from './logo.stories'
+
+<Meta of={LogoStories} />
+
+# Logo
+
+ロゴは、画面の右上に置く、「！」のマークと「MARK」の文字です。
+
+<Canvas of={LogoStories.All} />
+
+## 用途
+
+- 登録画面と閲覧画面のヘッダーの右に置く。
+- 橙の背景の上に置くときは、`light` で白にする。
+
+## 状態
+
+| 状態 | 表示 |
+|---|---|
+| 通常 | マークと文字を、`--primary` から `--primary-strong` への縦のグラデーションで塗る |
+| `light` | マークと文字を白にする |
+
+## アクセシビリティ
+
+- 全体を 1 つの画像（`role="img"`）として、「MARK」と読み上げる。マークと文字は、個別には読み上げない。
+
+## 実装
+
+- マークは SVG、文字は Zen Maru Gothic の Bold。
+- 押せない。
+
+### 寸法と色
+
+| 項目 | 値 |
+|---|---|
+| マーク | 28px 四方 |
+
+<Controls of={LogoStories.Default} />
