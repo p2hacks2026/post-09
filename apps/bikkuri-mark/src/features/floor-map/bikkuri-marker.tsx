@@ -22,7 +22,8 @@ export function BikkuriMarker({ kind, comment, open, onToggle, className }: Bikk
   const commentId = useId()
   return (
     <span
-      className={cn('relative block', className)}
+      // maplibre-gl の CSS が地図の中の文字を Helvetica などにするので、アプリのフォントに戻す
+      className={cn('relative block font-sans', className)}
       // 開いている間は、ボタンの代わりに開いた四角がタップを受けて閉じる。文字を選択した直後のタップでは閉じない
       onClick={() => {
         if (!open) return
