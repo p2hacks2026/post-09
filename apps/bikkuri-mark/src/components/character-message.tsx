@@ -22,14 +22,7 @@ export function CharacterMessage({
   action,
   characterClassName,
   bodyClassName,
-  titleClassName,
-  actionClassName,
-}: CharacterMessageProps & {
-  characterClassName?: string
-  bodyClassName?: string
-  titleClassName?: string
-  actionClassName?: string
-}) {
+}: CharacterMessageProps & { characterClassName?: string; bodyClassName?: string }) {
   return (
     <div className="flex flex-col px-4 text-center">
       {/* 「！」の足元が、橙の面の上端に来る高さ */}
@@ -42,7 +35,8 @@ export function CharacterMessage({
         )}
       </div>
       <div className={cn('flex flex-col items-center pt-10 pb-8 font-bold text-white', bodyClassName)}>
-        <h1 className={cn('text-title text-balance', titleClassName)}>{title}</h1>
+        {/* 14 字の見出しが幅 360px の画面で 1 行に収まるよう、見出しだけ画面の端から 8px まで広げる */}
+        <h1 className="-mx-2 text-heading text-balance">{title}</h1>
         <p className="mt-2 text-lead">
           {description.map((phrase) => (
             <span key={phrase} className="inline-block">
@@ -50,13 +44,15 @@ export function CharacterMessage({
             </span>
           ))}
         </p>
-        {/* リンクはルーターの Link を使うので、要素は使う側が作り、見た目だけをここで付ける */}
+        {/*
+          リンクはルーターの Link を使うので、要素は使う側が作り、見た目だけをここで付ける。
+          橙の文字は、ほかのボタンのホバーの地（--surface-hover）の上ではコントラスト比が 3:1 を下回るので、押しても地を白のままにする
+        */}
         <div
           className={cn(
-            'mt-8 *:flex *:h-14 *:items-center *:rounded-full *:bg-surface *:px-8 *:text-body-l *:text-foreground *:shadow-overlay',
+            'mt-8 *:flex *:h-14 *:items-center *:rounded-full *:bg-surface *:px-8 *:text-heading *:text-primary-deep *:shadow-overlay',
             '*:transition-transform *:duration-(--duration-interaction) *:active:translate-y-0.5 *:motion-reduce:transition-none',
-            '*:hover:bg-surface-hover *:active:bg-surface-hover *:focus-visible:outline-2 *:focus-visible:outline-offset-2 *:focus-visible:outline-ring',
-            actionClassName,
+            '*:focus-visible:outline-2 *:focus-visible:outline-offset-2 *:focus-visible:outline-ring',
           )}
         >
           {action}

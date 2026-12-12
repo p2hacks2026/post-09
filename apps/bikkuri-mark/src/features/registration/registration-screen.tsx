@@ -248,10 +248,6 @@ function StartMessage({ open, onStart }: { open: boolean; onStart: () => void })
           !open && '*:invisible *:opacity-0 *:delay-(--duration-fade)',
         )}
         bodyClassName={fade(open)}
-        // 見出しとボタンは、次の画面の見出し（「どの辺りですか？」）と同じ役割なので、同じ大きさにする
-        titleClassName="text-heading"
-        // 橙の文字は、ホバーの地（--surface-hover）の上ではコントラスト比が 3:1 を下回るので、地を白のままにする
-        actionClassName="*:text-heading *:text-primary-deep *:hover:bg-surface *:active:bg-surface"
         title="びっくりを登録しよう！"
         description={['シールを貼った場所と、', '気づいたことを教えてください']}
         action={
