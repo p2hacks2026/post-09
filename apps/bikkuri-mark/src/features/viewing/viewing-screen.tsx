@@ -102,7 +102,7 @@ export function ViewingScreen({ mark, introMs = INTRO_MS }: ViewingScreenProps) 
         <div
           inert={intro}
           className={cn(
-            'absolute inset-x-2 top-3 flex flex-wrap gap-1.5 transition-[opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
+            'absolute inset-x-2 top-3 flex flex-wrap gap-2 transition-[opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
             intro ? 'invisible opacity-0' : 'visible opacity-100',
           )}
         >
@@ -113,6 +113,8 @@ export function ViewingScreen({ mark, introMs = INTRO_MS }: ViewingScreenProps) 
               pressed={shownKinds.has(kind)}
               count={marks.filter((m) => m.floor === floor && m.kind === kind).length}
               onClick={() => toggleKind(kind)}
+              // 地図の幅いっぱいに広げる。広い画面と、折り返して 1 つだけになった行で間延びしないよう、上限を付ける
+              className="max-w-34 flex-auto"
             />
           ))}
         </div>

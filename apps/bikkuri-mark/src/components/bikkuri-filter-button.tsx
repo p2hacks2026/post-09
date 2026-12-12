@@ -29,7 +29,7 @@ export function BikkuriFilterButton({ variant, pressed, count, className, type =
       aria-pressed={pressed}
       aria-describedby={countId}
       className={cn(
-        'inline-flex h-[34px] items-center gap-1 rounded-full px-2 text-label whitespace-nowrap text-foreground',
+        'inline-flex h-[34px] items-center justify-center gap-1 rounded-full px-2 text-label whitespace-nowrap text-foreground',
         'shadow-raised',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         pressed ? tones[variant] : 'bg-surface',
