@@ -182,7 +182,7 @@ test("409 以外のエラーなら、保存に失敗したメッセージを出�
     route.fulfill({ status: 500, contentType: "application/problem+json", json: { type: "about:blank", title: "Internal Server Error", status: 500 } }),
   );
   await kindButton(page).click();
-  await expect(page.getByRole("alert").getByText("保存できません！もう一度押してください", { exact: true })).toBeVisible();
+  await expect(page.getByRole("alert").getByText("保存できません！時間をあけて押してください", { exact: true })).toBeVisible();
   await expect(kindButton(page)).toBeEnabled();
 });
 
@@ -201,6 +201,6 @@ test("幅 360px の画面でも、通信と保存の失敗のメッセージを�
     route.fulfill({ status: 500, contentType: "application/problem+json", json: { type: "about:blank", title: "Internal Server Error", status: 500 } }),
   );
   await kindButton(page).click();
-  await expect(page.getByRole("alert").getByText("保存できません！もう一度押してください", { exact: true })).toBeVisible();
+  await expect(page.getByRole("alert").getByText("保存できません！時間をあけて押してください", { exact: true })).toBeVisible();
   expect(await isTruncated()).toBe(false);
 });
