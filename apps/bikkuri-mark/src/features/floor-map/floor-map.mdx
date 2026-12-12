@@ -104,7 +104,7 @@ import * as FloorMapStories from './floor-map.stories'
 - 地図に重ねるもの（レイヤー、マーカー）は `children` で渡す。地図は `mapRef` で外から操作する。`onLoad`、`onMoveEnd`、`onResize` を受け取れる。
 - `showFloorSlider` を `false` にすると、スライダーを出さない。
 - 高さは既定で画面の 60%（最小 20rem）で、使う側が `className` で変える。画面に収めるときは、`flex-1` などで残りの高さに合わせる。
-- 地図の色は CSS ではなくスタイルの値なので、`theme.css` の変数を読んで渡す（`themeColors`）。部屋番号はスタイルに `glyphs` を書かず、端末のフォントで描く。
+- 地図の色は CSS ではなくスタイルの値なので、`theme.css` の変数を読んで渡す（`themeColors`）。名前と部屋番号は、スタイルに `glyphs` を書かず、ページに読み込んだ Zen Maru Gothic で描く。フォントを読み込み終えるまで、名前と部屋番号は出さない。
 - 地図は MapLibre（`maplibre-gl` と `@vis.gl/react-maplibre`）で描く。
 
 <Controls of={FloorMapStories.Preview} />

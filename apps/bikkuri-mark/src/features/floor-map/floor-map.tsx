@@ -3,7 +3,7 @@ import { Layer, Map, Source, type MapRef } from '@vis.gl/react-maplibre'
 import type { MapLayerMouseEvent, PaddingOptions, StyleSpecification } from 'maplibre-gl'
 // Vite では maplibre-gl がワーカーのファイルを見つけられないので、URL を渡す（docs/notes/floor-map/maplibre-findings.md の 2）
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { Fragment, useMemo, useState, type ReactNode, type Ref } from 'react'
+import { Fragment, useEffect, useMemo, useState, type ReactNode, type Ref } from 'react'
 import { cn } from '@app/lib/utils'
 import { floorPadding } from './floor-padding'
 import { ElevatorSlider } from './elevator-slider'
@@ -31,6 +31,14 @@ const labelOpacity: Expression = [
     ['case', ['>=', ['*', ['get', 'size'], PIXELS_PER_METER_AT_ZOOM_0 * 2 ** zoom], MIN_LABEL_PIXELS], 1, 0],
   ]),
 ]
+
+const LABEL_FONT = 'Zen Maru Gothic'
+const noLabels: typeof roomLabelPoints = { type: 'FeatureCollection', features: [] }
+
+// MapLibre は一度描いた文字を使い回すので、フォントが届く前に描くと、端末のフォントのまま残る。
+// Google Fonts は文字の範囲ごとにファイルを分けているので、使う文字を渡してすべて読み込む
+const loadLabelFont = () =>
+  document.fonts.load(`24px "${LABEL_FONT}"`, roomLabelPoints.features.map((f) => f.properties.text).join(''))
 
 type FloorMapProps = {
   /** スライダーで選んでいる階 */
@@ -74,6 +82,18 @@ export function FloorMap({ floor, transition: { shownFloor, phase }, onFloorChan
   const [drawn, setDrawn] = useState(false)
   const showPlaceholder = Boolean(placeholder) && !drawn
   const colors = useMemo(() => themeColors(), [])
+  const [labelFontLoaded, setLabelFontLoaded] = useState(false)
+  useEffect(() => {
+    let ignore = false
+    const finish = () => {
+      if (!ignore) setLabelFontLoaded(true)
+    }
+    // 読み込めなかったときも、端末のフォントで名前を出す
+    loadLabelFont().then(finish, finish)
+    return () => {
+      ignore = true
+    }
+  }, [])
 
   const mapStyle = useMemo<StyleSpecification>(
     () => ({
@@ -140,7 +160,7 @@ export function FloorMap({ floor, transition: { shownFloor, phase }, onFloorChan
           <Source id="floor-plan" type="geojson" data={floorPlan} />
           <Source id="stair-treads" type="geojson" data={stairTreads} />
           <Source id="doors" type="geojson" data={doors} />
-          <Source id="room-labels" type="geojson" data={roomLabelPoints} />
+          <Source id="room-labels" type="geojson" data={labelFontLoaded ? roomLabelPoints : noLabels} />
           {/*
             階ごとにレイヤーを持ち、不透明度だけで切り替える。1 組のレイヤーの filter を替えると、
             図面を作り直すまで前の階が残り、フェードで現れる途中で次の階に入れ替わって見える
@@ -175,10 +195,10 @@ export function FloorMap({ floor, transition: { shownFloor, phase }, onFloorChan
                   source="room-labels"
                   type="symbol"
                   filter={['==', ['get', 'level'], level]}
-                  // スタイルに glyphs を書かないので、text-font は端末のフォント名として読まれ、日本語も端末のフォントで描ける（maplibre-gl の src/render/glyph_manager.ts）
+                  // スタイルに glyphs を書かないので、text-font は CSS のフォント名として読まれ、ページに読み込んだフォントで描ける（maplibre-gl の src/render/glyph_manager.ts）
                   layout={{
                     'text-field': ['get', 'text'],
-                    'text-font': ['sans-serif'],
+                    'text-font': [LABEL_FONT],
                     // 文字の高さはメートルで決めてあるので、図面に書いた文字のように地図の縮尺に合わせて大きさを変える。
                     // 1 m のピクセル数は、ズームが 1 上がるごとに 2 倍になる
                     'text-size': [
