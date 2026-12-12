@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { isValidMarkId } from '@shared/entity/mark/id'
-import { RegistrationScreen } from '@app/features/registration/registration-screen'
+import { Registration } from '@app/features/registration/registration'
 
 export const Route = createFileRoute('/register/$id')({
   beforeLoad: ({ params }) => {
@@ -10,6 +10,6 @@ export const Route = createFileRoute('/register/$id')({
   },
   component: function Register() {
     const { id } = Route.useParams()
-    return <RegistrationScreen id={id} />
+    return <Registration id={id} />
   },
 })
