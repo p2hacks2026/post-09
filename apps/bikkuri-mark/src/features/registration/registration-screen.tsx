@@ -54,14 +54,16 @@ const ELLIPSE_OVERHANG = 142
 type RegistrationScreenProps = {
   /** シールの ID。URL の `/register/<ID>` の `<ID>` */
   id: string
+  /** 入力の途中から始めるときの値。Storybook で、途中の画面を直接表示するために使う */
+  initial?: { area: [number, number]; placed?: [number, number]; comment?: string }
 }
 
 /**
  * シールを貼った場所とびっくりを登録する画面（docs/spec/画面/登録画面.md）。
  * エリア、ピン、コメントのステップごとに画面を切り替える
  */
-export function RegistrationScreen({ id }: RegistrationScreenProps) {
-  const [step, setStep] = useState<Step>('area')
+export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
+  const [step, setStep] = useState<Step>(!initial ? 'area' : initial.placed ? 'comment' : 'pin')
   const height = useKeyboardSafeHeight()
   const buttonsRef = useRef<HTMLDivElement>(null)
 
@@ -76,9 +78,9 @@ export function RegistrationScreen({ id }: RegistrationScreenProps) {
     return () => window.removeEventListener('resize', scroll)
   }, [])
   const [floor, setFloor] = useState<FloorId>('1')
-  const [area, setArea] = useState<[number, number] | null>(null)
-  const [placed, setPlaced] = useState<[number, number] | null>(null)
-  const [comment, setComment] = useState('')
+  const [area, setArea] = useState<[number, number] | null>(initial?.area ?? null)
+  const [placed, setPlaced] = useState<[number, number] | null>(initial?.placed ?? null)
+  const [comment, setComment] = useState(initial?.comment ?? '')
   const screen: Screen = step === 'comment' && comment !== '' ? 'type' : step
 
   // 「！」を置き直すたびに待ち直す。待つ間に戻ったり階を変えたりしたら、移らない

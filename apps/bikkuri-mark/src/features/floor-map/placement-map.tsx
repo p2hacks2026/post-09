@@ -94,6 +94,8 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
         if (!area) mapRef.current?.fitBounds(floorBounds(floor), { padding: floorPadding(showFloorSlider), duration: 0 })
       }}
       mapRef={mapRef}
+      // 初めから area があるときは、拡大した表示から始める。縦に低い地図でも同じくらいの縮尺になるよう、上下は余白を空けない
+      {...(area && { bounds: areaBounds(area), padding: { top: 0, bottom: 0, left: 48, right: 48 } })}
       showFloorSlider={showFloorSlider}
       className={className}
     >

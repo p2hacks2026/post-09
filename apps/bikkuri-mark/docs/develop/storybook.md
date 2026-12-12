@@ -34,6 +34,7 @@ Storybook だけを起動するときは `pnpm storybook` を使います。`htt
 | `.storybook/preview.ts` | すべての story に共通する設定。`src/index.css` を読み込むので、story でも Tailwind CSS のクラスを使える |
 | `src/**/*.stories.tsx` | story。コンポーネントの隣に置く |
 | `src/design-system/**/*.mdx` | デザインシステムの説明のページ。コンポーネントに結びつかないもの（コンセプト、原則、基本デザイン、デザインパターン、開発、参考文献） |
+| `src/screen-flows/` | 画面の流れ。流れごとに、アプリの画面を並べて見る story と、画面ごとの story |
 | `src/**/*.mdx` | コンポーネントの説明のページ。コンポーネントの隣に置く |
 | `vite.config.ts` | `pnpm dev` で Storybook を起動するプラグインと、`/storybook/` のプロキシ |
 
@@ -42,6 +43,14 @@ Storybook はプロジェクトの `vite.config.ts` を読み込むので、`@ap
 ## story を足す
 
 コンポーネントの隣に `<コンポーネント名>.stories.tsx` を置きます。`src/App.stories.tsx` が例です。
+
+## 画面の流れを見る
+
+サイドバーの「画面の流れ」で、入力や画面の移動をせずに、アプリの画面を流れごとに見られます。流れの「全体」は、すべての画面をスマートフォンの大きさで並べます。画面の名前を押すと、その画面だけを新しいタブで開きます。画面はそのまま操作でき、続きの画面に移ります。
+
+- 画面はアプリと同じコンポーネントです。`src/screen-flows/screen.tsx` の `Screen` に、開く URL と、入力の途中から始めるときの値を渡します
+- `/api/v1/marks` は `src/screen-flows/mock-marks-api.ts` の見本が応答するので、操作しても D1 には登録されません
+- 画面を足すときは、流れの `*.stories.tsx` に story を足し、同じファイルの `All` にも story の ID と名前を足します
 
 ## 説明のページを書く
 

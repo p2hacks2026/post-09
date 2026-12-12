@@ -17,10 +17,12 @@ const INTRO_MS = 800
 type ViewingScreenProps = {
   /** 開いているびっくりのシールの ID。URL の `?mark=<ID>`。初期表示の階もこれで決める */
   mark: string | undefined
+  /** 登録した直後の導入を見せる時間（ms）。Storybook で、導入を表示したままにするために使う */
+  introMs?: number
 }
 
 /** 登録されたびっくりを地図で見る画面（docs/spec/画面/閲覧画面.md） */
-export function ViewingScreen({ mark }: ViewingScreenProps) {
+export function ViewingScreen({ mark, introMs = INTRO_MS }: ViewingScreenProps) {
   const [marks, setMarks] = useState<ViewingMark[]>([])
   // 取得するまでは本部棟の 1 階を出し、取得したら mark のシールの階に切り替える
   const [floor, setFloor] = useState<FloorId>('1')
@@ -32,9 +34,9 @@ export function ViewingScreen({ mark }: ViewingScreenProps) {
     const timer = setTimeout(() => {
       clearJustRegistered()
       setIntro(false)
-    }, INTRO_MS)
+    }, introMs)
     return () => clearTimeout(timer)
-  }, [intro])
+  }, [intro, introMs])
   useEffect(() => {
     let ignore = false
     const load = async () => {
