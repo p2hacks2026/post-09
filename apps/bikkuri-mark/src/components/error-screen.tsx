@@ -23,7 +23,8 @@ export function ErrorScreen({ character, title, description, action, leaving = f
         )}
       />
       <div className="absolute top-0 right-4 flex h-[58px] items-center pt-3">
-        <Logo />
+        {/* ScreenHeader のロゴと同じ位置にする */}
+        <Logo className="-translate-y-1.5" />
       </div>
       <CharacterMessage character={character} title={title} description={description} action={action} leaving={leaving} dropClassName={DROP} />
     </main>

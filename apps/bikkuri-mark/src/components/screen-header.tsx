@@ -29,7 +29,8 @@ export function ScreenHeader({ title, light = false, titleHidden = false, childr
       >
         {title}
       </h1>
-      <Logo light={light} className="ml-auto" />
+      {/* ロゴの下端を、モードの名前の文字の下端に揃える */}
+      <Logo light={light} className="ml-auto -translate-y-1.5" />
     </header>
   )
 }
