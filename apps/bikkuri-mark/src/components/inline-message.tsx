@@ -20,8 +20,8 @@ export function InlineMessage({ message, className, ...props }: InlineMessagePro
           >
             ！
           </span>
-          {/* 1 行に収まらない文字は省略し、高さを変えない。読み上げでは省略しない。幅 360px の画面でも 20 字ほどが収まるよう、狭い画面では字間を詰める */}
-          <span className="min-w-0 truncate max-[374px]:tracking-tighter">{message}</span>
+          {/* 1 行に収まらない文字は省略し、高さを変えない。読み上げでは省略しない */}
+          <span className="min-w-0 truncate">{message}</span>
         </span>
       )}
     </p>
