@@ -5,7 +5,7 @@ import * as BikkuriMarkerStories from './bikkuri-marker.stories'
 
 # BikkuriMarker
 
-びっくりマーカーは登録されたびっくりを地図の上に示し、タップするとコメントを表示するコンポーネントです（[#14](https://github.com/p2hacks2026/post-09/issues/14)）。種類ごとの色で表します。
+びっくりマーカーは登録されたびっくりを地図の上に示し、タップするとコメントを表示するコンポーネントです（[#14](https://github.com/p2hacks2026/post-09/issues/14)）。種類ごとの色と顔で表します。
 
 <Canvas of={BikkuriMarkerStories.All} />
 
@@ -20,15 +20,15 @@ import * as BikkuriMarkerStories from './bikkuri-marker.stories'
 - 全体で「！」をかたどる。縦長の四角が「！」の棒、その下のシールの丸が「！」の点に当たる。
 - 四角は吹き出しで、下の辺の右寄りから尻尾が出る。開くと、この吹き出しの中にコメントが入る。
 - シールの丸は、右上がめくれたシールの形にする。丸の中心が、びっくりの位置を指す。
-- 閉じた形は、四角と丸を種類の色（`--kind-*`）で塗り、白い縁を付ける。
+- 閉じた形は、四角と丸を種類の色（`--kind-*`）で塗り、白い縁を付ける。四角には、[BikkuriButton](?path=/docs/ui-bikkuributton--docs) の「！」と同じ、種類ごとの顔を白で描く。小さくても見えるよう、線はボタンの顔より太くする。
 - 開いた吹き出しは、種類の淡い色（`--kind-*-soft`）の地にし、見出しに種類の色の小さな「！」（`BikkuriMark`）と種類の名前を、その下にコメントを出す。尻尾は吹き出しと同じ淡い色にする。
 
 ## 状態
 
 | 状態 | 表示 |
 |---|---|
-| 閉じている | 「！」の形で表示する。コメントは表示しない |
-| 開いている | 吹き出しの四角を上と左右に広げ、中にコメントを表示する。全角 140 字のコメントも、はみ出さずに表示する。シールの丸の位置は変えない |
+| 閉じている | 顔の付いた「！」の形で表示する。コメントは表示しない |
+| 開いている | 吹き出しの四角を上と左右に広げ、顔の代わりにコメントを表示する。全角 140 字のコメントも、はみ出さずに表示する。シールの丸の位置は変えない |
 | フォーカス | キーボードで選んだときに、マーカーの周りにフォーカスリングを表示する（`:focus-visible`） |
 
 ## 操作
@@ -41,21 +41,21 @@ import * as BikkuriMarkerStories from './bikkuri-marker.stories'
 
 ## 動き
 
-- 開くときは、四角を広げてから、コメントをフェードして表示する。閉じるときは逆の順に動く。
+- 開くときは、顔をフェードして消しながら四角を広げ、そのあとコメントをフェードして表示する。閉じるときは逆の順に動く。
 - 動きの長さは、展開とフェードの時間を使う（[動き](?path=/docs/基本デザイン-動き--docs)）。
 - OS で視差効果を減らす設定にしているときは、四角を広げる動きもフェードもせず、開いた状態と閉じた状態をすぐに切り替える。
 
 ## アクセシビリティ
 
-- マーカーはボタンで、読み上げの名前は `<種類の名前>のびっくり`（例: 「危ないよのびっくり」）。種類の名前は [BikkuriButton](?path=/docs/ui-bikkuributton--docs) と同じものを使う。
+- マーカーはボタンで、読み上げの名前は `<種類の名前>びっくり`（例: 「危ないびっくり」）。種類の名前は [BikkuriButton](?path=/docs/ui-bikkuributton--docs) と同じものを使う。
 - キーボードではボタンで開閉する。
 - 開いているかを `aria-expanded` で伝える。
 - コメントは、ボタンの名前とは別に読み上げられる。
 
 ## 実装
 
-- 種類は `kind`、コメントは `comment` で渡す。`kind` で、色と読み上げの名前が変わる。種類を足すときは、`shared/entity/mark/mark.ts` の `markKinds` に足し、画面に出す名前を `src/components/bikkuri-kinds.ts` に足す。
-- 「！」の形は、小さな印を `BikkuriMark`、ピンの形を `BikkuriShape`（`src/components/bikkuri-shape.tsx`）で描く。`BikkuriShape` は、種類のない橙のピンと、[BikkuriButton](?path=/docs/ui-bikkuributton--docs) のシールにも使う。
+- 種類は `kind`、コメントは `comment` で渡す。`kind` で、色、顔、読み上げの名前が変わる。種類を足すときは、`shared/entity/mark/mark.ts` の `markKinds` に足し、画面に出す名前を `src/components/bikkuri-kinds.ts` に、顔を `src/components/bikkuri-character.tsx` に足す。
+- 「！」の形は `PinShape`（`floor-pin.tsx`）、顔は `BikkuriFace`（`src/components/bikkuri-character.tsx`）、見出しの小さな印は `BikkuriMark`（`src/components/bikkuri-shape.tsx`）で描く。
 - 開いているかは使う側が持つ。`open` で渡し、開閉の操作を受けたときは `onToggle` を呼ぶ。
 - 地図に置くときは、シールの丸の中心がびっくりの位置に来るよう、マーカーの下端を位置に合わせて、丸の半径（`STICKER_SIZE / 2`）だけ下にずらす。
 

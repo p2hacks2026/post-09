@@ -23,7 +23,7 @@
 
 - テストは `e2e/*.test.ts` に置く
 - `pnpm test:e2e` は、`vite build` でビルドした画面と Worker と、`dist/client/storybook` にビルドした Storybook を `vite preview` で動かし、Chromium で開く（`playwright.config.ts`）
-- コンポーネントのテストは、`/storybook/iframe.html?id=<story の id>&viewMode=story` を開く（`e2e/step-indicator.test.ts`）
+- コンポーネントのテストは、`/storybook/iframe.html?id=<story の id>&viewMode=story` を開く（`e2e/textarea.test.ts`）
 - `pnpm test:e2e:dev` は、ビルドもサーバーの起動もせず、起動済みの dev サーバー（`http://localhost:5173`）につなぐ。ファイルを指定すると、そのテストだけを実行する
 - Chromium は初めて使う前に `pnpm exec playwright install chromium` で入れる
 - 画面の要素は `getByRole` などで、利用者から見える役割と名前で探す

@@ -1,0 +1,28 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as ScreenHeaderStories from './screen-header.stories'
+
+<Meta of={ScreenHeaderStories} />
+
+# ScreenHeader
+
+画面のヘッダーは、いまのモードの名前と [Logo](?path=/docs/ui-logo--docs) を、画面の上端に表示するコンポーネントです。
+
+<Canvas of={ScreenHeaderStories.All} />
+
+## 用途
+
+- 登録画面と閲覧画面の上端に置く。
+- 左端に [BackButton](?path=/docs/ui-backbutton--docs) を置くときは、`children` で渡す。
+
+## 状態
+
+| 状態 | 表示 |
+|---|---|
+| 通常 | モードの名前を、`--primary-strong` から `--primary-deep` への縦のグラデーションで塗る |
+| `light` | 橙の背景の上に置くとき、モードの名前とロゴを白にする |
+
+## アクセシビリティ
+
+- モードの名前は、画面の見出し（`h1`）になる。
+
+<Controls of={ScreenHeaderStories.Default} />

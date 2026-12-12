@@ -1,29 +1,32 @@
 import type { ComponentProps } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
 import { cn } from '@app/lib/utils'
-import { BikkuriShape } from './bikkuri-shape'
-import { bikkuriKinds } from './bikkuri-kinds'
+import { BikkuriCharacter } from './bikkuri-character'
+import { bikkuriDescriptions, bikkuriKinds } from './bikkuri-kinds'
 
 type BikkuriButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
   /** びっくりの種類 */
   variant: MarkKind
 }
 
-/** びっくりの種類を 1 つ選んで確定するボタン。種類の色のシールの形で、下に種類の名前を出す */
+/** びっくりの種類を 1 つ選んで確定するボタン。白いカードに、種類ごとに違う顔の「！」と、種類の名前と説明を出す */
 export function BikkuriButton({ variant, className, type = 'button', ...props }: BikkuriButtonProps) {
   return (
     <button
       type={type}
       className={cn(
-        'inline-flex size-28 flex-col items-center gap-0 rounded-xl pt-[7px] text-foreground',
+        // 低い画面では「！」を縮め、地図の高さを残す
+        'inline-flex h-[150px] w-28 flex-col items-center justify-center rounded-2xl bg-surface text-foreground shadow-overlay [@media(max-height:740px)]:h-[106px]',
+        'transition-transform duration-(--duration-interaction) active:translate-y-0.5 motion-reduce:transition-none',
         'hover:bg-surface-hover active:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         'disabled:opacity-50',
         className,
       )}
       {...props}
     >
-      <BikkuriShape kind={variant} sticker />
-      <span className="text-label font-bold">{bikkuriKinds[variant]}</span>
+      <BikkuriCharacter kind={variant} className="[@media(max-height:740px)]:h-[60px]" />
+      <span className="mt-1 text-label font-bold">{bikkuriKinds[variant]}！</span>
+      <span className="text-caption font-bold tracking-tighter whitespace-nowrap">{bikkuriDescriptions[variant]}</span>
     </button>
   )
 }

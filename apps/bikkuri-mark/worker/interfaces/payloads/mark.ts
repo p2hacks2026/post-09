@@ -35,7 +35,7 @@ export const markPayload = z
       example: [0.0001, 0.0002],
     }),
     kind: z.enum(markKinds).openapi({
-      description: "びっくりの種類。`abunai` は「危ないよ」、`kaiketsu` は「かいけつして」",
+      description: "びっくりの種類。`abunai` は「危ない」（安全を脅かしている）、`tsukaenai` は「使えない」（行動を妨げている）、`magirawashii` は「紛らわしい」（行動を誤りそう）",
       example: "abunai",
     }),
     comment: z

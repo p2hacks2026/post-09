@@ -3,7 +3,7 @@ export const floorIds = ["1", "2", "3", "4", "5", "6", "7", "R"] as const;
 export type FloorId = (typeof floorIds)[number];
 
 /** びっくりの種類 */
-export const markKinds = ["abunai", "kaiketsu"] as const;
+export const markKinds = ["abunai", "tsukaenai", "magirawashii"] as const;
 export type MarkKind = (typeof markKinds)[number];
 
 /** 登録されたシール */

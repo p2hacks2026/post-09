@@ -31,7 +31,10 @@ import * as InlineMessageStories from './inline-message.stories'
 
 | 項目 | 値 |
 |---|---|
-| 高さ | 24px |
-| アイコン | 直径 20px の円。背景 `--foreground`、「！」は `--background` |
+| 高さ | 32px |
+| 面 | `rounded-full`、`shadow-overlay`。背景 `--surface`。橙の面の上でも読めるよう、文字を白い面に載せ、中央にそろえる |
+| 幅 | 文字に合わせる。広くても地図のカードの幅まで |
+| 文字 | `text-body-s`、Bold、`--foreground`。幅 360px の画面に収まるのは 20 字まで |
+| アイコン | 直径 20px の円。背景 `--primary-deep`、「！」は白 |
 
 <Controls of={InlineMessageStories.Default} />

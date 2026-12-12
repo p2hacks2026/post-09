@@ -28,7 +28,7 @@ export const Light: Story = {
   args: { light: true },
   decorators: [
     (Story) => (
-      <div className="bg-primary p-4">
+      <div className="bg-primary-deep p-4">
         <Story />
       </div>
     ),
@@ -41,7 +41,7 @@ export const All: Story = {
       <div className="bg-background p-4">
         <Logo {...args} light={false} />
       </div>
-      <div className="bg-primary p-4">
+      <div className="bg-primary-deep p-4">
         <Logo {...args} light />
       </div>
     </div>

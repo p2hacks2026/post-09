@@ -1,13 +1,10 @@
 import { useId, type ComponentProps } from 'react'
 import { cn } from '@app/lib/utils'
 
-type BackButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
-  /** 橙の背景の上に置くとき、白にする */
-  light?: boolean
-}
+type BackButtonProps = Omit<ComponentProps<'button'>, 'children'>
 
 /** 1 つ前のステップや画面に戻るボタン。矢印のアイコンと「BACK」を表示する */
-export function BackButton({ light = false, className, type = 'button', 'aria-label': ariaLabel = '戻る', ...props }: BackButtonProps) {
+export function BackButton({ className, type = 'button', 'aria-label': ariaLabel = '戻る', ...props }: BackButtonProps) {
   const gradientId = useId()
   return (
     <button
@@ -25,15 +22,15 @@ export function BackButton({ light = false, className, type = 'button', 'aria-la
         viewBox="0 0 20 20"
         aria-hidden="true"
         className="size-5 fill-none"
-        stroke={light ? 'white' : `url(#${gradientId})`}
+        stroke={`url(#${gradientId})`}
         strokeWidth={1.83}
         strokeLinecap="round"
         strokeLinejoin="round"
       >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop stopColor="var(--primary)" />
-            <stop offset="1" stopColor="var(--primary-strong)" />
+            <stop stopColor="var(--primary-strong)" />
+            <stop offset="1" stopColor="var(--primary-deep)" />
           </linearGradient>
         </defs>
         <path d="M7.5 11.67 3.33 7.5l4.17-4.17" />
@@ -41,7 +38,7 @@ export function BackButton({ light = false, className, type = 'button', 'aria-la
       </svg>
       <span
         aria-hidden="true"
-        className={cn('text-label font-bold', light ? 'text-white' : 'bg-linear-to-b from-primary to-primary-strong bg-clip-text text-transparent')}
+        className="bg-linear-to-b from-primary-strong from-33% to-primary-deep bg-clip-text text-label font-bold text-transparent"
       >
         BACK
       </span>

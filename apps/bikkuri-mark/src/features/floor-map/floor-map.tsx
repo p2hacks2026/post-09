@@ -3,7 +3,7 @@ import { Layer, Map, Source, type MapRef } from '@vis.gl/react-maplibre'
 import type { MapLayerMouseEvent, PaddingOptions, StyleSpecification } from 'maplibre-gl'
 // Vite では maplibre-gl がワーカーのファイルを見つけられないので、URL を渡す（docs/notes/floor-map/maplibre-findings.md の 2）
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { useMemo, type ReactNode, type Ref } from 'react'
+import { useMemo, useState, type ReactNode, type Ref } from 'react'
 import { cn } from '@app/lib/utils'
 import { floorPadding } from './floor-padding'
 import { ElevatorSlider } from './elevator-slider'
@@ -58,6 +58,8 @@ type FloorMapProps = {
   zoomable?: boolean | undefined
   /** 縮小できる下限のズーム */
   minZoom?: number | undefined
+  /** 地図を描き終えるまで、地図の代わりに見せるもの（MapSnapshot） */
+  placeholder?: ReactNode
   className?: string | undefined
 }
 
@@ -65,7 +67,9 @@ type FloorMapProps = {
  * 8 つの階の図面を表示し、エレベーターのスライダーで階を切り替える地図。
  * 登録用マップ（#6）と閲覧用マップ（#10）が共通で使い、タップしたときの動きは使う側が決める
  */
-export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onResize, mapRef, children, bounds, padding, showFloorSlider = true, zoomable = false, minZoom, className }: FloorMapProps) {
+export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onResize, mapRef, children, bounds, padding, showFloorSlider = true, zoomable = false, minZoom, placeholder, className }: FloorMapProps) {
+  const [drawn, setDrawn] = useState(false)
+  const showPlaceholder = Boolean(placeholder) && !drawn
   const colors = useMemo(() => themeColors(), [])
 
   const mapStyle = useMemo<StyleSpecification>(
@@ -79,8 +83,11 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
 
   return (
     // 高さは使う側が className で変えられる。画面に収めるときは flex-1 などで残りの高さに合わせる
-    <div className={cn('flex h-[60vh] min-h-80', className)}>
-      <div className="relative flex-1">
+    // 地図の大きさが変わると、描き直すまで地が透けて見えるので、地を地図の外側と同じ色にする
+    <div className={cn('flex h-[60vh] min-h-80 bg-(--map-outside)', className)}>
+      {/* マーカーは早く出るので、図面を描くキャンバスだけを、描き終えるまで隠す */}
+      <div className={cn('relative flex-1', showPlaceholder && '[&_.maplibregl-canvas]:opacity-0')}>
+        {showPlaceholder && placeholder}
         <Map
           ref={mapRef}
           // マーカーの z-index を地図の中だけで効かせ、地図に重ねたスライダーより前に出さない
@@ -106,6 +113,10 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
           onLoad={(e) => {
             e.target.touchZoomRotate.disableRotation()
             onLoad?.()
+          }}
+          // idle は、図面のレイヤーを足す前の、地の色だけの地図でも起きる。図面が描かれたことまで確かめる
+          onIdle={({ target }) => {
+            if (showPlaceholder && target.getLayer('area-fill') && target.queryRenderedFeatures({ layers: ['area-fill'] }).length > 0) setDrawn(true)
           }}
           // exactOptionalPropertyTypes のため、渡されていない関数は props に入れない
           {...(onMoveEnd && { onMoveEnd })}
