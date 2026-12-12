@@ -6,23 +6,23 @@ import { ErrorScreen } from '@app/components/error-screen'
 const errorPages = {
   'mark-already-registered': {
     character: 'tsukaenai',
-    title: 'このシールは登録済みです！',
-    description: ['書いていただいた内容は、', '保存できませんでした'],
+    title: 'このシールはもう登録済み！',
+    description: ['書いたびっくりは、', '保存できていません'],
   },
   'invalid-mark-id': {
     character: 'magirawashii',
-    title: 'このシールは使えません！',
-    description: ['シールに書き込まれた情報が', '正しくないため、登録できません'],
+    title: 'このシールは使えないみたい！',
+    description: ['シールの情報を', 'うまく読めません'],
   },
   'not-found': {
     character: 'magirawashii',
     title: 'ページが見つかりません！',
-    description: ['URL が正しいか、', '確かめてください'],
+    description: ['URL が合っているか、', '見てみてください'],
   },
   unavailable: {
     character: 'tsukaenai',
-    title: '読み込めませんでした！',
-    description: ['時間をおいて、', 'もう一度開いてください'],
+    title: 'うまく読み込めません！',
+    description: ['少し待って、', 'もう一度開いてみてください'],
   },
 } as const satisfies Record<string, { character: MarkKind; title: string; description: readonly string[] }>
 

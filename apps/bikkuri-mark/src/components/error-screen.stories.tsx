@@ -9,8 +9,8 @@ const meta = {
   component: ErrorScreen,
   args: {
     character: 'tsukaenai',
-    title: 'このシールは登録済みです！',
-    description: ['書いていただいた内容は、', '保存できませんでした'],
+    title: 'このシールはもう登録済み！',
+    description: ['書いたびっくりは、', '保存できていません'],
     action: <a href="#">トップページへ</a>,
   },
   argTypes: {

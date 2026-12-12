@@ -3,18 +3,18 @@ import { expect, test } from "@playwright/test";
 const pages = [
   {
     kind: "mark-already-registered",
-    title: "このシールは登録済みです！",
-    description: "書いていただいた内容は、保存できませんでした",
+    title: "このシールはもう登録済み！",
+    description: "書いたびっくりは、保存できていません",
   },
   {
     kind: "invalid-mark-id",
-    title: "このシールは使えません！",
-    description: "シールに書き込まれた情報が正しくないため、登録できません",
+    title: "このシールは使えないみたい！",
+    description: "シールの情報をうまく読めません",
   },
   {
     kind: "unavailable",
-    title: "読み込めませんでした！",
-    description: "時間をおいて、もう一度開いてください",
+    title: "うまく読み込めません！",
+    description: "少し待って、もう一度開いてみてください",
   },
 ];
 
@@ -28,8 +28,8 @@ for (const { kind, title, description } of pages) {
 
 test("表にない種類では、unavailable と同じ見出しと説明を表示する", async ({ page }) => {
   await page.goto("/errors/unknown");
-  await expect(page.getByRole("heading", { level: 1, name: "読み込めませんでした！" })).toBeVisible();
-  await expect(page.getByText("時間をおいて、もう一度開いてください")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "うまく読み込めません！" })).toBeVisible();
+  await expect(page.getByText("少し待って、もう一度開いてみてください")).toBeVisible();
 });
 
 test("存在しない URL では、ページが見つからないことを伝える", async ({ page }) => {
