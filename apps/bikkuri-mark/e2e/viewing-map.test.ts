@@ -129,3 +129,54 @@ test("同じ棟の中で階を切り替えても地図は動かず、同じ座�
   expect(after?.x).toBeCloseTo(before?.x ?? 0, 0);
   expect(after?.y).toBeCloseTo(before?.y ?? 0, 0);
 });
+
+// 地図の全体を画面に収めると、部屋や廊下が小さすぎて見えない（#44）
+const markerDistance = async (page: Page) => {
+  const [a, b] = await Promise.all([marker(page, "危ないよのびっくり").first().boundingBox(), marker(page, "かいけつしてのびっくり").boundingBox()]);
+  if (!a || !b) throw new Error("見つからない");
+  return Math.hypot(a.x - b.x, a.y - b.y);
+};
+const mapCenter = async (page: Page) => {
+  const box = await page.getByRole("region", { name: "Map" }).boundingBox();
+  if (!box) throw new Error("見つからない");
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+test("ホイールで地図を拡大できる", async ({ page }) => {
+  await page.goto(storyURL);
+  await expect(marker(page, "かいけつしてのびっくり")).toBeVisible();
+  const before = await markerDistance(page);
+  const center = await mapCenter(page);
+  await page.mouse.move(center.x, center.y);
+  await page.mouse.wheel(0, -500);
+  await expect(async () => expect(await markerDistance(page)).toBeGreaterThan(before * 1.5)).toPass({ timeout: 3000 });
+});
+
+test("ドラッグで地図を動かせる", async ({ page }) => {
+  await page.goto(storyURL);
+  const door = marker(page, "かいけつしてのびっくり");
+  await expect(door).toBeVisible();
+  const before = await door.boundingBox();
+  const center = await mapCenter(page);
+  await page.mouse.move(center.x, center.y);
+  await page.mouse.down();
+  await page.mouse.move(center.x - 60, center.y - 40, { steps: 5 });
+  await page.mouse.up();
+  const after = await door.boundingBox();
+  if (!before || !after) throw new Error("見つからない");
+  // ドラッグは押した位置から数 px 動いてから始まるので、その分だけずれる
+  expect(Math.abs(after.x - (before.x - 60))).toBeLessThan(5);
+  expect(Math.abs(after.y - (before.y - 40))).toBeLessThan(5);
+});
+
+// 際限なく縮小できると、図面が点になって見失う
+test("棟の全体が収まる縮尺より小さくは縮小できない", async ({ page }) => {
+  await page.goto(storyURL);
+  await expect(marker(page, "かいけつしてのびっくり")).toBeVisible();
+  const before = await markerDistance(page);
+  const center = await mapCenter(page);
+  await page.mouse.move(center.x, center.y);
+  await page.mouse.wheel(0, 500);
+  await page.waitForTimeout(500);
+  expect(await markerDistance(page)).toBeCloseTo(before, 0);
+});
