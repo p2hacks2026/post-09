@@ -54,6 +54,7 @@ import * as PlacementMapStories from './placement-map.stories'
 - 階を変えたときに、拡大した範囲と置いた位置を消すかどうかは、使う側が決める。このページの story では両方を消している。
 - 登録の画面（#11）のステップ（エリアを選ぶ、位置を指す、コメントを入力する）を戻して階の全体の表示に戻すときは、`area` と `placed` を `null` にする。戻るボタンは、登録画面ではヘッダーの左に置く（[レイアウト](?path=/docs/基本デザイン-レイアウト--docs)）。story では地図の下に置いている。
 - 位置は [経度, 緯度] で表す。各階の形はメートルで書き、緯度・経度 0 度の近くに置いているので、実在の場所とは対応しない。
+- 登録が済んだら、`registeredKind` に種類を渡す。「！」がその種類のマーカーに変わり、閲覧用の地図と同じ構図まで縮小する。縮小し終えると、`onOverview` で、そのときの地図の絵を渡す。
 - 地図は MapLibre（`maplibre-gl` と `@vis.gl/react-maplibre`）で描く。
 
 <Controls of={PlacementMapStories.Default} />

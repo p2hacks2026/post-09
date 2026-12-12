@@ -138,6 +138,16 @@ test("送信中は、種類のボタンを押せない", async ({ page }) => {
   await expect(page).toHaveURL(`/?mark=${id}`);
 });
 
+// 登録した場所を見失わないよう、登録画面から閲覧画面へ、登録したびっくりを途切れずに見せる
+test("登録した直後は、一覧を取得する前でも、登録したびっくりを表示する", async ({ page }) => {
+  // 一覧の取得には応答しない
+  await page.route("**/api/v1/marks", (route) => (route.request().method() === "POST" ? route.fulfill({ status: 201, json: {} }) : undefined));
+  await fillUntilComment(page);
+  await kindButton(page).click();
+  await expect(page).toHaveURL(`/?mark=${id}`);
+  await expect(page.getByRole("button", { name: "危ないびっくり" })).toBeVisible();
+});
+
 test("同じ ID のシールが登録済みなら、/errors/mark-already-registered に移り、戻っても登録画面に戻らない", async ({ page }) => {
   const res = await page.request.post("/api/v1/marks", {
     data: { id, floor: "1", position: [0.0001, 0.0001], kind: "abunai", comment: "先に登録したびっくり" },

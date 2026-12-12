@@ -44,7 +44,7 @@ export const Comment: Story = { name: 'コメント', args: { initial: { area, p
 
 export const Type: Story = { name: 'タイプ', args: { initial: { area, placed, comment: NEW_MARK_COMMENT } } }
 
-/** 導入は 800ms で終わるので、見比べられるよう表示したままにする */
+/** 導入はすぐに終わるので、見比べられるよう表示したままにする */
 export const Delivered: Story = {
   name: '登録した直後',
   // setTimeout に渡せる最大の値

@@ -9,7 +9,7 @@ export function DeliveredToast({ className, ...props }: DeliveredToastProps) {
     <p
       role="status"
       className={cn(
-        'inline-flex h-[46px] items-center gap-3 rounded-xl whitespace-nowrap bg-primary px-4 text-body-s font-bold text-foreground',
+        'inline-flex h-16 items-center gap-3 rounded-xl whitespace-nowrap bg-primary px-5 text-title font-bold text-foreground',
         'shadow-overlay',
         className,
       )}
@@ -18,7 +18,7 @@ export function DeliveredToast({ className, ...props }: DeliveredToastProps) {
       <svg
         aria-hidden="true"
         viewBox="0 0 22 22"
-        className="size-[22px] fill-none stroke-foreground"
+        className="size-7 fill-none stroke-foreground"
         strokeWidth={1.83}
         strokeLinecap="round"
         strokeLinejoin="round"

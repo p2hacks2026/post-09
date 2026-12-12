@@ -13,7 +13,7 @@ import { cn } from '@app/lib/utils'
 import { clearJustRegistered, justRegistered } from './just-registered'
 
 /** 登録した直後に、導入（橙の背景とトースト）を見せる時間（ms） */
-const INTRO_MS = 800
+const INTRO_MS = 2500
 
 type ViewingScreenProps = {
   /** 開いているびっくりのシールの ID。URL の `?mark=<ID>`。初期表示の階もこれで決める */
@@ -99,7 +99,7 @@ export function ViewingScreen({ mark, introMs = INTRO_MS }: ViewingScreenProps) 
           highlightId={intro ? openId : null}
           onFloorChange={setFloor}
           onOpenChange={setOpenId}
-          placeholder={intro && registered?.snapshot ? <MapSnapshot {...registered.snapshot} /> : undefined}
+          placeholder={registered?.snapshot ? <MapSnapshot {...registered.snapshot} /> : undefined}
           className="h-full"
         />
         {/* 絞り込みのチップは地図の上端に重ねる。件数は、表示中の階のシールの数 */}
@@ -125,9 +125,9 @@ export function ViewingScreen({ mark, introMs = INTRO_MS }: ViewingScreenProps) 
         <DeliveredToast
           className={cn(
             'absolute bottom-6 left-1/2 -translate-x-1/2 transition-[opacity,visibility,translate] motion-reduce:transition-none',
-            // 登録画面から移ってきたときに、下から上がってくる
+            // 登録画面から移る動きと続けて出すと、その一部に見えて見落とされる。画面が止まってから間をおいて、下から上げる
             'starting:translate-y-6 starting:opacity-0',
-            intro ? 'visible opacity-100 duration-(--duration-expand) ease-out' : 'invisible opacity-0 duration-(--duration-fade)',
+            intro ? 'visible opacity-100 delay-500 duration-(--duration-expand) ease-out' : 'invisible opacity-0 duration-(--duration-fade)',
           )}
         />
       </MapFrame>

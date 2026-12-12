@@ -114,7 +114,10 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
             e.target.touchZoomRotate.disableRotation()
             onLoad?.()
           }}
-          {...(placeholder !== undefined && { onIdle: () => setDrawn(true) })}
+          // idle は、図面のレイヤーを足す前の、地の色だけの地図でも起きる。図面が描かれたことまで確かめる
+          onIdle={({ target }) => {
+            if (showPlaceholder && target.getLayer('area-fill') && target.queryRenderedFeatures({ layers: ['area-fill'] }).length > 0) setDrawn(true)
+          }}
           // exactOptionalPropertyTypes のため、渡されていない関数は props に入れない
           {...(onMoveEnd && { onMoveEnd })}
           {...(onResize && { onResize })}
