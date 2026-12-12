@@ -24,13 +24,8 @@ const failureMessages = {
 /** 「！」を置いてから、コメントの画面に移るまでの時間（ms）。置いた位置を見せてから移る */
 const PLACE_DELAY = 600
 
-/** 始めるボタンを押してから、エリアの画面に移るまでの時間（ms）。300ms で上がったあと、登録した直後のトーストの前と同じ 500ms の間をおく */
-const LAUNCH_MS = 800
-/** 始めるときに、背景の面と「！」が上がる高さ（px） */
-const LAUNCH_RISE = 50
-
-/** launch は、始めるボタンを押してからエリアの画面に移るまでの間。コメントを書く画面と、種類を選ぶ画面は、コメントを書き始めたかどうかで切り替わる */
-type Step = 'start' | 'launch' | 'area' | 'pin' | 'comment'
+/** コメントを書く画面と、種類を選ぶ画面は、コメントを書き始めたかどうかで切り替わる */
+type Step = 'start' | 'area' | 'pin' | 'comment'
 type Screen = Step | 'type'
 
 /** 開始のほかの、画面ごとの見出しと補足 */
@@ -47,7 +42,6 @@ const prompts = [
  */
 const ellipses = {
   start: { top: '50%', width: 1040 },
-  launch: { top: `calc(50% - ${LAUNCH_RISE}px)`, width: 1040 },
   area: { top: 'calc(100% - 122px)', width: 510 },
   pin: { top: '53%', width: 1040 },
   comment: { top: '17%', width: 1624 },
@@ -99,16 +93,10 @@ export function RegistrationScreen({ id, started = false, initial }: Registratio
     return () => clearTimeout(timer)
   }, [step, placed])
 
-  useEffect(() => {
-    if (step !== 'launch') return
-    const timer = setTimeout(() => setStep('area'), LAUNCH_MS)
-    return () => clearTimeout(timer)
-  }, [step])
-
   // ステップは順に完了するので、前のステップが済んでいないときは後ろのステップを完了と数えない
   const completedSteps = !area ? 0 : !placed ? 1 : comment === '' ? 2 : 3
 
-  const starting = step === 'start' || step === 'launch'
+  const starting = step === 'start'
   // 開始の画面からエリアの画面に移ったときだけ、背景の面の動かし方を変える
   const [opening, setOpening] = useState(false)
   const canGoBack = !starting && step !== 'area'
@@ -227,25 +215,23 @@ export function RegistrationScreen({ id, started = false, initial }: Registratio
         ))}
       </div>
       <StartMessage
-        step={step}
+        open={starting}
         onStart={() => {
           setOpening(true)
-          // 動きを減らす設定では、上がる動きがないので、間もおかない
-          setStep(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'area' : 'launch')
+          setStep('area')
         }}
       />
     </main>
   )
 }
 
+/** 開始の画面から始めるときの、背景の面と「！」の動き。「！」が面に立ったまま動くよう、時間と緩急を揃える */
+const OPENING_MOVE = 'duration-(--duration-move) ease-(--ease-anticipate)'
 /** 面が下がる動きを隠さないよう、地図を出すのと「！」を消すのを、動きの後半まで遅らせる */
 const OPENING_DELAY = 'delay-(--duration-fade)'
 
-/** 開始の画面の「！」と文言。始めると、文言はその場で消え、「！」は背景の面と一緒に上がってから下がる */
-function StartMessage({ step, onStart }: { step: Step; onStart: () => void }) {
-  const open = step === 'start'
-  const launching = step === 'launch'
-  const gone = !open && !launching
+/** 開始の画面の「！」と文言。始めると、文言はその場で消え、「！」は背景の面と一緒に動く */
+function StartMessage({ open, onStart }: { open: boolean; onStart: () => void }) {
   return (
     <div
       inert={!open}
@@ -254,15 +240,12 @@ function StartMessage({ step, onStart }: { step: Step; onStart: () => void }) {
       <CharacterMessage
         character="plain"
         characterClassName={cn(
-          // 「！」が面に立ったまま動くよう、時間と緩急を Backdrop と揃える
-          'transition-transform ease-out motion-reduce:transition-none',
-          gone ? 'duration-(--duration-move)' : 'duration-(--duration-expand)',
-          // LAUNCH_RISE と同じ高さ
-          launching && '-translate-y-[50px]',
+          'transition-transform motion-reduce:transition-none',
+          OPENING_MOVE,
           // エリアの画面の面の上端（100% - 122px）と、開始の画面の面の上端（50%）の差
-          gone && 'translate-y-[calc(50dvh-122px)]',
+          !open && 'translate-y-[calc(50dvh-122px)]',
           '*:transition-[opacity,visibility] *:duration-(--duration-fade) *:motion-reduce:transition-none',
-          gone && '*:invisible *:opacity-0 *:delay-(--duration-fade)',
+          !open && '*:invisible *:opacity-0 *:delay-(--duration-fade)',
         )}
         bodyClassName={fade(open)}
         title="びっくりを登録しよう！"
@@ -283,8 +266,8 @@ function Backdrop({ screen, opening }: { screen: keyof typeof ellipses; opening:
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <div
         className={cn(
-          'absolute left-1/2 -translate-x-1/2 rounded-[50%] bg-primary-deep transition-[top,width] ease-out motion-reduce:transition-none',
-          opening && screen === 'area' ? 'duration-(--duration-move)' : 'duration-(--duration-expand)',
+          'absolute left-1/2 -translate-x-1/2 rounded-[50%] bg-primary-deep transition-[top,width] motion-reduce:transition-none',
+          opening ? OPENING_MOVE : 'duration-(--duration-expand) ease-out',
         )}
         style={{ ...ellipses[screen], bottom: -ELLIPSE_OVERHANG }}
       />
