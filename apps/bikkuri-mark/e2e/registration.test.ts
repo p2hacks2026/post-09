@@ -92,6 +92,21 @@ test("戻ると、エリアと「！」を消してエリアの画面に戻り�
   await expect(comment(page)).toHaveValue("油性ペン");
 });
 
+// 切り替わる前の図面を見てタップした位置が、選んだ階の位置として扱われないようにする（#53）
+test("階を選んでから地図が切り替わるまでは、地図のタップを受け付けない", async ({ page }) => {
+  await openAreaScreen(page);
+  // 初めの表示の動きが終わるのを待つ。動いている間のタップは、もともと受け付けない
+  await page.waitForTimeout(1000);
+  const box = await map(page).boundingBox();
+  if (!box) throw new Error("地図が見つからない");
+  await page.getByRole("group", { name: "階" }).getByRole("button", { name: "3", exact: true }).click();
+  await page.mouse.click(box.x + box.width / 3, box.y + box.height / 2);
+  await page.waitForTimeout(1500);
+  await expect(steps(page, 0)).toBeVisible();
+  await page.mouse.click(box.x + box.width / 3, box.y + box.height / 2);
+  await expect(steps(page, 1)).toBeVisible();
+});
+
 test("ピンの画面では、階のスライダーを出さない", async ({ page }) => {
   await openAreaScreen(page);
   await expect(page.getByRole("group", { name: "階" })).toBeVisible();

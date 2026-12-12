@@ -180,3 +180,49 @@ test("棟の全体が収まる縮尺より小さくは縮小できない", async
   await page.waitForTimeout(500);
   expect(await markerDistance(page)).toBeCloseTo(before, 0);
 });
+
+// 階を選んでからの、地図とスライダーの変化を起きた順に記録する
+// e2e は DOM の型を読まない設定で型検査されるので、document と MutationObserver は html 要素からたどる
+async function recordFloorChange(page: Page, label: string) {
+  return page.locator("html").evaluate(
+    (html, label) =>
+      new Promise<string[]>((resolve, reject) => {
+        const root = html.ownerDocument;
+        const map = root.querySelector("[data-floor-phase]");
+        const slider = root.querySelector('[role="group"][aria-label="階"]');
+        if (!map || !slider) return reject(new Error("地図か階のスライダーがない"));
+        const seen: string[] = [];
+        new root.defaultView.MutationObserver((records: { target: unknown }[]) => {
+          for (const { target } of records) {
+            const entry = target === map ? `地図 ${map.dataset.floorPhase} ${map.dataset.shownFloor}` : `かご ${slider.dataset.door} ${slider.dataset.carFloor}`;
+            if (seen.at(-1) !== entry) seen.push(entry);
+          }
+        }).observe(root, { subtree: true, attributes: true, attributeFilter: ["data-floor-phase", "data-shown-floor", "data-door", "data-car-floor"] });
+        [...slider.querySelectorAll("button")].find((b) => b.textContent === label)?.click();
+        setTimeout(() => resolve(seen), 1500);
+      }),
+    label,
+  );
+}
+
+// 選んだ瞬間に地図が切り替わると、まだ動いているエレベーターと、表示している階が食い違う（#53）
+test("階を選ぶと、かごが動いている間に元の階が消え、行き先の階が現れる", async ({ page }) => {
+  await page.goto(storyURL);
+  await expect(marker(page, "紛らわしいびっくり")).toBeVisible();
+  const seen = await recordFloorChange(page, "2");
+  expect(seen.filter((entry) => entry.startsWith("地図"))).toEqual(["地図 out 1", "地図 in 2", "地図 idle 2"]);
+  expect(seen.indexOf("かご closed 2")).toBeGreaterThanOrEqual(0);
+  expect(seen.indexOf("地図 in 2")).toBeGreaterThan(seen.indexOf("かご closed 2"));
+  expect(seen.indexOf("かご open 2")).toBeGreaterThan(seen.indexOf("地図 in 2"));
+});
+
+test.describe("動きを減らす設定のとき", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("階を選ぶと、地図がすぐ行き先の階に切り替わる", async ({ page }) => {
+    await page.goto(storyURL);
+    await expect(marker(page, "紛らわしいびっくり")).toBeVisible();
+    const seen = await recordFloorChange(page, "2");
+    expect(seen.filter((entry) => entry.startsWith("地図"))).toEqual(["地図 idle 2"]);
+  });
+});

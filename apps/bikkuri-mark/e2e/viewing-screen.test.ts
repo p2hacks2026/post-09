@@ -82,6 +82,42 @@ test("絞り込みのボタンに、表示中の階のシールの数を出し�
   await expect(filter(page, "紛らわしい")).toHaveAccessibleDescription("1 件");
 });
 
+// 件数だけが先に変わると、地図に出ているマーカーの数と食い違う（#53）
+test("階を選んでも、地図が切り替わるまでは、件数を元の階のままにする", async ({ page }) => {
+  await page.goto("/");
+  await expect(filter(page, "危ない")).toHaveAccessibleDescription("1 件");
+  const shown = await filter(page, "危ない").evaluate(async (button) => {
+    const root = button.ownerDocument;
+    const before = button.textContent;
+    const floor2 = [...root.querySelectorAll('[role="group"][aria-label="階"] button')].find((b) => b.textContent === "2");
+    floor2?.click();
+    await new Promise((resolve) => root.defaultView.requestAnimationFrame(resolve));
+    return { before, after: button.textContent, selected: floor2?.getAttribute("aria-pressed") };
+  });
+  expect(shown.selected).toBe("true");
+  expect(shown.after).toBe(shown.before);
+  await expect(filter(page, "危ない")).toHaveAccessibleDescription("0 件");
+});
+
+// マーカーは階が切り替わってから置かれる。地図の初期化のときに収めるだけでは、はみ出したままになる
+test("初期表示の階が別の棟でも、開いたマーカーのコメントが地図の中にすべて見える", async ({ page }) => {
+  // 地図の初期化が済んでから、一覧が届くようにする
+  await page.route("**/api/v1/marks", async (route) => {
+    await page.waitForTimeout(2500);
+    await route.fulfill({ json: { marks: [{ ...marks[3], position: at(152, 20) }] } });
+  });
+  await page.goto("/?mark=shelf");
+  const comment = page.getByText("棚の上の段ボールが今にも落ちそう");
+  await expect(comment).toBeVisible();
+  await expect(async () => {
+    const box = await comment.locator("../..").boundingBox();
+    const map = await page.getByRole("region", { name: "Map" }).boundingBox();
+    if (!box || !map) throw new Error("見つからない");
+    expect(box.x).toBeGreaterThanOrEqual(map.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(map.x + map.width);
+  }).toPass({ timeout: 3000 });
+});
+
 // 登録した直後の導入は、登録画面から移ってきたときだけ。タグをかざして開いたときは、URL が同じでも出さない
 test("登録せずに /?mark=<ID> を開いたときは、導入のトーストを出さずに、すぐマーカーを開く", async ({ page }) => {
   await page.goto("/?mark=pen");

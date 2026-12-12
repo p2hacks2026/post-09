@@ -9,6 +9,7 @@ import { takeMapSnapshot, type MapSnapshotData } from './take-map-snapshot'
 import { floorPadding, viewingPadding } from './floor-padding'
 import { DOT_CENTER, MapBikkuri } from './map-bikkuri'
 import { themeColors } from './theme-colors'
+import { useFloorTransition } from './use-floor-transition'
 import { buildingBounds, buildingOf, floorBounds, toLngLat, toMeters, type FloorId } from './floors'
 
 /** 1 回目のタップで示す範囲の半径（m）。この丸が収まるまで拡大する */
@@ -32,7 +33,7 @@ function areaBounds(center: [number, number]): [number, number, number, number] 
 }
 
 type PlacementMapProps = {
-  /** 表示する階 */
+  /** 選んでいる階。地図は、エレベーターの動きに合わせてこの階に切り替わる */
   floor: FloorId
   /** 拡大した範囲の中心 [経度, 緯度]。null なら階の全体を表示する */
   area: [number, number] | null
@@ -61,6 +62,9 @@ type PlacementMapProps = {
 export function PlacementMap({ floor, area, placed, registeredKind = null, onOverview, onFloorChange, onAreaChange, onPlace, showFloorSlider = true, className }: PlacementMapProps) {
   const mapRef = useRef<MapRef>(null)
   const moving = useRef(false)
+  const transition = useFloorTransition(floor)
+  const { shownFloor, phase } = transition
+  const fittedFloor = useRef(shownFloor)
   const [showArea, setShowArea] = useState(false)
   const colors = useMemo(() => themeColors(), [])
 
@@ -68,7 +72,7 @@ export function PlacementMap({ floor, area, placed, registeredKind = null, onOve
   const overviewEnd = useRef(0)
   /** 閲覧用の地図と同じ構図まで引く。引いている間に地図の大きさが変わるので、変わるたびに、残りの時間で収め直す */
   const fitOverview = () => {
-    mapRef.current?.fitBounds(buildingBounds(buildingOf(floor)), {
+    mapRef.current?.fitBounds(buildingBounds(buildingOf(shownFloor)), {
       padding: viewingPadding,
       duration: Math.max(0, overviewEnd.current - performance.now()),
       easing: (t) => t * (2 - t),
@@ -80,6 +84,9 @@ export function PlacementMap({ floor, area, placed, registeredKind = null, onOve
     const map = mapRef.current
     if (!map) return
     moving.current = true
+    // 階は図面が消えている間に切り替わるので、動かさずに収め直す
+    const floorChanged = fittedFloor.current !== shownFloor
+    fittedFloor.current = shownFloor
     if (registered) {
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const duration = reduceMotion ? 0 : durationMs('move')
@@ -91,13 +98,15 @@ export function PlacementMap({ floor, area, placed, registeredKind = null, onOve
       return () => clearTimeout(timer)
     }
     if (area) map.fitBounds(areaBounds(area), { padding: 48, duration: durationMs('move') })
-    else map.fitBounds(floorBounds(floor), { padding: floorPadding(showFloorSlider), duration: durationMs('expand') })
+    else map.fitBounds(floorBounds(shownFloor), { padding: floorPadding(showFloorSlider), duration: floorChanged ? 0 : durationMs('expand') })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 登録が済んだあとは placed も種類も変わらない
-  }, [floor, area, showFloorSlider, registered])
+  }, [shownFloor, area, showFloorSlider, registered])
 
   const tap = (e: MapLayerMouseEvent) => {
     // ダブルタップでは click が 2 回起きる。拡大の途中のタップで「！」を置かないよう、受け付けない
     if (moving.current) return
+    // 切り替わる前の図面を見てタップした位置を、選んだ階の位置として扱わない
+    if (phase !== 'idle' || shownFloor !== floor) return
     const point: [number, number] = [e.lngLat.lng, e.lngLat.lat]
     if (!area) {
       setShowArea(true)
@@ -110,6 +119,7 @@ export function PlacementMap({ floor, area, placed, registeredKind = null, onOve
   return (
     <FloorMap
       floor={floor}
+      transition={transition}
       onFloorChange={onFloorChange}
       onTap={tap}
       onMoveEnd={() => {
@@ -119,7 +129,7 @@ export function PlacementMap({ floor, area, placed, registeredKind = null, onOve
       // 拡大する前は、画面の幅が変わっても階の範囲がすべて見えるよう、収め直す
       onResize={() => {
         if (registered) fitOverview()
-        else if (!area) mapRef.current?.fitBounds(floorBounds(floor), { padding: floorPadding(showFloorSlider), duration: 0 })
+        else if (!area) mapRef.current?.fitBounds(floorBounds(shownFloor), { padding: floorPadding(showFloorSlider), duration: 0 })
       }}
       mapRef={mapRef}
       // 初めから area があるときは、拡大した表示から始める。縦に低い地図でも同じくらいの縮尺になるよう、上下は余白を空けない

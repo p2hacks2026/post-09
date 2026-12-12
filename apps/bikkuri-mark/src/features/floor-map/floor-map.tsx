@@ -3,12 +3,13 @@ import { Layer, Map, Source, type MapRef } from '@vis.gl/react-maplibre'
 import type { MapLayerMouseEvent, PaddingOptions, StyleSpecification } from 'maplibre-gl'
 // Vite では maplibre-gl がワーカーのファイルを見つけられないので、URL を渡す（docs/notes/floor-map/maplibre-findings.md の 2）
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { useMemo, useState, type ReactNode, type Ref } from 'react'
+import { Fragment, useMemo, useState, type ReactNode, type Ref } from 'react'
 import { cn } from '@app/lib/utils'
 import { floorPadding } from './floor-padding'
 import { ElevatorSlider } from './elevator-slider'
 import { themeColors } from './theme-colors'
-import { buildings, doors, floorBounds, floorLabels, floorPlan, LABEL_LINE_HEIGHT, roomLabelPoints, stairTreads, type FloorId } from './floors'
+import type { FloorTransition } from './use-floor-transition'
+import { buildings, doors, floorBounds, floorIds, floorLabels, floorPlan, LABEL_LINE_HEIGHT, roomLabelPoints, stairTreads, type FloorId } from './floors'
 
 // ズーム 0 で 1 m が何ピクセルになるか。MapLibre はズーム 0 で地球の赤道の一周を 512 ピクセルに描く
 const PIXELS_PER_METER_AT_ZOOM_0 = 512 / (2 * Math.PI * 6378137)
@@ -32,8 +33,10 @@ const labelOpacity: Expression = [
 ]
 
 type FloorMapProps = {
-  /** 表示する階 */
+  /** スライダーで選んでいる階 */
   floor: FloorId
+  /** 選んでいる階への、地図の切り替えの進み具合（useFloorTransition） */
+  transition: FloorTransition
   /** スライダーで階を選んだときに呼ぶ */
   onFloorChange: (floor: FloorId) => void
   /** 地図をタップしたときに呼ぶ */
@@ -48,7 +51,7 @@ type FloorMapProps = {
   mapRef?: Ref<MapRef> | undefined
   /** 地図の上に重ねるもの（ピン、レイヤーなど） */
   children?: ReactNode
-  /** 初期表示で地図に収める範囲 [西, 南, 東, 北]。既定は表示する階の範囲 */
+  /** 初期表示で地図に収める範囲 [西, 南, 東, 北]。既定は表示している階の範囲 */
   bounds?: [number, number, number, number] | undefined
   /** 階の全体を収めるときの余白。既定は floorPadding(showFloorSlider) */
   padding?: PaddingOptions | undefined
@@ -67,7 +70,7 @@ type FloorMapProps = {
  * 8 つの階の図面を表示し、エレベーターのスライダーで階を切り替える地図。
  * 登録用マップ（#6）と閲覧用マップ（#10）が共通で使い、タップしたときの動きは使う側が決める
  */
-export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onResize, mapRef, children, bounds, padding, showFloorSlider = true, zoomable = false, minZoom, placeholder, className }: FloorMapProps) {
+export function FloorMap({ floor, transition: { shownFloor, phase }, onFloorChange, onTap, onLoad, onMoveEnd, onResize, mapRef, children, bounds, padding, showFloorSlider = true, zoomable = false, minZoom, placeholder, className }: FloorMapProps) {
   const [drawn, setDrawn] = useState(false)
   const showPlaceholder = Boolean(placeholder) && !drawn
   const colors = useMemo(() => themeColors(), [])
@@ -75,6 +78,8 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
   const mapStyle = useMemo<StyleSpecification>(
     () => ({
       version: 8,
+      // 階は canvas ごとフェードさせる。レイヤーの不透明度の変化（既定で 300ms）が重ならないようにする
+      transition: { duration: 0, delay: 0 },
       sources: {},
       layers: [{ id: 'background', type: 'background', paint: { 'background-color': colors.mapOutside } }],
     }),
@@ -86,7 +91,16 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
     // 地図の大きさが変わると、描き直すまで地が透けて見えるので、地を地図の外側と同じ色にする
     <div className={cn('flex h-[60vh] min-h-80 bg-(--map-outside)', className)}>
       {/* マーカーは早く出るので、図面を描くキャンバスだけを、描き終えるまで隠す */}
-      <div className={cn('relative flex-1', showPlaceholder && '[&_.maplibregl-canvas]:opacity-0')}>
+      <div
+        data-floor-phase={phase}
+        data-shown-floor={shownFloor}
+        className={cn(
+          'relative flex-1',
+          // transition は階を切り替える間だけ付ける。placeholder を外すときは、地図をすぐ見せる
+          phase !== 'idle' && '[&_.maplibregl-canvas]:transition-opacity [&_.maplibregl-canvas]:duration-(--duration-fade)',
+          (showPlaceholder || phase === 'out') && '[&_.maplibregl-canvas]:opacity-0',
+        )}
+      >
         {showPlaceholder && placeholder}
         <Map
           ref={mapRef}
@@ -94,7 +108,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
           style={{ isolation: 'isolate' }}
           workerUrl={workerUrl}
           mapStyle={mapStyle}
-          initialViewState={{ bounds: bounds ?? floorBounds(floor), fitBoundsOptions: { padding: padding ?? floorPadding(showFloorSlider) } }}
+          initialViewState={{ bounds: bounds ?? floorBounds(shownFloor), fitBoundsOptions: { padding: padding ?? floorPadding(showFloorSlider) } }}
           maxZoom={22}
           {...(minZoom !== undefined && { minZoom })}
           dragRotate={false}
@@ -116,66 +130,78 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
           }}
           // idle は、図面のレイヤーを足す前の、地の色だけの地図でも起きる。図面が描かれたことまで確かめる
           onIdle={({ target }) => {
-            if (showPlaceholder && target.getLayer('area-fill') && target.queryRenderedFeatures({ layers: ['area-fill'] }).length > 0) setDrawn(true)
+            if (showPlaceholder && target.getLayer(`area-fill-${shownFloor}`) && target.queryRenderedFeatures({ layers: [`area-fill-${shownFloor}`] }).length > 0) setDrawn(true)
           }}
           // exactOptionalPropertyTypes のため、渡されていない関数は props に入れない
           {...(onMoveEnd && { onMoveEnd })}
           {...(onResize && { onResize })}
           {...(onTap && { onClick: onTap })}
         >
-          <Source id="floor-plan" type="geojson" data={floorPlan}>
-            <Layer
-              id="area-fill"
-              type="fill"
-              filter={['==', ['get', 'level'], floor]}
-              paint={{
-                'fill-color': ['match', ['get', 'kind'], 'corridor', colors.mapFloor, 'elevator', colors.mapElevator, 'terrace', colors.mapOutside, colors.mapRoom],
-              }}
-            />
-            <Layer
-              id="area-line"
-              type="line"
-              // 歩いて通れる場所どうしの境目は線で区切らず、ひと続きの床に見せる
-              filter={['all', ['==', ['get', 'level'], floor], ['!=', ['get', 'kind'], 'corridor']]}
-              paint={{ 'line-color': colors.mapLine, 'line-width': ['case', ['==', ['get', 'kind'], 'structure'], colors.mapOutlineWidth, colors.mapLineWidth] }}
-            />
-          </Source>
-          <Source id="stair-treads" type="geojson" data={stairTreads}>
-            <Layer id="stair-tread" type="line" filter={['==', ['get', 'level'], floor]} paint={{ 'line-color': colors.mapLine, 'line-width': colors.mapLineWidth }} />
-          </Source>
-          <Source id="doors" type="geojson" data={doors}>
-            {/* 壁の線を、なめらかにした縁まで覆うように太くする。建物の外に面するドアは外形の線を覆う */}
-            <Layer id="door" type="line" filter={['==', ['get', 'level'], floor]} paint={{ 'line-color': ['case', ['get', 'outside'], colors.mapOutside, colors.mapRoom], 'line-width': ['case', ['get', 'outside'], colors.mapOutlineWidth + 1.5, colors.mapLineWidth + 0.4] }} />
-          </Source>
-          <Source id="room-labels" type="geojson" data={roomLabelPoints}>
-            <Layer
-              id="room-label"
-              type="symbol"
-              filter={['==', ['get', 'level'], floor]}
-              // スタイルに glyphs を書かないので、text-font は端末のフォント名として読まれ、日本語も端末のフォントで描ける（maplibre-gl の src/render/glyph_manager.ts）
-              layout={{
-                'text-field': ['get', 'text'],
-                'text-font': ['sans-serif'],
-                // 文字の高さはメートルで決めてあるので、図面に書いた文字のように地図の縮尺に合わせて大きさを変える。
-                // 1 m のピクセル数は、ズームが 1 上がるごとに 2 倍になる
-                'text-size': [
-                  'interpolate',
-                  ['exponential', 2],
-                  ['zoom'],
-                  0,
-                  ['*', ['get', 'size'], PIXELS_PER_METER_AT_ZOOM_0],
-                  24,
-                  ['*', ['get', 'size'], PIXELS_PER_METER_AT_ZOOM_0 * 2 ** 24],
-                ],
-                'text-line-height': LABEL_LINE_HEIGHT,
-                'text-max-width': 100,
-                // 文字の大きさを場所に収まるように決めてあるので、重なりで名前を間引かない
-                'text-allow-overlap': true,
-                'text-ignore-placement': true,
-              }}
-              paint={{ 'text-color': colors.mapLabel, 'text-opacity': labelOpacity }}
-            />
-          </Source>
+          <Source id="floor-plan" type="geojson" data={floorPlan} />
+          <Source id="stair-treads" type="geojson" data={stairTreads} />
+          <Source id="doors" type="geojson" data={doors} />
+          <Source id="room-labels" type="geojson" data={roomLabelPoints} />
+          {/*
+            階ごとにレイヤーを持ち、不透明度だけで切り替える。1 組のレイヤーの filter を替えると、
+            図面を作り直すまで前の階が残り、フェードで現れる途中で次の階に入れ替わって見える
+          */}
+          {floorIds.map((level) => {
+            const opacity = level === shownFloor ? 1 : 0
+            return (
+              <Fragment key={level}>
+                <Layer
+                  id={`area-fill-${level}`}
+                  source="floor-plan"
+                  type="fill"
+                  filter={['==', ['get', 'level'], level]}
+                  paint={{
+                    'fill-opacity': opacity,
+                    'fill-color': ['match', ['get', 'kind'], 'corridor', colors.mapFloor, 'elevator', colors.mapElevator, 'terrace', colors.mapOutside, colors.mapRoom],
+                  }}
+                />
+                <Layer
+                  id={`area-line-${level}`}
+                  source="floor-plan"
+                  type="line"
+                  // 歩いて通れる場所どうしの境目は線で区切らず、ひと続きの床に見せる
+                  filter={['all', ['==', ['get', 'level'], level], ['!=', ['get', 'kind'], 'corridor']]}
+                  paint={{ 'line-opacity': opacity, 'line-color': colors.mapLine, 'line-width': ['case', ['==', ['get', 'kind'], 'structure'], colors.mapOutlineWidth, colors.mapLineWidth] }}
+                />
+                <Layer id={`stair-tread-${level}`} source="stair-treads" type="line" filter={['==', ['get', 'level'], level]} paint={{ 'line-opacity': opacity, 'line-color': colors.mapLine, 'line-width': colors.mapLineWidth }} />
+                {/* 壁の線を、なめらかにした縁まで覆うように太くする。建物の外に面するドアは外形の線を覆う */}
+                <Layer id={`door-${level}`} source="doors" type="line" filter={['==', ['get', 'level'], level]} paint={{ 'line-opacity': opacity, 'line-color': ['case', ['get', 'outside'], colors.mapOutside, colors.mapRoom], 'line-width': ['case', ['get', 'outside'], colors.mapOutlineWidth + 1.5, colors.mapLineWidth + 0.4] }} />
+                <Layer
+                  id={`room-label-${level}`}
+                  source="room-labels"
+                  type="symbol"
+                  filter={['==', ['get', 'level'], level]}
+                  // スタイルに glyphs を書かないので、text-font は端末のフォント名として読まれ、日本語も端末のフォントで描ける（maplibre-gl の src/render/glyph_manager.ts）
+                  layout={{
+                    'text-field': ['get', 'text'],
+                    'text-font': ['sans-serif'],
+                    // 文字の高さはメートルで決めてあるので、図面に書いた文字のように地図の縮尺に合わせて大きさを変える。
+                    // 1 m のピクセル数は、ズームが 1 上がるごとに 2 倍になる
+                    'text-size': [
+                      'interpolate',
+                      ['exponential', 2],
+                      ['zoom'],
+                      0,
+                      ['*', ['get', 'size'], PIXELS_PER_METER_AT_ZOOM_0],
+                      24,
+                      ['*', ['get', 'size'], PIXELS_PER_METER_AT_ZOOM_0 * 2 ** 24],
+                    ],
+                    'text-line-height': LABEL_LINE_HEIGHT,
+                    'text-max-width': 100,
+                    // 文字の大きさを場所に収まるように決めてあるので、重なりで名前を間引かない
+                    'text-allow-overlap': true,
+                    'text-ignore-placement': true,
+                  }}
+                  // text-opacity は地物ごとの式なので、替えると図面を作り直す。階の切り替えは、文字の色の透明度で行う
+                  paint={{ 'text-color': opacity ? colors.mapLabel : 'rgba(0, 0, 0, 0)', 'text-opacity': labelOpacity }}
+                />
+              </Fragment>
+            )
+          })}
           {children}
         </Map>
         {/* 地図の右端に重ねる。図面がスライダーの下に入らないよう、階の全体を収めるときは右に余白を空ける（floorPadding） */}

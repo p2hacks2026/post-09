@@ -8,6 +8,7 @@ import { ScreenHeader } from '@app/components/screen-header'
 import type { FloorId } from '@app/features/floor-map/floors'
 import { MapSnapshot } from '@app/features/floor-map/map-snapshot'
 import { MapFrame } from '@app/features/floor-map/map-frame'
+import { useFloorTransition } from '@app/features/floor-map/use-floor-transition'
 import { ViewingMap, type ViewingMark } from '@app/features/floor-map/viewing-map'
 import { cn } from '@app/lib/utils'
 import { clearJustRegistered, justRegistered } from './just-registered'
@@ -29,6 +30,8 @@ export function ViewingScreen({ mark, introMs = INTRO_MS }: ViewingScreenProps) 
   const [marks, setMarks] = useState<ViewingMark[]>(registered ? [registered.mark] : [])
   // 取得するまでは本部棟の 1 階を出し、取得したら mark のシールの階に切り替える
   const [floor, setFloor] = useState<FloorId>(registered?.mark.floor ?? '1')
+  // 件数は、地図が切り替わるのに合わせて変える
+  const { shownFloor } = useFloorTransition(floor)
   const navigate = useNavigate()
   // 登録した直後だけ、橙の背景とトーストを見せてから、通常の画面に切り替える
   const [intro, setIntro] = useState(registered !== null)
@@ -115,7 +118,7 @@ export function ViewingScreen({ mark, introMs = INTRO_MS }: ViewingScreenProps) 
               key={kind}
               variant={kind}
               pressed={shownKinds.has(kind)}
-              count={marks.filter((m) => m.floor === floor && m.kind === kind).length}
+              count={marks.filter((m) => m.floor === shownFloor && m.kind === kind).length}
               onClick={() => toggleKind(kind)}
               // 地図の幅いっぱいに広げる。広い画面と、折り返して 1 つだけになった行で間延びしないよう、上限を付ける
               className="max-w-34 flex-auto"
