@@ -2,8 +2,7 @@ import type { ReactNode } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
 import { fade, SURFACE_DROP, SURFACE_DROP_DELAY } from '@app/lib/motion'
 import { cn } from '@app/lib/utils'
-import { BikkuriCharacter } from './bikkuri-character'
-import { BikkuriShape } from './bikkuri-shape'
+import { Bikkuri } from './bikkuri'
 
 export type CharacterMessageProps = {
   /** 出す「！」。種類の意味は持たせず、顔で気持ちを伝える。`plain` は、種類を選ぶ前の地図のピンと同じ、顔のない「！」 */
@@ -40,12 +39,7 @@ export function CharacterMessage({
         )}
       >
         <div className={cn(fade(!leaving), leaving && SURFACE_DROP_DELAY)}>
-          {character === 'plain' ? (
-            // SVG の下端には影のための余白があるので、その分だけ下げて丸を橙の面に付ける
-            <BikkuriShape className="h-[min(200px,28dvh)] w-auto translate-y-[9%]" />
-          ) : (
-            <BikkuriCharacter kind={character} className="h-[min(200px,28dvh)]" />
-          )}
+          <Bikkuri kind={character === 'plain' ? null : character} size="min(200px, 28dvh)" />
         </div>
       </div>
       <div className={cn('flex flex-col items-center pt-10 pb-8 font-bold text-white', fade(!leaving))}>

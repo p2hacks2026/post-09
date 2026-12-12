@@ -1,9 +1,9 @@
 import { useId } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
 import { bikkuriKinds, bikkuriMarkFills } from '@app/components/bikkuri-kinds'
-import { BikkuriMark } from '@app/components/bikkuri-shape'
+import { BikkuriMark } from '@app/components/bikkuri-mark'
 import { cn } from '@app/lib/utils'
-import { PinShape } from './floor-pin'
+import { MapBikkuri } from './map-bikkuri'
 
 type BikkuriMarkerProps = {
   /** びっくりの種類。色、顔、読み上げの名前を決める */
@@ -30,7 +30,7 @@ export function BikkuriMarker({ kind, comment, open, onToggle, className }: Bikk
         onToggle()
       }}
     >
-      <PinShape kind={kind} open={open}>
+      <MapBikkuri kind={kind} open={open}>
         {/* 開いた吹き出しの見出し。種類の名前は、ボタンの読み上げの名前にあるので、ここは読み上げない */}
         <span aria-hidden="true" className="mb-1 flex items-center gap-[5px] text-caption font-bold">
           <BikkuriMark className={bikkuriMarkFills[kind]} />
@@ -39,7 +39,7 @@ export function BikkuriMarker({ kind, comment, open, onToggle, className }: Bikk
         <span id={commentId} className="select-text">
           {comment}
         </span>
-      </PinShape>
+      </MapBikkuri>
       {/*
         ボタンの中に置いた文字は読み上げの名前に吸収されるので、コメントはボタンの外に置き、ボタンを形の上に重ねる。
         開いている間はボタンがポインターの操作を受けないようにし、コメントを選択できるようにする。キーボードではボタンで閉じられる

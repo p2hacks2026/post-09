@@ -1,13 +1,14 @@
 import { Marker, type MapRef } from '@vis.gl/react-maplibre'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
+import { EDGE, OPEN_WIDTH } from '@app/components/bikkuri'
 import { durationMs } from '@app/lib/duration'
 import { cn } from '@app/lib/utils'
 import { BikkuriMarker } from './bikkuri-marker'
 import { FloorMap } from './floor-map'
 import { SLIDER_SPACE, viewingPadding as padding } from './floor-padding'
-import { BORDER, OPEN_WIDTH, STICKER_SIZE } from './floor-pin'
 import { buildingBounds, buildingOf, type FloorId } from './floors'
+import { DOT_CENTER } from './map-bikkuri'
 
 /** 開いたマーカーを地図に収めるときに、地図の端から空ける幅（px） */
 const OPEN_MARGIN = 8
@@ -42,7 +43,7 @@ function fitInside(map: MapRef | null, marker: HTMLElement | null) {
   const now = marker.getBoundingClientRect()
   // シールの丸の位置と、四角の中心の位置は、広げても変わらない。変わるのは四角の幅と高さだけ
   const center = (now.left + now.right) / 2
-  const openHeight = content.offsetHeight + BORDER * 2
+  const openHeight = content.offsetHeight + EDGE * 2
   const box = {
     left: center - OPEN_WIDTH / 2,
     right: center + OPEN_WIDTH / 2,
@@ -148,8 +149,8 @@ export function ViewingMap({ floor, marks, openId, highlightId = null, onFloorCh
               longitude={mark.position[0]}
               latitude={mark.position[1]}
               anchor="bottom"
-              // シールの丸の半径だけ下げ、丸の中心を座標に合わせる
-              offset={[0, STICKER_SIZE / 2]}
+              // 丸の中心を座標に合わせる
+              offset={[0, DOT_CENTER]}
               // 開いたマーカーがほかのマーカーの下に隠れないよう、前に出す
               style={{ zIndex: open ? 1 : 0 }}
             >

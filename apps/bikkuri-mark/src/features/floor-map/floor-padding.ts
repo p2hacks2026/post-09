@@ -1,4 +1,4 @@
-import { CLOSED_PIN_HEIGHT } from './floor-pin'
+import { CLOSED_PIN_HEIGHT } from './map-bikkuri'
 
 const FLOOR_MARGIN = 24
 /** 地図の右端に重ねたスライダーが占める幅（px）。スライダーの幅 56px（昇降路 48px とパネルの余白）と、右の余白 8px */
