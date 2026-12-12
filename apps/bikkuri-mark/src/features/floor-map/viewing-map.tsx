@@ -1,5 +1,5 @@
 import { Marker, type MapRef } from '@vis.gl/react-maplibre'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
 import { durationMs } from '@app/lib/duration'
 import { BikkuriMarker } from './bikkuri-marker'
@@ -92,9 +92,26 @@ export function ViewingMap({ floor, marks, openId, onFloorChange, onOpenChange, 
   const openRef = useRef<HTMLDivElement>(null)
   // 同じ棟の中で階を切り替えても地図が動かないよう、階ではなく棟のすべての階を合わせた範囲に収める。棟をまたいだときだけ動かす
   const building = buildingOf(floor)
+  // 棟の全体が収まる縮尺より小さくは縮小させない。範囲を収め直すたびに測り直す
+  const [minZoom, setMinZoom] = useState<number>()
+
+  /**
+   * 棟の全体を地図に収め、縮小の下限をその縮尺にする
+   * @param duration 地図を動かす時間（ms）
+   */
+  const fitBuilding = (duration: number) => {
+    const map = mapRef.current
+    const zoom = map?.cameraForBounds(buildingBounds(building), { padding })?.zoom
+    if (!map || zoom === undefined) return
+    // 下限を先に上げると、動き出す前に今の縮尺が下限まで引き上げられてしまうので、収め終えてから上げる
+    setMinZoom(Math.min(zoom, map.getZoom()))
+    map.once('moveend', () => setMinZoom(zoom))
+    map.fitBounds(buildingBounds(building), { padding, duration })
+  }
 
   useEffect(() => {
-    mapRef.current?.fitBounds(buildingBounds(building), { padding, duration: durationMs('expand') })
+    fitBuilding(durationMs('expand'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 棟が変わったときだけ収め直す
   }, [building])
 
   // 初期表示で開いているときは、地図の初期化が終わる前に測っても位置が定まっていないので、onLoad でも収める
@@ -109,11 +126,16 @@ export function ViewingMap({ floor, marks, openId, onFloorChange, onOpenChange, 
         onFloorChange(next)
         onOpenChange(null)
       }}
-      onLoad={() => fitInside(mapRef.current, openRef.current)}
-      onResize={() => mapRef.current?.fitBounds(buildingBounds(building), { padding, duration: 0 })}
+      onLoad={() => {
+        fitBuilding(0)
+        fitInside(mapRef.current, openRef.current)
+      }}
+      onResize={() => fitBuilding(0)}
       mapRef={mapRef}
       bounds={buildingBounds(building)}
       padding={padding}
+      zoomable
+      minZoom={minZoom}
       className={className}
     >
       {marks

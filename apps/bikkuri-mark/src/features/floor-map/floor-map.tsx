@@ -13,6 +13,24 @@ import { buildings, doors, floorBounds, floorLabels, floorPlan, LABEL_LINE_HEIGH
 // ズーム 0 で 1 m が何ピクセルになるか。MapLibre はズーム 0 で地球の赤道の一周を 512 ピクセルに描く
 const PIXELS_PER_METER_AT_ZOOM_0 = 512 / (2 * Math.PI * 6378137)
 
+// maplibre-gl は式の型を書き出していないので、スタイルの型から取り出す
+type Expression = Extract<NonNullable<Extract<StyleSpecification['layers'][number], { type: 'symbol' }>['paint']>['text-opacity'], unknown[]>
+
+// 地図を縮小して、画面の上の文字の高さがこれより小さくなった名前は読めないので隠す（px）
+const MIN_LABEL_PIXELS = 10
+
+// 名前を隠すかを、ズーム 0.25 ごとに文字の高さから決める。ズームは interpolate の入力にしか書けないので、
+// 文字の高さとの比較をズームごとに展開する。あいだのズームでは不透明度が補間され、文字がフェードする
+const labelOpacity: Expression = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  ...Array.from({ length: 12 * 4 + 1 }, (_, i) => 12 + i / 4).flatMap<number | Expression>((zoom) => [
+    zoom,
+    ['case', ['>=', ['*', ['get', 'size'], PIXELS_PER_METER_AT_ZOOM_0 * 2 ** zoom], MIN_LABEL_PIXELS], 1, 0],
+  ]),
+]
+
 type FloorMapProps = {
   /** 表示する階 */
   floor: FloorId
@@ -36,8 +54,10 @@ type FloorMapProps = {
   padding?: PaddingOptions | undefined
   /** false にすると階のスライダーを出さず、地図だけを表示する。既定は true */
   showFloorSlider?: boolean | undefined
-  /** true にすると、ピンチやホイールでの拡大と縮小、ドラッグでの移動を使える。図面を確かめるストーリーで使う。既定は false */
+  /** true にすると、ピンチやホイールでの拡大と縮小、ドラッグでの移動を使える。既定は false */
   zoomable?: boolean | undefined
+  /** 縮小できる下限のズーム */
+  minZoom?: number | undefined
   className?: string | undefined
 }
 
@@ -45,7 +65,7 @@ type FloorMapProps = {
  * 8 つの階の図面を表示し、エレベーターのスライダーで階を切り替える地図。
  * 登録用マップ（#6）と閲覧用マップ（#10）が共通で使い、タップしたときの動きは使う側が決める
  */
-export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onResize, mapRef, children, bounds, padding, showFloorSlider = true, zoomable = false, className }: FloorMapProps) {
+export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onResize, mapRef, children, bounds, padding, showFloorSlider = true, zoomable = false, minZoom, className }: FloorMapProps) {
   const colors = useMemo(() => themeColors(), [])
 
   const mapStyle = useMemo<StyleSpecification>(
@@ -69,6 +89,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
           mapStyle={mapStyle}
           initialViewState={{ bounds: bounds ?? floorBounds(floor), fitBoundsOptions: { padding: padding ?? floorPadding(showFloorSlider) } }}
           maxZoom={22}
+          {...(minZoom !== undefined && { minZoom })}
           dragRotate={false}
           pitchWithRotate={false}
           touchPitch={false}
@@ -141,7 +162,7 @@ export function FloorMap({ floor, onFloorChange, onTap, onLoad, onMoveEnd, onRes
                 'text-allow-overlap': true,
                 'text-ignore-placement': true,
               }}
-              paint={{ 'text-color': colors.mapLabel }}
+              paint={{ 'text-color': colors.mapLabel, 'text-opacity': labelOpacity }}
             />
           </Source>
           {children}
