@@ -5,6 +5,7 @@ import { markKinds, type MarkKind } from '@shared/entity/mark/mark'
 import { apiClient } from '@app/api/client'
 import { BackButton } from '@app/components/back-button'
 import { BikkuriButton } from '@app/components/bikkuri-button'
+import { CharacterMessage } from '@app/components/character-message'
 import { InlineMessage } from '@app/components/inline-message'
 import { ScreenHeader } from '@app/components/screen-header'
 import { Textarea } from '@app/components/textarea'
@@ -24,10 +25,10 @@ const failureMessages = {
 const PLACE_DELAY = 600
 
 /** コメントを書く画面と、種類を選ぶ画面は、コメントを書き始めたかどうかで切り替わる */
-type Step = 'area' | 'pin' | 'comment'
+type Step = 'start' | 'area' | 'pin' | 'comment'
 type Screen = Step | 'type'
 
-/** 画面ごとの見出しと補足 */
+/** 開始のほかの、画面ごとの見出しと補足 */
 const prompts = [
   { screen: 'area', heading: 'どの辺りですか？', lead: '大体の場所をタップすると、ズームします' },
   { screen: 'pin', heading: 'どの辺りですか？', lead: 'タッチでピンを指します' },
@@ -40,6 +41,7 @@ const prompts = [
  * 下に見出しだけを見せる画面は下端から、ヘッダーを避ける画面は上端から、ほかは画面の高さに対する割合で位置を決める
  */
 const ellipses = {
+  start: { top: '50%', width: 1040 },
   area: { top: 'calc(100% - 122px)', width: 510 },
   pin: { top: '53%', width: 1040 },
   comment: { top: '17%', width: 1624 },
@@ -53,16 +55,18 @@ const ELLIPSE_OVERHANG = 142
 type RegistrationScreenProps = {
   /** シールの ID。URL の `/register/<ID>` の `<ID>` */
   id: string
+  /** 開始の画面を出さずに、エリアの画面から始める。Storybook で使う */
+  started?: boolean
   /** 入力の途中から始めるときの値。Storybook で、途中の画面を直接表示するために使う */
   initial?: { area: [number, number]; placed?: [number, number]; comment?: string }
 }
 
 /**
  * シールを貼った場所とびっくりを登録する画面（docs/spec/画面/登録画面.md）。
- * エリア、ピン、コメントのステップごとに画面を切り替える
+ * 開始の画面のあと、エリア、ピン、コメントのステップごとに画面を切り替える
  */
-export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
-  const [step, setStep] = useState<Step>(!initial ? 'area' : initial.placed ? 'comment' : 'pin')
+export function RegistrationScreen({ id, started = false, initial }: RegistrationScreenProps) {
+  const [step, setStep] = useState<Step>(!initial ? (started ? 'area' : 'start') : initial.placed ? 'comment' : 'pin')
   const height = useKeyboardSafeHeight()
   const buttonsRef = useRef<HTMLDivElement>(null)
 
@@ -91,6 +95,9 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
 
   // ステップは順に完了するので、前のステップが済んでいないときは後ろのステップを完了と数えない
   const completedSteps = !area ? 0 : !placed ? 1 : comment === '' ? 2 : 3
+
+  const starting = step === 'start'
+  const canGoBack = !starting && step !== 'area'
 
   const reselectArea = () => {
     setArea(null)
@@ -134,13 +141,13 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
       style={{ height }}
     >
       <Backdrop screen={registered ? 'registered' : screen} />
-      <ScreenHeader title="登録モード" light={registered}>
-        <BackButton onClick={reselectArea} inert={step === 'area'} className={cn('-ml-1.5', fade(step !== 'area' && !registered))} />
+      <ScreenHeader title="登録モード" light={registered} titleHidden={starting}>
+        <BackButton onClick={reselectArea} inert={!canGoBack} className={cn('-ml-1.5', fade(canGoBack && !registered))} />
       </ScreenHeader>
       {/* 背景の面で示している進み具合は読み上げられないので、文で伝える */}
-      <p role="status" className="sr-only">{`3 ステップ中 ${completedSteps} ステップ完了`}</p>
+      <p role="status" className="sr-only">{!starting && `3 ステップ中 ${completedSteps} ステップ完了`}</p>
       {/* 画面を切り替えても拡大した表示を保つため、地図は同じ位置に置いたままにする */}
-      <MapFrame className="mt-4 min-h-0 flex-1">
+      <MapFrame inert={starting} className={cn('mt-4 min-h-0 flex-1', fade(!starting))}>
         <PlacementMap
           floor={floor}
           area={area}
@@ -159,7 +166,7 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
           }}
           onPlace={setPlaced}
           // 拡大したあとに階を変える使い方はないので、階のスライダーはエリアの画面にだけ出す
-          showFloorSlider={screen === 'area' || registered}
+          showFloorSlider={starting || screen === 'area' || registered}
           className="h-full"
         />
       </MapFrame>
@@ -204,7 +211,34 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
           </div>
         ))}
       </div>
+      <StartMessage open={starting} onStart={() => setStep('area')} />
     </main>
+  )
+}
+
+/** 開始の画面の「！」と文言。始めると、背景の面と同じ距離を同じ時間で下がりながら消え、白い文字が面の外に出ない */
+function StartMessage({ open, onStart }: { open: boolean; onStart: () => void }) {
+  return (
+    <div inert={!open} className={cn('absolute inset-0', open ? 'overflow-x-hidden overflow-y-auto' : 'overflow-hidden', fade(open))}>
+      <div
+        className={cn(
+          'transition-transform duration-(--duration-expand) ease-out motion-reduce:transition-none',
+          // エリアの画面の面の上端（100% - 122px）と、開始の画面の面の上端（50%）の差
+          !open && 'translate-y-[calc(50dvh-122px)]',
+        )}
+      >
+        <CharacterMessage
+          character="plain"
+          title="びっくりを登録しよう！"
+          description={['シールを貼った場所と、', '気づいたことを教えてください']}
+          action={
+            <button type="button" onClick={onStart}>
+              登録をはじめる
+            </button>
+          }
+        />
+      </div>
+    </div>
   )
 }
 
