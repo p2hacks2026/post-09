@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
 import { cn } from '@app/lib/utils'
-import { BikkuriCharacter } from './bikkuri-character'
+import { Bikkuri } from './bikkuri'
 import { Logo } from './logo'
 
 type ErrorScreenProps = Omit<ComponentProps<'main'>, 'children' | 'title'> & {
@@ -26,7 +26,7 @@ export function ErrorScreen({ character, title, description, action, className, 
         <div className="flex h-[58px] shrink-0 items-center self-end pt-3">
           <Logo />
         </div>
-        <BikkuriCharacter kind={character} className="h-[min(200px,28dvh)]" />
+        <Bikkuri kind={character} size="min(200px, 28dvh)" />
       </div>
       <div className="flex flex-col items-center pt-10 pb-8 font-bold text-white">
         <h1 className="text-title text-balance">{title}</h1>

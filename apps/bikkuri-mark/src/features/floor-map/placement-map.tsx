@@ -3,12 +3,11 @@ import type { Feature, FeatureCollection, Polygon } from 'geojson'
 import type { MapLayerMouseEvent } from 'maplibre-gl'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
-import { BIKKURI_DOT_FROM_BOTTOM } from '@app/components/bikkuri-shape'
 import { durationMs } from '@app/lib/duration'
 import { FloorMap } from './floor-map'
 import { takeMapSnapshot, type MapSnapshotData } from './take-map-snapshot'
 import { floorPadding, viewingPadding } from './floor-padding'
-import { FloorPin, PinShape, STICKER_SIZE } from './floor-pin'
+import { DOT_CENTER, MapBikkuri } from './map-bikkuri'
 import { themeColors } from './theme-colors'
 import { buildingBounds, buildingOf, floorBounds, toLngLat, toMeters, type FloorId } from './floors'
 
@@ -141,9 +140,9 @@ export function PlacementMap({ floor, area, placed, registeredKind = null, onOve
         />
       </Source>
       {placed && registered && (
-        <Marker key="registered" longitude={placed[0]} latitude={placed[1]} anchor="bottom" offset={[0, STICKER_SIZE / 2]}>
+        <Marker key="registered" longitude={placed[0]} latitude={placed[1]} anchor="bottom" offset={[0, DOT_CENTER]}>
           <span className="block origin-bottom transition-[scale,opacity] duration-(--duration-expand) ease-out motion-reduce:transition-none starting:scale-50 starting:opacity-0">
-            <PinShape kind={registeredKind} />
+            <MapBikkuri kind={registeredKind} />
           </span>
         </Marker>
       )}
@@ -154,9 +153,11 @@ export function PlacementMap({ floor, area, placed, registeredKind = null, onOve
           latitude={placed[1]}
           anchor="bottom"
           // 下の丸の中心を座標に合わせる
-          offset={[0, BIKKURI_DOT_FROM_BOTTOM]}
+          offset={[0, DOT_CENTER]}
         >
-          <FloorPin label="置いたびっくり" />
+          <span role="img" aria-label="置いたびっくり" className="block">
+            <MapBikkuri kind={null} />
+          </span>
         </Marker>
       )}
     </FloorMap>

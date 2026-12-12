@@ -48,6 +48,7 @@ const config: StorybookConfig = {
           'ScreenHeader',
           'Logo',
           'BackButton',
+          'Bikkuri',
           'BikkuriButton',
           'BikkuriFilterButton',
           'Textarea',

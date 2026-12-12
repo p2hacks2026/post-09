@@ -1,0 +1,54 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks'
+import * as BikkuriStories from './bikkuri.stories'
+
+<Meta of={BikkuriStories} />
+
+# Bikkuri
+
+びっくりは、吹き出しの形の棒と、めくれたシールの丸でできた「！」です。種類ごとに色と顔が変わります。
+
+<Canvas of={BikkuriStories.All} />
+
+## 用途
+
+- 種類を選ぶボタン（[BikkuriButton](?path=/docs/ui-bikkuributton--docs)）、登録画面と閲覧画面の地図、エラー画面（[ErrorScreen](?path=/docs/ui-errorscreen--docs)）で使う。
+- 絞り込みのチップと吹き出しの見出しで、種類の名前の横に置く「！」には `BikkuriMark` を使う。
+
+## 種類
+
+| `kind` | 色 | 顔 |
+|---|---|---|
+| `null`（種類を選ぶ前） | `--primary` | なし |
+| `abunai`（危ない） | `--kind-abunai` | 怒った顔 |
+| `tsukaenai`（使えない） | `--kind-tsukaenai` | 泣いた顔 |
+| `magirawashii`（紛らわしい） | `--kind-magirawashii` | 目の回った顔 |
+
+## 状態
+
+| 状態 | 表示 |
+|---|---|
+| 閉じている | 「！」の形で表示する |
+| 開いている（`open`） | 棒を、種類の淡い色（`--kind-*-soft`）の吹き出しに広げ、顔の代わりに `children` を表示する。尻尾も同じ淡い色にする。丸の位置と大きさは変わらない |
+
+<Canvas of={BikkuriStories.Open} />
+
+## アクセシビリティ
+
+- 「！」の絵は読み上げない。意味を伝える場所では、使う側で読み上げの名前を付ける。
+
+## 実装
+
+- `size` に全体の高さを渡すと、棒、尻尾、丸、顔が同じ比率で大きさを変える。
+- 地図のように、背景に線や文字がある場所では、`outlined` で白い縁と影を付ける。縁は `size` に含まない。
+- 地図に置くときは、大きさと縁を決めてある `MapBikkuri`（`src/features/floor-map/map-bikkuri.tsx`）を使う。丸の中心で位置を指すよう、下端を位置に合わせてから `DOT_CENTER` だけ下にずらす。
+- 種類を足すときは、色と顔を `bikkuri.tsx` の `looks` に足す。
+
+### 寸法と色
+
+| 項目 | 値 |
+|---|---|
+| 縁 | 2px、白 |
+| 顔の線 | 全体の高さに比例する。1px より細くしない |
+| 開いた吹き出し | 幅 224px、`rounded-xl` |
+
+<Controls of={BikkuriStories.Default} />

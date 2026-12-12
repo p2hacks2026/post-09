@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
 import { cn } from '@app/lib/utils'
-import { BikkuriCharacter } from './bikkuri-character'
+import { Bikkuri } from './bikkuri'
 import { bikkuriDescriptions, bikkuriKinds } from './bikkuri-kinds'
 
 type BikkuriButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
@@ -15,8 +15,9 @@ export function BikkuriButton({ variant, className, type = 'button', ...props }:
     <button
       type={type}
       className={cn(
+        'inline-flex h-[150px] w-28 flex-col items-center justify-center rounded-2xl bg-surface text-foreground shadow-overlay [--bikkuri-size:100px]',
         // 低い画面では「！」を縮め、地図の高さを残す
-        'inline-flex h-[150px] w-28 flex-col items-center justify-center rounded-2xl bg-surface text-foreground shadow-overlay [@media(max-height:740px)]:h-[106px]',
+        '[@media(max-height:740px)]:h-[106px] [@media(max-height:740px)]:[--bikkuri-size:60px]',
         'transition-transform duration-(--duration-interaction) active:translate-y-0.5 motion-reduce:transition-none',
         'hover:bg-surface-hover active:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         'disabled:opacity-50',
@@ -24,7 +25,7 @@ export function BikkuriButton({ variant, className, type = 'button', ...props }:
       )}
       {...props}
     >
-      <BikkuriCharacter kind={variant} className="[@media(max-height:740px)]:h-[60px]" />
+      <Bikkuri kind={variant} size="var(--bikkuri-size)" />
       <span className="mt-1 text-label font-bold">{bikkuriKinds[variant]}！</span>
       <span className="text-caption font-bold tracking-tighter whitespace-nowrap">{bikkuriDescriptions[variant]}</span>
     </button>
