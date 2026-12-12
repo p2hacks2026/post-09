@@ -33,12 +33,18 @@ const labelOpacity: Expression = [
 ]
 
 const LABEL_FONT = 'Zen Maru Gothic'
-const noLabels: typeof roomLabelPoints = { type: 'FeatureCollection', features: [] }
+/** 地図を出さずにフォントを待つ時間の上限（ms）。過ぎたら端末のフォントで出す */
+const LABEL_FONT_TIMEOUT = 3000
+// 読み込んだあとに開く地図は、待たずに出す
+let labelFontReady = false
 
 // MapLibre は一度描いた文字を使い回すので、フォントが届く前に描くと、端末のフォントのまま残る。
 // Google Fonts は文字の範囲ごとにファイルを分けているので、使う文字を渡してすべて読み込む
 const loadLabelFont = () =>
-  document.fonts.load(`24px "${LABEL_FONT}"`, roomLabelPoints.features.map((f) => f.properties.text).join(''))
+  Promise.race([
+    document.fonts.load(`24px "${LABEL_FONT}"`, roomLabelPoints.features.map((f) => f.properties.text).join('')),
+    new Promise((resolve) => setTimeout(resolve, LABEL_FONT_TIMEOUT)),
+  ])
 
 type FloorMapProps = {
   /** スライダーで選んでいる階 */
@@ -82,18 +88,20 @@ export function FloorMap({ floor, transition: { shownFloor, phase }, onFloorChan
   const [drawn, setDrawn] = useState(false)
   const showPlaceholder = Boolean(placeholder) && !drawn
   const colors = useMemo(() => themeColors(), [])
-  const [labelFontLoaded, setLabelFontLoaded] = useState(false)
+  // 名前だけをあとから足すと、地図の描き直しが操作と重なって動きが遅れるので、地図ごと待つ
+  const [ready, setReady] = useState(labelFontReady)
   useEffect(() => {
+    if (ready) return
     let ignore = false
     const finish = () => {
-      if (!ignore) setLabelFontLoaded(true)
+      labelFontReady = true
+      if (!ignore) setReady(true)
     }
-    // 読み込めなかったときも、端末のフォントで名前を出す
     loadLabelFont().then(finish, finish)
     return () => {
       ignore = true
     }
-  }, [])
+  }, [ready])
 
   const mapStyle = useMemo<StyleSpecification>(
     () => ({
@@ -122,7 +130,7 @@ export function FloorMap({ floor, transition: { shownFloor, phase }, onFloorChan
         )}
       >
         {showPlaceholder && placeholder}
-        <Map
+        {ready && <Map
           ref={mapRef}
           // マーカーの z-index を地図の中だけで効かせ、地図に重ねたスライダーより前に出さない
           style={{ isolation: 'isolate' }}
@@ -160,7 +168,7 @@ export function FloorMap({ floor, transition: { shownFloor, phase }, onFloorChan
           <Source id="floor-plan" type="geojson" data={floorPlan} />
           <Source id="stair-treads" type="geojson" data={stairTreads} />
           <Source id="doors" type="geojson" data={doors} />
-          <Source id="room-labels" type="geojson" data={labelFontLoaded ? roomLabelPoints : noLabels} />
+          <Source id="room-labels" type="geojson" data={roomLabelPoints} />
           {/*
             階ごとにレイヤーを持ち、不透明度だけで切り替える。1 組のレイヤーの filter を替えると、
             図面を作り直すまで前の階が残り、フェードで現れる途中で次の階に入れ替わって見える
@@ -223,7 +231,7 @@ export function FloorMap({ floor, transition: { shownFloor, phase }, onFloorChan
             )
           })}
           {children}
-        </Map>
+        </Map>}
         {/* 地図の右端に重ねる。図面がスライダーの下に入らないよう、階の全体を収めるときは右に余白を空ける（floorPadding） */}
         <div
           inert={!showFloorSlider}
