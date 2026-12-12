@@ -5,7 +5,7 @@ import * as LogoStories from './logo.stories'
 
 # Logo
 
-ロゴは、画面の右上に置く、「！」のマークと「MARK」の文字です。
+ロゴは、画面の右上に置く、「！」のマークと「びっくり MARK」の文字です。
 
 <Canvas of={LogoStories.All} />
 
@@ -18,22 +18,22 @@ import * as LogoStories from './logo.stories'
 
 | 状態 | 表示 |
 |---|---|
-| 通常 | マークと文字を、`--primary-strong` から `--primary-deep` への縦のグラデーションで塗る |
-| `light` | マークと文字を白にする |
+| 通常 | マークを `--logo-mark`、マークの丸のめくれた部分を `--logo-peel`、文字を `--primary-deep` で塗る |
+| `light` | マークと文字を白にする。丸のめくれた部分は `--logo-peel` のまま変えない |
 
 ## アクセシビリティ
 
-- 全体を 1 つの画像（`role="img"`）として、「MARK」と読み上げる。マークと文字は、個別には読み上げない。
+- 全体を 1 つの画像（`role="img"`）として、「びっくりMARK」と読み上げる。マークと文字は、個別には読み上げない。
 
 ## 実装
 
-- マークは SVG、文字は Zen Maru Gothic の Bold。
+- マークと文字を 1 つの SVG で描く。文字もパスの図形で、フォントは使わない。
 - 押せない。
 
 ### 寸法と色
 
 | 項目 | 値 |
 |---|---|
-| マーク | 28px 四方 |
+| ロゴ全体 | 高さ 32px、幅 約 86px |
 
 <Controls of={LogoStories.Default} />

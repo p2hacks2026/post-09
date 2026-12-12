@@ -8,6 +8,7 @@
   --amber-300: #ffdd8e;
   --amber-500: #ffb300;
   --amber-600: #ff9500;
+  --orange-200: #feb794;
   --orange-600: #f66200;
   --navy-700: #5b5f80;
   --navy-900: #1e2240;
@@ -48,6 +49,10 @@
   --primary-strong: var(--amber-600);
   --primary-deep: var(--orange-600);
 
+  /* ロゴの「！」と、シールの丸のめくれた部分 */
+  --logo-mark: var(--red-500);
+  --logo-peel: var(--orange-200);
+
   /* びっくりの種類の色 */
   --kind-abunai: var(--red-500);
   --kind-tsukaenai: var(--yellow-500);
@@ -72,6 +77,8 @@
   --color-primary: var(--primary);
   --color-primary-strong: var(--primary-strong);
   --color-primary-deep: var(--primary-deep);
+  --color-logo-mark: var(--logo-mark);
+  --color-logo-peel: var(--logo-peel);
   --color-kind-abunai: var(--kind-abunai);
   --color-kind-tsukaenai: var(--kind-tsukaenai);
   --color-kind-magirawashii: var(--kind-magirawashii);
@@ -119,8 +126,6 @@
   --text-lead--line-height: 28px;
   --text-title: 20px;
   --text-title--line-height: 28px;
-  --text-logo: 20px;
-  --text-logo--line-height: 1;
   --text-body-l: 16px;
   --text-body-l--line-height: 24px;
   --text-body-s: 14px;
