@@ -1,10 +1,12 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@app/lib/utils'
 
 const STOP_HEIGHT = 44
 /** 棟の境目のすき間（px）。間に横線を引く */
 const GAP = 16
 const FADE_MS = 150
+/** かごが滑る時間（ms）。扉はこの時間のあとに開く */
+const TRAVEL_MS = 200
 
 type ElevatorSliderProps<T extends string> = {
   /** 棟ごとの階。棟も階も下から順に並べる。エレベーターは棟ごとに分かれている */
@@ -25,6 +27,14 @@ type ElevatorSliderProps<T extends string> = {
 export function ElevatorSlider<T extends string>({ groups, labels, value, onChange, className }: ElevatorSliderProps<T>) {
   const trackRef = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
+  // かごが着いた階。value と違う間は動いているので、扉を閉じる
+  const [arrived, setArrived] = useState(value)
+  const doorsClosed = arrived !== value
+
+  useEffect(() => {
+    const id = setTimeout(() => setArrived(value), TRAVEL_MS)
+    return () => clearTimeout(id)
+  }, [value])
 
   // 下からの位置（px）。棟の境目にはすき間がある
   const stops = groups.flatMap((floors, g) =>
@@ -85,9 +95,10 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
                 className="absolute inset-x-0 border-x-2 border-line"
                 style={{ bottom: first.bottom, height: last.bottom + STOP_HEIGHT - first.bottom }}
               />
-              {/* エレベーターのかご */}
+              {/* エレベーターのかご。動いている間は扉の合わせ目の線を出して閉じ、着いたら線を消して開く */}
               <div
                 aria-hidden="true"
+                data-doors={active ? (doorsClosed ? 'closed' : 'open') : undefined}
                 className="absolute inset-x-1 flex justify-center border-2 border-foreground bg-background"
                 style={{
                   height: STOP_HEIGHT - 8,
@@ -95,10 +106,12 @@ export function ElevatorSlider<T extends string>({ groups, labels, value, onChan
                   opacity: active ? 1 : 0,
                   // 消えるのを待ってから現れる
                   transition: active
-                    ? `opacity ${FADE_MS}ms ${FADE_MS}ms, bottom 200ms`
+                    ? `opacity ${FADE_MS}ms ${FADE_MS}ms, bottom ${TRAVEL_MS}ms`
                     : `opacity ${FADE_MS}ms, bottom 0ms ${FADE_MS}ms`,
                 }}
-              />
+              >
+                {doorsClosed && <div className="my-1 w-px bg-foreground" />}
+              </div>
             </div>
           )
         })}
