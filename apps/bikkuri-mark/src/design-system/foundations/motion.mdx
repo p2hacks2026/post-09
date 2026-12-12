@@ -15,8 +15,8 @@ import { Meta } from "@storybook/addon-docs/blocks";
 | 種類 | 変数 | 時間 | 対象 |
 |---|---|---|---|
 | インタラクション | `--duration-interaction` | 50ms | 要素内の小さな部分の開閉。エレベーターの扉 |
-| フェード | `--duration-fade` | 200ms | 要素の表示と非表示。ElevatorSlider の切り替え、マーカーの吹き出しの中身、BikkuriFilterButton、DeliveredToast の非表示、ScreenHeader の色 |
-| 展開 | `--duration-expand` | 300ms | 面の展開と高さの変化。マーカーの吹き出し、DeliveredToast の表示、登録画面の入力エリアの表示と非表示、背景の面の高さ、階の切り替え時の地図の範囲の変更 |
+| フェード | `--duration-fade` | 200ms | 要素の表示と非表示。ElevatorSlider の切り替え、階の切り替え時の地図とマーカー、マーカーの吹き出しの中身、BikkuriFilterButton、DeliveredToast の非表示、ScreenHeader の色 |
+| 展開 | `--duration-expand` | 300ms | 面の展開と高さの変化。マーカーの吹き出し、DeliveredToast の表示、登録画面の入力エリアの表示と非表示、背景の面の高さ |
 | 移動 | `--duration-move` | 400ms | 画面内での長い移動。エレベーターのかごの階間の移動、地図のズーム、登録が済んだあとの地図の縮小、ErrorScreen と登録画面の開始の画面から移るときの、橙の面と「！」の下降 |
 
 ## イージング
@@ -29,4 +29,4 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 ## 動きを減らす設定
 
-OS で動きを減らす設定（`prefers-reduced-motion`）がオンのときは、フェードと展開のアニメーションを無効にし、状態を即座に切り替えます。エレベーターは、扉のアニメーションを省き、かごを移動先の階へ即座に移します。
+OS で動きを減らす設定（`prefers-reduced-motion`）がオンのときは、フェードと展開のアニメーションを無効にし、状態を即座に切り替えます。エレベーターは扉のアニメーションを省き、かごと地図を移動先の階へ即座に切り替えます。
