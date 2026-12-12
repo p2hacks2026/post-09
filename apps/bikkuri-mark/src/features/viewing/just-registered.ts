@@ -1,4 +1,4 @@
-import type { MapSnapshotData } from '@app/features/floor-map/map-snapshot'
+import type { MapSnapshotData } from '@app/features/floor-map/take-map-snapshot'
 import type { ViewingMark } from '@app/features/floor-map/viewing-map'
 
 // 登録した直後の閲覧画面だけ、導入の動きを見せる。登録画面から閲覧画面へは画面の中で移るので、メモリに覚えておく。

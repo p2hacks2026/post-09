@@ -3,7 +3,7 @@ import { floorBounds, type FloorId } from '@app/features/floor-map/floors'
 import { clearJustRegistered, markJustRegistered } from '@app/features/viewing/just-registered'
 
 /** 階の範囲の中の位置。x と y は、範囲の左下を 0、右上を 1 とした割合 */
-export function at(floor: FloorId, x: number, y: number): [number, number] {
+function at(floor: FloorId, x: number, y: number): [number, number] {
   const [west, south, east, north] = floorBounds(floor)
   return [west + (east - west) * x, south + (north - south) * y]
 }
