@@ -31,8 +31,8 @@ import { Code, Pair, Var } from "../swatch";
 | 変数 | 値 | 用途 |
 |---|---|---|
 | <Var name="--primary" /> | <Code>#ffb300</Code> | 強調する面と枠。地図のカード、トースト、エレベーターの扉、テキストボックスの枠、ピン |
-| <Var name="--primary-strong" /> | <Code>#ff9500</Code> | モードの名前、ロゴ、戻るボタンのグラデーションの上端 |
-| <Var name="--primary-deep" /> | <Code>#f66200</Code> | 登録画面とエラーページの背景、InlineMessage のアイコン。ErrorScreen と登録画面の開始の画面のボタンの文字。モードの名前、ロゴ、戻るボタンのグラデーションの下端 |
+| <Var name="--primary-strong" /> | <Code>#ff9500</Code> | 戻るボタンのグラデーションの上端 |
+| <Var name="--primary-deep" /> | <Code>#f66200</Code> | 登録画面とエラーページの背景、InlineMessage のアイコン。ErrorScreen と登録画面の開始の画面のボタンの文字。モードの名前とロゴの文字。戻るボタンのグラデーションの下端 |
 
 ## びっくりの種類
 
@@ -53,6 +53,8 @@ import { Code, Pair, Var } from "../swatch";
 
 | 変数 | 値 | 部品と用途 |
 |---|---|---|
+| <Var name="--logo-mark" /> | <Code>#ff4900</Code> | ロゴの「！」 |
+| <Var name="--logo-peel" /> | <Code>#feb794</Code> | ロゴの「！」の、シールの丸のめくれた部分 |
 | <Var name="--shaft" /> | <Code>#fff6dc</Code> | エレベーターの昇降路の中 |
 | <Var name="--map-outside" /> | <Code>#fffcef</Code> | 地図の建物の外 |
 | <Var name="--map-floor" /> | <Code>#ffffff</Code> | 地図で歩いて通れる場所（モール、廊下など）。部屋と同じ白で、部屋とは線で見分ける |
@@ -78,7 +80,7 @@ import { Code, Pair, Var } from "../swatch";
 | <Var name="--muted-foreground" /> | <Var name="--background" /> | <Pair fg="--muted-foreground" bg="--background" /> | 6.18 | 補助の文字 |
 | <Var name="--ring" /> | <Var name="--background" /> | <Pair fg="--ring" bg="--background">━━</Pair> | 15.46 | フォーカスリング |
 | <Var name="--ring" /> | <Var name="--primary" /> | <Pair fg="--ring" bg="--primary">━━</Pair> | 8.62 | 橙の面の上のフォーカスリング |
-| <Var name="--primary-deep" /> | <Var name="--surface" /> | <Pair fg="--primary-deep" bg="--surface" /> | 3.15 | ErrorScreen と登録画面の開始の画面のボタンの文字（24px、Bold） |
+| <Var name="--primary-deep" /> | <Var name="--surface" /> | <Pair fg="--primary-deep" bg="--surface" /> | 3.15 | ErrorScreen と登録画面の開始の画面のボタンの文字（24px、Bold）、モードの名前（20px、Bold） |
 | <Var name="--kind-abunai" /> | <Var name="--surface" /> | <Pair fg="--kind-abunai" bg="--surface">■</Pair> | 3.38 | 危ないのマーカー |
 | <Var name="--kind-magirawashii" /> | <Var name="--surface" /> | <Pair fg="--kind-magirawashii" bg="--surface">■</Pair> | 3.93 | 紛らわしいのマーカー |
 

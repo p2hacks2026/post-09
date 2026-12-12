@@ -21,15 +21,15 @@ export function ScreenHeader({ title, light = false, titleHidden = false, childr
       <h1
         className={cn(
           'absolute left-1/2 -translate-x-1/2 text-title font-bold whitespace-nowrap',
-          // グラデーションは補間できないので敷いたままにし、上に重なる文字の色を透明と白の間で動かす
-          'bg-linear-to-b from-primary-strong from-33% to-primary-deep bg-clip-text transition-[color,opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
-          light ? 'text-white' : 'text-transparent',
+          'transition-[color,opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
+          light ? 'text-white' : 'text-primary-deep',
           titleHidden ? 'invisible opacity-0' : 'visible opacity-100',
         )}
       >
         {title}
       </h1>
-      <Logo light={light} className="ml-auto" />
+      {/* ロゴの下端を、モードの名前の文字の下端に揃える */}
+      <Logo light={light} className="ml-auto -translate-y-1.5" />
     </header>
   )
 }
