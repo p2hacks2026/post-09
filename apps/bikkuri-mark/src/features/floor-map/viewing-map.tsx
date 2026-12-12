@@ -91,7 +91,7 @@ type ViewingMapProps = {
 export function ViewingMap({ floor, marks, openId, highlightId = null, onFloorChange, onOpenChange, placeholder, className }: ViewingMapProps) {
   const mapRef = useRef<MapRef>(null)
   const openRef = useRef<HTMLDivElement>(null)
-  // 同じ棟の中で階を切り替えても地図が動かないよう、階ではなく棟のすべての階を合わせた範囲に収める。棟をまたいだときだけ動かす
+  // 同じ棟の中で階を切り替えても地図が動かないよう、階ではなく棟のすべての階を合わせた範囲に収める。棟をまたいだときだけ収め直す
   const transition = useFloorTransition(floor)
   const { shownFloor, phase } = transition
   const building = buildingOf(shownFloor)
@@ -116,10 +116,11 @@ export function ViewingMap({ floor, marks, openId, highlightId = null, onFloorCh
   }, [building])
 
   // 初期表示で開いているときは、地図の初期化が終わる前に測っても位置が定まっていないので、onLoad でも収める。
-  // 初期表示の階が 1 階でないときは、マーカーは階が切り替わってから置かれるので、そのときにも収める
+  // 一覧があとから届くと、openId が決まったあとにマーカーが置かれるので、置かれたときにも収める
+  const openMarkPlaced = marks.some((mark) => mark.id === openId && mark.floor === shownFloor)
   useEffect(() => {
     fitInside(mapRef.current, openRef.current)
-  }, [openId, shownFloor])
+  }, [openId, openMarkPlaced])
 
   return (
     <FloorMap

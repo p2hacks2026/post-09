@@ -32,6 +32,12 @@ export function ViewingScreen({ mark, introMs = INTRO_MS }: ViewingScreenProps) 
   const [floor, setFloor] = useState<FloorId>(registered?.mark.floor ?? '1')
   // 件数は、地図が切り替わるのに合わせて変える
   const { shownFloor } = useFloorTransition(floor)
+  // 取得した一覧は、地図が初期表示の階に切り替わってから出す。すぐ出すと、切り替わるまで 1 階のマーカーが見える
+  const [loadedMarks, setLoadedMarks] = useState<ViewingMark[] | null>(null)
+  if (loadedMarks && shownFloor === floor) {
+    setMarks(loadedMarks)
+    setLoadedMarks(null)
+  }
   const navigate = useNavigate()
   // 登録した直後だけ、橙の背景とトーストを見せてから、通常の画面に切り替える
   const [intro, setIntro] = useState(registered !== null)
@@ -51,7 +57,7 @@ export function ViewingScreen({ mark, introMs = INTRO_MS }: ViewingScreenProps) 
         if (!res.ok) throw new Error(`GET /api/v1/marks: ${res.status}`)
         const { marks: loaded } = await res.json()
         if (ignore) return
-        setMarks(loaded)
+        setLoadedMarks(loaded)
         const initial = loaded.find((m) => m.id === mark)
         if (initial) setFloor(initial.floor)
       } catch {

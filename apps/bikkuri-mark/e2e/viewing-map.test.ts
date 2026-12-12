@@ -216,6 +216,28 @@ test("階を選ぶと、かごが動いている間に元の階が消え、行�
   expect(seen.indexOf("かご open 2")).toBeGreaterThan(seen.indexOf("地図 in 2"));
 });
 
+test("元の階が消えている途中で選び直すと、先に選んだ階を出さずに、選び直した階を出す", async ({ page }) => {
+  await page.goto(storyURL);
+  await expect(marker(page, "紛らわしいびっくり")).toBeVisible();
+  const seen = await page.locator("html").evaluate(
+    (html) =>
+      new Promise<string[]>((resolve, reject) => {
+        const root = html.ownerDocument;
+        const map = root.querySelector("[data-floor-phase]");
+        if (!map) return reject(new Error("地図がない"));
+        const select = (label: string) => [...root.querySelectorAll('[role="group"][aria-label="階"] button')].find((b) => b.textContent === label)?.click();
+        const seen: string[] = [];
+        new root.defaultView.MutationObserver(() => {
+          seen.push(`${map.dataset.floorPhase} ${map.dataset.shownFloor}`);
+          if (seen.length === 1) select("3");
+        }).observe(map, { attributes: true, attributeFilter: ["data-floor-phase", "data-shown-floor"] });
+        select("2");
+        setTimeout(() => resolve(seen), 2000);
+      }),
+  );
+  expect(seen).toEqual(["out 1", "in 3", "idle 3"]);
+});
+
 test.describe("動きを減らす設定のとき", () => {
   test.use({ reducedMotion: "reduce" });
 

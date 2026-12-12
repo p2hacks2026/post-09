@@ -99,6 +99,34 @@ test("階を選んでも、地図が切り替わるまでは、件数を元の�
   await expect(filter(page, "危ない")).toHaveAccessibleDescription("0 件");
 });
 
+// 一覧が届いてから初期表示の階に切り替わるまでの間に、指定していないシールが見えないようにする
+test("mark のシールが 1 階以外にあるとき、1 階のマーカーと件数を出さずに、その階に切り替える", async ({ page }) => {
+  let respond = () => {};
+  const gate = new Promise<void>((resolve) => (respond = resolve));
+  await page.route("**/api/v1/marks", async (route) => {
+    await gate;
+    await route.fulfill({ json: { marks } });
+  });
+  await page.goto("/?mark=stairs");
+  await expect(page.getByRole("region", { name: "Map" })).toBeVisible();
+  const seen = page.locator("html").evaluate(
+    (html) =>
+      new Promise<string[]>((resolve) => {
+        const root = html.ownerDocument;
+        const labels = new Set<string>();
+        new root.defaultView.MutationObserver(() => {
+          const floor = root.querySelector("[data-shown-floor]")?.dataset.shownFloor;
+          for (const el of root.querySelectorAll('[aria-label$="びっくり"]')) labels.add(`${floor} 階 ${el.getAttribute("aria-label")}`);
+          for (const el of root.querySelectorAll("button[aria-describedby]")) if (floor === "1" && /[1-9] 件/.test(el.textContent)) labels.add(`1 階 件数 ${el.textContent}`);
+        }).observe(root, { subtree: true, childList: true, characterData: true, attributes: true });
+        setTimeout(() => resolve([...labels]), 2000);
+      }),
+  );
+  respond();
+  expect(await seen).toEqual(["2 階 紛らわしいびっくり"]);
+  await expect(page.getByText("照明が暗くて、夜は足元がほとんど見えない")).toBeVisible();
+});
+
 // マーカーは階が切り替わってから置かれる。地図の初期化のときに収めるだけでは、はみ出したままになる
 test("初期表示の階が別の棟でも、開いたマーカーのコメントが地図の中にすべて見える", async ({ page }) => {
   // 地図の初期化が済んでから、一覧が届くようにする
