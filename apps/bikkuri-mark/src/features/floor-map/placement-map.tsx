@@ -2,13 +2,15 @@ import { Layer, Marker, Source, type MapRef } from '@vis.gl/react-maplibre'
 import type { Feature, FeatureCollection, Polygon } from 'geojson'
 import type { MapLayerMouseEvent } from 'maplibre-gl'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { MarkKind } from '@shared/entity/mark/mark'
 import { BIKKURI_DOT_FROM_BOTTOM } from '@app/components/bikkuri-shape'
 import { durationMs } from '@app/lib/duration'
 import { FloorMap } from './floor-map'
-import { floorPadding } from './floor-padding'
-import { FloorPin } from './floor-pin'
+import { takeMapSnapshot, type MapSnapshotData } from './map-snapshot'
+import { floorPadding, viewingPadding } from './floor-padding'
+import { FloorPin, PinShape, STICKER_SIZE } from './floor-pin'
 import { themeColors } from './theme-colors'
-import { floorBounds, toLngLat, toMeters, type FloorId } from './floors'
+import { buildingBounds, buildingOf, floorBounds, toLngLat, toMeters, type FloorId } from './floors'
 
 /** 1 回目のタップで示す範囲の半径（m）。この丸が収まるまで拡大する */
 const AREA_RADIUS = 10
@@ -37,6 +39,10 @@ type PlacementMapProps = {
   area: [number, number] | null
   /** 置いた「！」の位置 [経度, 緯度] */
   placed: [number, number] | null
+  /** 登録が済んだびっくりの種類。渡すと、「！」をその種類のマーカーに変え、閲覧用の地図と同じ構図まで引く */
+  registeredKind?: MarkKind | null
+  /** 閲覧用の地図と同じ構図まで引き終えたときに、そのときの地図の絵を渡す */
+  onOverview?: (snapshot: MapSnapshotData) => void
   /** スライダーで階を選んだときに呼ぶ */
   onFloorChange: (floor: FloorId) => void
   /** 1 回目のタップで、拡大する範囲の中心を渡す */
@@ -53,20 +59,42 @@ type PlacementMapProps = {
  * 1 回目のタップで、拡大する範囲を拡大の動きの間だけ丸で示してそこへ拡大し、そのあとのタップで「！」を置く。
  * 状態は使う側が持つ。area を null に戻すと、階の全体の表示に戻る。拡大する前は、地図の大きさが変わっても階の範囲がすべて見える
  */
-export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange, onPlace, showFloorSlider = true, className }: PlacementMapProps) {
+export function PlacementMap({ floor, area, placed, registeredKind = null, onOverview, onFloorChange, onAreaChange, onPlace, showFloorSlider = true, className }: PlacementMapProps) {
   const mapRef = useRef<MapRef>(null)
   const moving = useRef(false)
   const [showArea, setShowArea] = useState(false)
   const colors = useMemo(() => themeColors(), [])
+
+  const registered = registeredKind !== null
+  const overviewEnd = useRef(0)
+  /** 閲覧用の地図と同じ構図まで引く。引いている間に地図の大きさが変わるので、変わるたびに、残りの時間で収め直す */
+  const fitOverview = () => {
+    mapRef.current?.fitBounds(buildingBounds(buildingOf(floor)), {
+      padding: viewingPadding,
+      duration: Math.max(0, overviewEnd.current - performance.now()),
+      easing: (t) => t * (2 - t),
+    })
+  }
 
   // 状態を外で持つので、階と拡大の範囲が変わったら、地図をそれに合わせて動かす
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
     moving.current = true
+    if (registered) {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const duration = reduceMotion ? 0 : durationMs('move')
+      overviewEnd.current = performance.now() + duration
+      fitOverview()
+      const timer = setTimeout(() => {
+        if (placed) onOverview?.(takeMapSnapshot(map, registeredKind, placed))
+      }, duration)
+      return () => clearTimeout(timer)
+    }
     if (area) map.fitBounds(areaBounds(area), { padding: 48, duration: durationMs('move') })
     else map.fitBounds(floorBounds(floor), { padding: floorPadding(showFloorSlider), duration: durationMs('expand') })
-  }, [floor, area, showFloorSlider])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 登録が済んだあとは placed も種類も変わらない
+  }, [floor, area, showFloorSlider, registered])
 
   const tap = (e: MapLayerMouseEvent) => {
     // ダブルタップでは click が 2 回起きる。拡大の途中のタップで「！」を置かないよう、受け付けない
@@ -91,7 +119,8 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
       }}
       // 拡大する前は、画面の幅が変わっても階の範囲がすべて見えるよう、収め直す
       onResize={() => {
-        if (!area) mapRef.current?.fitBounds(floorBounds(floor), { padding: floorPadding(showFloorSlider), duration: 0 })
+        if (registered) fitOverview()
+        else if (!area) mapRef.current?.fitBounds(floorBounds(floor), { padding: floorPadding(showFloorSlider), duration: 0 })
       }}
       mapRef={mapRef}
       // 初めから area があるときは、拡大した表示から始める。縦に低い地図でも同じくらいの縮尺になるよう、上下は余白を空けない
@@ -111,8 +140,16 @@ export function PlacementMap({ floor, area, placed, onFloorChange, onAreaChange,
           }}
         />
       </Source>
-      {placed && (
+      {placed && registered && (
+        <Marker key="registered" longitude={placed[0]} latitude={placed[1]} anchor="bottom" offset={[0, STICKER_SIZE / 2]}>
+          <span className="block origin-bottom transition-[scale,opacity] duration-(--duration-expand) ease-out motion-reduce:transition-none starting:scale-50 starting:opacity-0">
+            <PinShape kind={registeredKind} />
+          </span>
+        </Marker>
+      )}
+      {placed && !registered && (
         <Marker
+          key="placed"
           longitude={placed[0]}
           latitude={placed[1]}
           anchor="bottom"

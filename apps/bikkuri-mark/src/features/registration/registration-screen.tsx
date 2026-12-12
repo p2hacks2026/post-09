@@ -47,7 +47,9 @@ const ellipses = {
   pin: { top: '53%', width: 1040 },
   comment: { top: '17%', width: 1624 },
   type: { top: '56px', width: 1798 },
-} as const satisfies Record<Screen, { top: string; width: number }>
+  // 楕円の丸みで画面の角が白く残らないよう、上端より上まで上げる
+  registered: { top: '-40px', width: 1798 },
+} as const satisfies Record<Screen | 'registered', { top: string; width: number }>
 /** 楕円が画面の下端より下に伸びている長さ（px） */
 const ELLIPSE_OVERHANG = 142
 
@@ -100,6 +102,9 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
   }
 
   const navigate = useNavigate()
+  // 登録が済んだら、閲覧画面と同じ構図まで動かしてから移る。画面の切り替わりを、ひと続きの動きに見せる
+  const [registeredKind, setRegisteredKind] = useState<MarkKind | null>(null)
+  const registered = registeredKind !== null
   const [saving, setSaving] = useState(false)
   const [failure, setFailure] = useState<keyof typeof failureMessages | null>(null)
   const register = async (kind: MarkKind) => {
@@ -114,10 +119,8 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
       setSaving(false)
       return
     }
-    // 登録画面に戻る操作で送り直せないように、どの遷移でも履歴を置き換える（docs/spec/index.md）
     if (status === 201) {
-      markJustRegistered(id)
-      void navigate({ to: '/', search: { mark: id }, replace: true })
+      setRegisteredKind(kind)
     } else if (status === 409) {
       void navigate({ to: '/errors/$kind', params: { kind: 'mark-already-registered' }, replace: true })
     } else {
@@ -128,10 +131,14 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
 
   return (
     // 画面の高さに収め、スクロールを出さない。地図が残りの高さを使う。高さはキーボードが開いても変えない
-    <main className="relative isolate flex flex-col px-4 pb-7" style={{ height }}>
-      <Backdrop screen={screen} />
-      <ScreenHeader title="登録モード">
-        <BackButton onClick={reselectArea} inert={step === 'area'} className={cn('-ml-1.5', fade(step !== 'area'))} />
+    <main
+      inert={registered}
+      className={cn('relative isolate flex flex-col px-4 transition-[padding] duration-(--duration-expand) ease-out motion-reduce:transition-none', registered ? 'pb-4' : 'pb-7')}
+      style={{ height }}
+    >
+      <Backdrop screen={registered ? 'registered' : screen} />
+      <ScreenHeader title="登録モード" light={registered}>
+        <BackButton onClick={reselectArea} inert={step === 'area'} className={cn('-ml-1.5', fade(step !== 'area' && !registered))} />
       </ScreenHeader>
       {/* 見た目では進み具合を見出しと背景で示すので、ステップの印は読み上げにだけ残す */}
       <StepIndicator steps={steps} completed={completed} className="sr-only" />
@@ -141,6 +148,13 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
           floor={floor}
           area={area}
           placed={placed}
+          registeredKind={registeredKind}
+          onOverview={(snapshot) => {
+            if (!placed || !registeredKind) return
+            markJustRegistered({ id, floor, position: placed, kind: registeredKind, comment }, snapshot)
+            // 登録画面に戻る操作で送り直せないように、どの遷移でも履歴を置き換える（docs/spec/index.md）
+            void navigate({ to: '/', search: { mark: id }, replace: true })
+          }}
           onFloorChange={setFloor}
           onAreaChange={(next) => {
             setArea(next)
@@ -148,11 +162,11 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
           }}
           onPlace={setPlaced}
           // 拡大したあとに階を変える使い方はないので、階のスライダーはエリアの画面にだけ出す
-          showFloorSlider={screen === 'area'}
+          showFloorSlider={screen === 'area' || registered}
           className="h-full"
         />
       </MapFrame>
-      <Collapse open={step === 'comment'}>
+      <Collapse open={step === 'comment' && !registered}>
         <div className="pt-4 pb-1">
           <Textarea
             aria-label="コメント"
@@ -162,7 +176,7 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
           />
         </div>
       </Collapse>
-      <Collapse open={screen === 'type'}>
+      <Collapse open={screen === 'type' && !registered}>
         <div ref={buttonsRef} className="flex flex-col">
           {/* 失敗を伝えたときにボタンがずれないよう、メッセージの場所も先に取っておく */}
           <InlineMessage message={failure && failureMessages[failure]} />
@@ -180,9 +194,14 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
         </div>
       </Collapse>
       {/* 見出しは画面ごとに重ねて置き、いまの画面のものだけを見せる */}
-      <div className="relative mt-3 grid h-14 shrink-0 text-center font-bold whitespace-nowrap text-white">
+      <div
+        className={cn(
+          'relative grid shrink-0 text-center font-bold whitespace-nowrap text-white transition-[height,margin] duration-(--duration-expand) ease-out motion-reduce:transition-none',
+          registered ? 'mt-0 h-0' : 'mt-3 h-14',
+        )}
+      >
         {prompts.map(({ screen: target, heading, lead }) => (
-          <div key={target} className={cn('col-start-1 row-start-1', fade(screen === target))}>
+          <div key={target} className={cn('col-start-1 row-start-1', fade(screen === target && !registered))}>
             <p className="text-heading">{heading}</p>
             {lead && <p className="text-lead">{lead}</p>}
           </div>
@@ -193,7 +212,7 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
 }
 
 /** 背景。白い地に、橙の楕円が下から上がってくる */
-function Backdrop({ screen }: { screen: Screen }) {
+function Backdrop({ screen }: { screen: keyof typeof ellipses }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <div

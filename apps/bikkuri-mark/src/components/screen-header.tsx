@@ -19,7 +19,9 @@ export function ScreenHeader({ title, light = false, children }: ScreenHeaderPro
       <h1
         className={cn(
           'absolute left-1/2 -translate-x-1/2 text-title font-bold whitespace-nowrap',
-          light ? 'text-white' : 'bg-linear-to-b from-primary-strong from-33% to-primary-deep bg-clip-text text-transparent',
+          // グラデーションは補間できないので敷いたままにし、上に重なる文字の色を透明と白の間で動かす
+          'bg-linear-to-b from-primary-strong from-33% to-primary-deep bg-clip-text transition-colors duration-(--duration-fade) motion-reduce:transition-none',
+          light ? 'text-white' : 'text-transparent',
         )}
       >
         {title}

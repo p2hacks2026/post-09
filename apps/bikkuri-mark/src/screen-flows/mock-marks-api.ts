@@ -47,7 +47,7 @@ export function mockMarksApi({ post = 'ok', justRegistered = false }: MockOption
       marks.push(mark)
       return Response.json(mark, { status: 201 })
     }
-    if (justRegistered) markJustRegistered(NEW_MARK_ID)
+    if (justRegistered) markJustRegistered(newMark)
     else clearJustRegistered()
     return () => {
       window.fetch = original

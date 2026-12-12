@@ -1,19 +1,13 @@
 import { Marker, type MapRef } from '@vis.gl/react-maplibre'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
 import { durationMs } from '@app/lib/duration'
 import { cn } from '@app/lib/utils'
 import { BikkuriMarker } from './bikkuri-marker'
 import { FloorMap } from './floor-map'
-import { floorPadding, SLIDER_SPACE } from './floor-padding'
-import { BORDER, CLOSED_PIN_HEIGHT, OPEN_WIDTH, STICKER_SIZE } from './floor-pin'
+import { SLIDER_SPACE, viewingPadding as padding } from './floor-padding'
+import { BORDER, OPEN_WIDTH, STICKER_SIZE } from './floor-pin'
 import { buildingBounds, buildingOf, type FloorId } from './floors'
-
-/**
- * 地図に範囲を収めるときの余白。マーカーは座標から上に伸びるので、図面の上端のマーカーが閉じたまま地図の上にはみ出さないよう、
- * 上の余白を閉じた形の高さの分だけ広げる
- */
-const padding = { ...floorPadding(true), top: floorPadding(true).top + CLOSED_PIN_HEIGHT }
 
 /** 開いたマーカーを地図に収めるときに、地図の端から空ける幅（px） */
 const OPEN_MARGIN = 8
@@ -83,6 +77,8 @@ type ViewingMapProps = {
   onFloorChange: (floor: FloorId) => void
   /** マーカーを開いたときはその ID を、閉じたときは null を渡す */
   onOpenChange: (id: string | null) => void
+  /** 地図を描き終えるまで、地図の代わりに見せるもの（MapSnapshot） */
+  placeholder?: ReactNode
   className?: string
 }
 
@@ -90,7 +86,7 @@ type ViewingMapProps = {
  * 登録されたびっくりを見る地図（#10）。マーカーをタップすると開いてコメントを表示し、同時に開けるのは 1 つ。
  * 状態は使う側が持つ。階をスライダーで切り替えると、開いていたマーカーを閉じる
  */
-export function ViewingMap({ floor, marks, openId, highlightId = null, onFloorChange, onOpenChange, className }: ViewingMapProps) {
+export function ViewingMap({ floor, marks, openId, highlightId = null, onFloorChange, onOpenChange, placeholder, className }: ViewingMapProps) {
   const mapRef = useRef<MapRef>(null)
   const openRef = useRef<HTMLDivElement>(null)
   // 同じ棟の中で階を切り替えても地図が動かないよう、階ではなく棟のすべての階を合わせた範囲に収める。棟をまたいだときだけ動かす
@@ -139,6 +135,7 @@ export function ViewingMap({ floor, marks, openId, highlightId = null, onFloorCh
       padding={padding}
       zoomable
       minZoom={minZoom}
+      placeholder={placeholder}
       className={className}
     >
       {marks
@@ -161,6 +158,8 @@ export function ViewingMap({ floor, marks, openId, highlightId = null, onFloorCh
                 className={cn(
                   'transition-opacity duration-(--duration-fade) motion-reduce:transition-none',
                   highlightId !== null && highlightId !== mark.id && 'opacity-50',
+                  // 一覧が届いたときに、いきなり現れないようにする。目立たせるびっくりは、登録画面の地図から続けて見えているので除く
+                  highlightId !== mark.id && 'starting:opacity-0',
                 )}
               >
                 <BikkuriMarker kind={mark.kind} comment={mark.comment} open={open} onToggle={() => onOpenChange(open ? null : mark.id)} />

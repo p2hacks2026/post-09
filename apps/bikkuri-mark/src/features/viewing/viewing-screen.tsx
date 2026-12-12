@@ -6,10 +6,11 @@ import { BikkuriFilterButton } from '@app/components/bikkuri-filter-button'
 import { DeliveredToast } from '@app/components/delivered-toast'
 import { ScreenHeader } from '@app/components/screen-header'
 import type { FloorId } from '@app/features/floor-map/floors'
+import { MapSnapshot } from '@app/features/floor-map/map-snapshot'
 import { MapFrame } from '@app/features/floor-map/map-frame'
 import { ViewingMap, type ViewingMark } from '@app/features/floor-map/viewing-map'
 import { cn } from '@app/lib/utils'
-import { clearJustRegistered, isJustRegistered } from './just-registered'
+import { clearJustRegistered, justRegistered } from './just-registered'
 
 /** 登録した直後に、導入（橙の背景とトースト）を見せる時間（ms） */
 const INTRO_MS = 800
@@ -23,12 +24,14 @@ type ViewingScreenProps = {
 
 /** 登録されたびっくりを地図で見る画面（docs/spec/画面/閲覧画面.md） */
 export function ViewingScreen({ mark, introMs = INTRO_MS }: ViewingScreenProps) {
-  const [marks, setMarks] = useState<ViewingMark[]>([])
+  // 登録した直後は、登録したびっくりを一覧の取得を待たずに出し、登録画面の地図から続けて見せる
+  const [registered] = useState(() => justRegistered(mark))
+  const [marks, setMarks] = useState<ViewingMark[]>(registered ? [registered.mark] : [])
   // 取得するまでは本部棟の 1 階を出し、取得したら mark のシールの階に切り替える
-  const [floor, setFloor] = useState<FloorId>('1')
+  const [floor, setFloor] = useState<FloorId>(registered?.mark.floor ?? '1')
   const navigate = useNavigate()
   // 登録した直後だけ、橙の背景とトーストを見せてから、通常の画面に切り替える
-  const [intro, setIntro] = useState(() => isJustRegistered(mark))
+  const [intro, setIntro] = useState(registered !== null)
   useEffect(() => {
     if (!intro) return
     const timer = setTimeout(() => {
@@ -96,6 +99,7 @@ export function ViewingScreen({ mark, introMs = INTRO_MS }: ViewingScreenProps) 
           highlightId={intro ? openId : null}
           onFloorChange={setFloor}
           onOpenChange={setOpenId}
+          placeholder={intro && registered?.snapshot ? <MapSnapshot {...registered.snapshot} /> : undefined}
           className="h-full"
         />
         {/* 絞り込みのチップは地図の上端に重ねる。件数は、表示中の階のシールの数 */}
@@ -120,8 +124,10 @@ export function ViewingScreen({ mark, introMs = INTRO_MS }: ViewingScreenProps) 
         </div>
         <DeliveredToast
           className={cn(
-            'absolute bottom-6 left-1/2 -translate-x-1/2 transition-[opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
-            intro ? 'visible opacity-100' : 'invisible opacity-0',
+            'absolute bottom-6 left-1/2 -translate-x-1/2 transition-[opacity,visibility,translate] motion-reduce:transition-none',
+            // 登録画面から移ってきたときに、下から上がってくる
+            'starting:translate-y-6 starting:opacity-0',
+            intro ? 'visible opacity-100 duration-(--duration-expand) ease-out' : 'invisible opacity-0 duration-(--duration-fade)',
           )}
         />
       </MapFrame>
