@@ -16,7 +16,7 @@ const failureOf = async <A, E>(effect: Effect.Effect<A, E>) => {
 };
 
 const markOf = (id: string): Mark => {
-  return { id, floor: "3", position: [0.0001, 0.0002], kind: "kaiketsu", comment: "段差があります" };
+  return { id, floor: "3", position: [0.0001, 0.0002], kind: "magirawashii", comment: "段差があります" };
 };
 
 describe("シールの登録と取得", () => {

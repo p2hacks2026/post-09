@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // コメントを読めることがマーカーの目的。開閉の状態は見た目のほか、読み上げでも分かる必要がある
 test("閉じたマーカーをタップすると開いてコメントが見え、もう一度タップすると閉じる", async ({ page }) => {
   await page.goto("/storybook/iframe.html?id=ui-bikkurimarker--closed&viewMode=story");
-  const marker = page.getByRole("button", { name: "危ないよのびっくり" });
+  const marker = page.getByRole("button", { name: "危ないびっくり" });
   const comment = page.getByText("油性ペンが置きっぱなしで、キャップが外れている");
   await expect(marker).toHaveAttribute("aria-expanded", "false");
   await expect(comment).toBeHidden();
@@ -18,7 +18,7 @@ test("閉じたマーカーをタップすると開いてコメントが見え�
 // 書かれた内容を写したり調べたりできるよう、開いたコメントは選択できる。選択するための操作では閉じない
 test("開いたマーカーのコメントは選択でき、選択しても閉じない", async ({ page }) => {
   await page.goto("/storybook/iframe.html?id=ui-bikkurimarker--open&viewMode=story");
-  const marker = page.getByRole("button", { name: "危ないよのびっくり" });
+  const marker = page.getByRole("button", { name: "危ないびっくり" });
   const comment = page.getByText("油性ペンが置きっぱなしで、キャップが外れている");
   // スマートフォンでは長押しで選び、そのあとにクリックは起きない。ダブルクリックは選ぶ前に 1 回目のクリックが起きて閉じてしまうので、
   // 長押しと同じく、クリックが起きる時点で文字が選択されているドラッグで選ぶ

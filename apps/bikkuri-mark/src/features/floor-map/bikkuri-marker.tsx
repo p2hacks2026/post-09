@@ -46,7 +46,7 @@ export function BikkuriMarker({ kind, comment, open, onToggle, className }: Bikk
       */}
       <button
         type="button"
-        aria-label={`${bikkuriKinds[kind]}のびっくり`}
+        aria-label={`${bikkuriKinds[kind]}びっくり`}
         aria-expanded={open}
         aria-controls={commentId}
         onClick={(e) => {

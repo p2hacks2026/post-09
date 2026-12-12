@@ -2,6 +2,7 @@ import { Marker, type MapRef } from '@vis.gl/react-maplibre'
 import { useEffect, useRef, useState } from 'react'
 import type { MarkKind } from '@shared/entity/mark/mark'
 import { durationMs } from '@app/lib/duration'
+import { cn } from '@app/lib/utils'
 import { BikkuriMarker } from './bikkuri-marker'
 import { FloorMap } from './floor-map'
 import { floorPadding, SLIDER_SPACE } from './floor-padding'
@@ -76,6 +77,8 @@ type ViewingMapProps = {
   marks: ViewingMark[]
   /** 開いているびっくりの ID。null ならどれも開いていない */
   openId: string | null
+  /** 指定すると、このびっくりを目立たせるため、ほかのマーカーを薄くする */
+  highlightId?: string | null
   /** スライダーで階を選んだときに呼ぶ */
   onFloorChange: (floor: FloorId) => void
   /** マーカーを開いたときはその ID を、閉じたときは null を渡す */
@@ -87,7 +90,7 @@ type ViewingMapProps = {
  * 登録されたびっくりを見る地図（#10）。マーカーをタップすると開いてコメントを表示し、同時に開けるのは 1 つ。
  * 状態は使う側が持つ。階をスライダーで切り替えると、開いていたマーカーを閉じる
  */
-export function ViewingMap({ floor, marks, openId, onFloorChange, onOpenChange, className }: ViewingMapProps) {
+export function ViewingMap({ floor, marks, openId, highlightId = null, onFloorChange, onOpenChange, className }: ViewingMapProps) {
   const mapRef = useRef<MapRef>(null)
   const openRef = useRef<HTMLDivElement>(null)
   // 同じ棟の中で階を切り替えても地図が動かないよう、階ではなく棟のすべての階を合わせた範囲に収める。棟をまたいだときだけ動かす
@@ -153,7 +156,13 @@ export function ViewingMap({ floor, marks, openId, onFloorChange, onOpenChange, 
               // 開いたマーカーがほかのマーカーの下に隠れないよう、前に出す
               style={{ zIndex: open ? 1 : 0 }}
             >
-              <div ref={open ? openRef : undefined}>
+              <div
+                ref={open ? openRef : undefined}
+                className={cn(
+                  'transition-opacity duration-(--duration-fade) motion-reduce:transition-none',
+                  highlightId !== null && highlightId !== mark.id && 'opacity-50',
+                )}
+              >
                 <BikkuriMarker kind={mark.kind} comment={mark.comment} open={open} onToggle={() => onOpenChange(open ? null : mark.id)} />
               </div>
             </Marker>

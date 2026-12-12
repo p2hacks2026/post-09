@@ -1,19 +1,24 @@
 /* Figma の登録画面のデザインから取った色 */
 :root {
   --white: #ffffff;
+  --cream-100: #fffcef;
   --cream-200: #fff6dc;
   --sand-400: #c9bc9a;
+  --amber-200: #ffe8b3;
   --amber-300: #ffdd8e;
   --amber-500: #ffb300;
   --amber-600: #ff9500;
+  --orange-600: #f66200;
   --navy-700: #5b5f80;
   --navy-900: #1e2240;
   --red-100: #ffe2de;
-  --red-500: #ff5147;
-  --blue-100: #e0ecff;
-  --blue-500: #2f7bff;
+  --red-500: #ff4900;
+  --yellow-100: #fff3c4;
+  --yellow-500: #f5c118;
+  --blue-100: #dff0fb;
+  --blue-500: #0786d1;
 
-  --background: var(--cream-200);
+  --background: var(--white);
   --foreground: var(--navy-900);
   --muted-foreground: var(--navy-700);
   --line: var(--amber-300);
@@ -28,7 +33,7 @@
   --warm-shadow-color: var(--sand-400);
 
   /* 地図の図面。建物の外を淡い色にして、白い建物の中と見分ける。部屋と廊下は、線で見分ける */
-  --map-outside: var(--cream-200);
+  --map-outside: var(--cream-100);
   --map-floor: var(--surface);
   --map-room: var(--surface);
   /* エレベーターのスライダーの扉と同じ色 */
@@ -37,18 +42,20 @@
   --map-line-width: 1;
   --map-outline-width: 2;
   --map-label: var(--muted-foreground);
-  --map-elevator: var(--amber-300);
+  --map-elevator: var(--amber-200);
 
   --primary: var(--amber-500);
   --primary-strong: var(--amber-600);
-  --primary-soft: var(--amber-300);
+  --primary-deep: var(--orange-600);
 
   /* びっくりの種類の色 */
   --kind-abunai: var(--red-500);
-  --kind-kaiketsu: var(--blue-500);
+  --kind-tsukaenai: var(--yellow-500);
+  --kind-magirawashii: var(--blue-500);
   /* 開いたマーカーと絞り込みのチップの地の色 */
   --kind-abunai-soft: var(--red-100);
-  --kind-kaiketsu-soft: var(--blue-100);
+  --kind-tsukaenai-soft: var(--yellow-100);
+  --kind-magirawashii-soft: var(--blue-100);
 }
 
 /* :root の変数を bg-background や text-foreground などのクラスで使えるようにする */
@@ -64,11 +71,13 @@
   --color-shaft: var(--shaft);
   --color-primary: var(--primary);
   --color-primary-strong: var(--primary-strong);
-  --color-primary-soft: var(--primary-soft);
+  --color-primary-deep: var(--primary-deep);
   --color-kind-abunai: var(--kind-abunai);
-  --color-kind-kaiketsu: var(--kind-kaiketsu);
+  --color-kind-tsukaenai: var(--kind-tsukaenai);
+  --color-kind-magirawashii: var(--kind-magirawashii);
   --color-kind-abunai-soft: var(--kind-abunai-soft);
-  --color-kind-kaiketsu-soft: var(--kind-kaiketsu-soft);
+  --color-kind-tsukaenai-soft: var(--kind-tsukaenai-soft);
+  --color-kind-magirawashii-soft: var(--kind-magirawashii-soft);
 
   /* index.html で読み込む */
   --font-sans: "Zen Maru Gothic", sans-serif;
@@ -83,7 +92,7 @@
   --radius-2xl: 16px;
   --shadow-*: initial;
   --drop-shadow-*: initial;
-  --shadow-inset: inset 2px 4px 4px var(--warm-shadow-color);
+  --shadow-inset: inset 0 4px 4px var(--warm-shadow-color);
   --shadow-raised: 2px 4px 4px var(--warm-shadow-color);
   --shadow-overlay: 0 4px 12px rgb(0 0 0 / 0.14);
   --shadow-marker: 0 2px 4px rgb(0 0 0 / 0.22);
@@ -104,10 +113,10 @@
   --text-*: initial;
   --text-display: 60px;
   --text-display--line-height: 1;
-  --text-heading: 40px;
+  --text-heading: 24px;
   --text-heading--line-height: 28px;
-  --text-heading-s: 35px;
-  --text-heading-s--line-height: 28px;
+  --text-lead: 16px;
+  --text-lead--line-height: 28px;
   --text-title: 20px;
   --text-title--line-height: 28px;
   --text-logo: 20px;

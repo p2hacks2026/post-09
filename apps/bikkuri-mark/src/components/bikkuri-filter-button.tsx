@@ -16,7 +16,8 @@ type BikkuriFilterButtonProps = Omit<ComponentProps<'button'>, 'children' | 'ari
 /** 表示しているときの地の色 */
 const tones = {
   abunai: 'bg-kind-abunai-soft',
-  kaiketsu: 'bg-kind-kaiketsu-soft',
+  tsukaenai: 'bg-kind-tsukaenai-soft',
+  magirawashii: 'bg-kind-magirawashii-soft',
 } as const satisfies Record<MarkKind, string>
 
 /** びっくりの種類と数を示し、押すたびにその種類の表示と非表示を切り替えるチップ */
@@ -28,7 +29,7 @@ export function BikkuriFilterButton({ variant, pressed, count, className, type =
       aria-pressed={pressed}
       aria-describedby={countId}
       className={cn(
-        'inline-flex h-[34px] items-center gap-1.5 rounded-full px-2.5 text-label text-foreground',
+        'inline-flex h-[34px] items-center gap-1 rounded-full px-2 text-label whitespace-nowrap text-foreground',
         'shadow-raised',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         pressed ? tones[variant] : 'bg-surface',

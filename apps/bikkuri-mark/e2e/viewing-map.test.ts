@@ -26,14 +26,14 @@ const floorButton = (page: Page, label: string) =>
 
 test("表示中の階のびっくりだけを地図に置く", async ({ page }) => {
   await page.goto(storyURL);
-  await expect(page.getByRole("button", { name: /のびっくり$/ })).toHaveCount(3);
+  await expect(page.getByRole("button", { name: /びっくり$/ })).toHaveCount(3);
   await floorButton(page, "2").click();
-  await expect(page.getByRole("button", { name: /のびっくり$/ })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /びっくり$/ })).toHaveCount(1);
 });
 
 test("マーカーをタップすると開き、もう一度タップすると閉じる", async ({ page }) => {
   await page.goto(storyURL);
-  await marker(page, "危ないよのびっくり").first().click();
+  await marker(page, "危ないびっくり").first().click();
   await expect(pen(page)).toBeVisible();
   await pen(page).click();
   await expect(pen(page)).toBeHidden();
@@ -41,16 +41,16 @@ test("マーカーをタップすると開き、もう一度タップすると�
 
 test("別のマーカーを開くと、開いていたマーカーは閉じる", async ({ page }) => {
   await page.goto(storyURL);
-  await marker(page, "危ないよのびっくり").first().click();
+  await marker(page, "危ないびっくり").first().click();
   await expect(pen(page)).toBeVisible();
-  await marker(page, "かいけつしてのびっくり").click();
+  await marker(page, "紛らわしいびっくり").click();
   await expect(door(page)).toBeVisible();
   await expect(pen(page)).toBeHidden();
 });
 
 test("階を切り替えると、開いていたマーカーは閉じる", async ({ page }) => {
   await page.goto(storyURL);
-  await marker(page, "危ないよのびっくり").first().click();
+  await marker(page, "危ないびっくり").first().click();
   await expect(pen(page)).toBeVisible();
   await floorButton(page, "2").click();
   await floorButton(page, "1").click();
@@ -60,7 +60,7 @@ test("階を切り替えると、開いていたマーカーは閉じる", async
 // 開いたマーカーが地図からはみ出すと、コメントの一部が切れて読めない
 test("地図の端のマーカーを開いても、140 字のコメントが地図の中にすべて見える", async ({ page }) => {
   await page.goto(storyURL);
-  await marker(page, "危ないよのびっくり").last().click();
+  await marker(page, "危ないびっくり").last().click();
   await expectInsideMap(page, page.getByText(/^床がいつも水で濡れていて/));
 });
 
@@ -103,7 +103,7 @@ test("横向きの画面でも、図面の上端に置いた閉じたマーカ�
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto("/storybook/iframe.html?id=ui-viewingmap--top-edge&viewMode=story");
   const mapBox = await page.getByRole("region", { name: "Map" }).boundingBox();
-  const markers = page.getByRole("button", { name: /のびっくり$/ });
+  const markers = page.getByRole("button", { name: /びっくり$/ });
   await expect(markers).toHaveCount(2);
   await expect(async () => {
     for (const box of await Promise.all((await markers.all()).map((m) => m.boundingBox()))) {
@@ -118,7 +118,7 @@ test("横向きの画面でも、図面の上端に置いた閉じたマーカ�
 test("同じ棟の中で階を切り替えても地図は動かず、同じ座標のびっくりは同じ場所に表示する", async ({ page }) => {
   await page.goto("/storybook/iframe.html?id=ui-viewingmap--top-edge&viewMode=story");
   await floorButton(page, "R6").click();
-  const marker = page.getByRole("button", { name: "かいけつしてのびっくり" });
+  const marker = page.getByRole("button", { name: "紛らわしいびっくり" });
   await expect(marker).toBeVisible();
   // 棟を切り替えると地図は 300ms かけて動くので、動き終わるのを待ってから測る
   await page.waitForTimeout(500);
@@ -132,7 +132,7 @@ test("同じ棟の中で階を切り替えても地図は動かず、同じ座�
 
 // 地図の全体を画面に収めると、部屋や廊下が小さすぎて見えない（#44）
 const markerDistance = async (page: Page) => {
-  const [a, b] = await Promise.all([marker(page, "危ないよのびっくり").first().boundingBox(), marker(page, "かいけつしてのびっくり").boundingBox()]);
+  const [a, b] = await Promise.all([marker(page, "危ないびっくり").first().boundingBox(), marker(page, "紛らわしいびっくり").boundingBox()]);
   if (!a || !b) throw new Error("見つからない");
   return Math.hypot(a.x - b.x, a.y - b.y);
 };
@@ -144,7 +144,7 @@ const mapCenter = async (page: Page) => {
 
 test("ホイールで地図を拡大できる", async ({ page }) => {
   await page.goto(storyURL);
-  await expect(marker(page, "かいけつしてのびっくり")).toBeVisible();
+  await expect(marker(page, "紛らわしいびっくり")).toBeVisible();
   const before = await markerDistance(page);
   const center = await mapCenter(page);
   await page.mouse.move(center.x, center.y);
@@ -154,7 +154,7 @@ test("ホイールで地図を拡大できる", async ({ page }) => {
 
 test("ドラッグで地図を動かせる", async ({ page }) => {
   await page.goto(storyURL);
-  const door = marker(page, "かいけつしてのびっくり");
+  const door = marker(page, "紛らわしいびっくり");
   await expect(door).toBeVisible();
   const before = await door.boundingBox();
   const center = await mapCenter(page);
@@ -172,7 +172,7 @@ test("ドラッグで地図を動かせる", async ({ page }) => {
 // 際限なく縮小できると、図面が点になって見失う
 test("棟の全体が収まる縮尺より小さくは縮小できない", async ({ page }) => {
   await page.goto(storyURL);
-  await expect(marker(page, "かいけつしてのびっくり")).toBeVisible();
+  await expect(marker(page, "紛らわしいびっくり")).toBeVisible();
   const before = await markerDistance(page);
   const center = await mapCenter(page);
   await page.mouse.move(center.x, center.y);

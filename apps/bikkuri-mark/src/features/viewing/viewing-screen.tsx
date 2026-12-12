@@ -4,7 +4,7 @@ import { markKinds, type MarkKind } from '@shared/entity/mark/mark'
 import { apiClient } from '@app/api/client'
 import { BikkuriFilterButton } from '@app/components/bikkuri-filter-button'
 import { DeliveredToast } from '@app/components/delivered-toast'
-import { Logo } from '@app/components/logo'
+import { ScreenHeader } from '@app/components/screen-header'
 import type { FloorId } from '@app/features/floor-map/floors'
 import { MapFrame } from '@app/features/floor-map/map-frame'
 import { ViewingMap, type ViewingMark } from '@app/features/floor-map/viewing-map'
@@ -75,25 +75,23 @@ export function ViewingScreen({ mark }: ViewingScreenProps) {
   }
 
   return (
-    <main className="relative isolate flex h-dvh flex-col px-4 pt-5 pb-4">
-      {/* 登録した直後は、画面全体を薄い黄色から橙のグラデーションで覆う（登録画面の最後の背景と同じ） */}
+    <main className="relative isolate flex h-dvh flex-col px-4 pb-4">
+      {/* 登録した直後は、画面全体を登録画面の背景と同じ橙で覆う */}
       <div
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-0 -z-10 transition-opacity duration-(--duration-fade) ease-out motion-reduce:transition-none',
+          'pointer-events-none absolute inset-0 -z-10 bg-primary-deep transition-opacity duration-(--duration-fade) ease-out motion-reduce:transition-none',
           intro ? 'opacity-100' : 'opacity-0',
         )}
-        style={{ backgroundImage: 'linear-gradient(in srgb to bottom, var(--primary-soft) 5%, var(--primary) 100%)' }}
       />
-      <header className="flex min-h-11 items-center justify-end">
-        <Logo light={intro} />
-      </header>
-      <MapFrame className="mt-3 min-h-0 flex-1">
+      <ScreenHeader title={intro ? '登録モード' : '閲覧モード'} light={intro} />
+      <MapFrame className="mt-4 min-h-0 flex-1">
         <ViewingMap
           floor={floor}
           marks={marks.filter((m) => shownKinds.has(m.kind))}
           // 導入の間は開かず、通常の画面に切り替わるときに開く
           openId={intro ? null : openId}
+          highlightId={intro ? openId : null}
           onFloorChange={setFloor}
           onOpenChange={setOpenId}
           className="h-full"
@@ -102,7 +100,7 @@ export function ViewingScreen({ mark }: ViewingScreenProps) {
         <div
           inert={intro}
           className={cn(
-            'absolute inset-x-3 top-3 flex gap-2 transition-[opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
+            'absolute inset-x-2 top-3 flex flex-wrap gap-1.5 transition-[opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
             intro ? 'invisible opacity-0' : 'visible opacity-100',
           )}
         >
@@ -118,7 +116,7 @@ export function ViewingScreen({ mark }: ViewingScreenProps) {
         </div>
         <DeliveredToast
           className={cn(
-            'absolute bottom-3 left-1/2 -translate-x-1/2 transition-[opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
+            'absolute bottom-6 left-1/2 -translate-x-1/2 transition-[opacity,visibility] duration-(--duration-fade) motion-reduce:transition-none',
             intro ? 'visible opacity-100' : 'invisible opacity-0',
           )}
         />

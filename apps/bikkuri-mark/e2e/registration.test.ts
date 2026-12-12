@@ -29,31 +29,34 @@ async function selectAreaAndPlace(page: Page) {
 
 test("ステップごとに画面が切り替わり、びっくりボタンを押すと閲覧画面に遷移する", async ({ page }) => {
   await page.goto(registerURL);
-  await expect(page.getByText("どの辺ですか？")).toBeVisible();
+  await expect(page.getByText("大体の場所をタップすると、ズームします")).toBeVisible();
   await map(page).click();
-  await expect(page.getByText("ピンを指してください")).toBeVisible();
+  await expect(page.getByText("タッチでピンを指します")).toBeVisible();
   await expect(comment(page)).toBeHidden();
   await expect(async () => {
     await map(page).click();
     await expect(page.getByRole("img", { name: "置いたびっくり" })).toBeVisible({ timeout: 500 });
   }).toPass();
   await expect(comment(page)).toBeVisible();
-  await expect(page.getByText("ピンを指してください")).toBeHidden();
+  await expect(page.getByText("タッチでピンを指します")).toBeHidden();
   await expect(page.getByRole("group", { name: "階" })).toBeHidden();
   // コメントを書く画面と、種類を選ぶ画面は分かれていて、書き始めると種類を選ぶ画面に移る
   await expect(page.getByText("どんなびっくり？")).toBeVisible();
+  await expect(page.getByText("140字でつぶやいてください")).toBeVisible();
   await expect(kindButton(page)).toBeHidden();
   await comment(page).fill(`ホワイトボードの横に油性ペン ${id}`);
   await expect(page.getByText("どのタイプ？")).toBeVisible();
   await expect(page.getByText("どんなびっくり？")).toBeHidden();
   await expect(steps(page, 3)).toBeVisible();
-  await page.getByRole("button", { name: "危ないよ" }).click();
+  await expect(page.getByRole("button", { name: "使えない！" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "紛らわしい！" })).toBeVisible();
+  await page.getByRole("button", { name: "危ない！" }).click();
   await expect(page).toHaveURL(`/?mark=${id}`);
   // 登録した直後は、事務局に届くことを伝えるトーストを出してから、通常の閲覧画面に切り替える
   await expect(page.getByText("事務局にお届けします！")).toBeVisible();
   await expect(page.getByText("事務局にお届けします！")).toBeHidden();
   // 手元の D1 にはほかのテストで登録したシールも残るので、開いているマーカーに絞り、コメントには ID を含めて区別する
-  await expect(page.getByRole("button", { name: "危ないよのびっくり", expanded: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "危ないびっくり", expanded: true })).toBeVisible();
   await expect(page.getByText(`ホワイトボードの横に油性ペン ${id}`)).toBeVisible();
 });
 
@@ -62,7 +65,7 @@ test("戻ると、エリアと「！」を消してエリアの画面に戻り�
   await selectAreaAndPlace(page);
   await comment(page).fill("油性ペン");
   await page.getByRole("button", { name: "戻る" }).click();
-  await expect(page.getByText("どの辺ですか？")).toBeVisible();
+  await expect(page.getByText("大体の場所をタップすると、ズームします")).toBeVisible();
   await expect(steps(page, 0)).toBeVisible();
   await expect(page.getByRole("img", { name: "置いたびっくり" })).toHaveCount(0);
   await selectAreaAndPlace(page);
@@ -73,7 +76,7 @@ test("ピンの画面では、階のスライダーを出さない", async ({ pa
   await page.goto(registerURL);
   await expect(page.getByRole("group", { name: "階" })).toBeVisible();
   await map(page).click();
-  await expect(page.getByText("ピンを指してください")).toBeVisible();
+  await expect(page.getByText("タッチでピンを指します")).toBeVisible();
   await expect(page.getByRole("group", { name: "階" })).toBeHidden();
 });
 
@@ -92,7 +95,7 @@ test("キーボードが開くと、地図を縮めずに画面全体を押し�
     before = height;
   }).toPass();
   await page.setViewportSize({ width: 390, height: 500 });
-  await expect(page.getByRole("button", { name: "かいけつして" })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "紛らわしい！" })).toBeInViewport();
   await expect.poll(async () => (await map(page).boundingBox())?.height).toBe(before);
 });
 
@@ -107,7 +110,7 @@ async function fillUntilComment(page: Page) {
   await comment(page).fill("油性ペン");
 }
 
-const kindButton = (page: Page) => page.getByRole("button", { name: "危ないよ" });
+const kindButton = (page: Page) => page.getByRole("button", { name: "危ない！" });
 
 async function settledBox(locator: Locator) {
   let previous = await locator.boundingBox();
@@ -130,7 +133,7 @@ test("送信中は、種類のボタンを押せない", async ({ page }) => {
   await page.route("**/api/v1/marks", (route) => new Promise<void>((resolve) => (respond = () => void route.continue().then(resolve))));
   await kindButton(page).click();
   await expect(kindButton(page)).toBeDisabled();
-  await expect(page.getByRole("button", { name: "かいけつして" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "紛らわしい！" })).toBeDisabled();
   respond();
   await expect(page).toHaveURL(`/?mark=${id}`);
 });

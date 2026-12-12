@@ -15,8 +15,8 @@ export function Logo({ light = false, className }: LogoProps) {
       <svg aria-hidden="true" viewBox="0 0 29 29" className="size-7" fill="none">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop stopColor="var(--primary)" />
-            <stop offset="1" stopColor="var(--primary-strong)" />
+            <stop stopColor="var(--primary-strong)" />
+            <stop offset="1" stopColor="var(--primary-deep)" />
           </linearGradient>
         </defs>
         <g fill={light ? 'white' : `url(#${gradientId})`}>
@@ -29,7 +29,7 @@ export function Logo({ light = false, className }: LogoProps) {
         aria-hidden="true"
         className={cn(
           '-ml-1 text-logo font-bold',
-          light ? 'text-white' : 'bg-linear-to-b from-primary to-primary-strong bg-clip-text text-transparent',
+          light ? 'text-white' : 'bg-linear-to-b from-primary-strong from-33% to-primary-deep bg-clip-text text-transparent',
         )}
       >
         MARK

@@ -19,7 +19,8 @@ export const BORDER = 2
 /** 種類ごとの、閉じた四角と丸の色、開いた四角の地の色、尻尾の塗り */
 const tones = {
   abunai: { solid: 'bg-kind-abunai', soft: 'bg-kind-abunai-soft', fill: 'fill-kind-abunai', softFill: 'fill-kind-abunai-soft' },
-  kaiketsu: { solid: 'bg-kind-kaiketsu', soft: 'bg-kind-kaiketsu-soft', fill: 'fill-kind-kaiketsu', softFill: 'fill-kind-kaiketsu-soft' },
+  tsukaenai: { solid: 'bg-kind-tsukaenai', soft: 'bg-kind-tsukaenai-soft', fill: 'fill-kind-tsukaenai', softFill: 'fill-kind-tsukaenai-soft' },
+  magirawashii: { solid: 'bg-kind-magirawashii', soft: 'bg-kind-magirawashii-soft', fill: 'fill-kind-magirawashii', softFill: 'fill-kind-magirawashii-soft' },
 } as const satisfies Record<MarkKind, { solid: string; soft: string; fill: string; softFill: string }>
 
 type PinShapeProps = {
@@ -129,7 +130,7 @@ type FloorPinProps = {
 export function FloorPin({ label, className }: FloorPinProps) {
   return (
     <span role="img" aria-label={label} className={cn('block', className)}>
-      <BikkuriShape kind="plain" />
+      <BikkuriShape />
     </span>
   )
 }

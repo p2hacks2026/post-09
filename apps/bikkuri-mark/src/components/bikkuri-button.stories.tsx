@@ -14,7 +14,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="p-4">
+      <div className="bg-primary-deep p-4">
         <Story />
       </div>
     ),
@@ -29,11 +29,12 @@ export const Default: Story = {}
 
 export const Abunai: Story = { args: { variant: 'abunai' } }
 
-export const Kaiketsu: Story = { args: { variant: 'kaiketsu' } }
+export const Tsukaenai: Story = { args: { variant: 'tsukaenai' } }
+
+export const Magirawashii: Story = { args: { variant: 'magirawashii' } }
 
 export const Disabled: Story = { args: { disabled: true } }
 
-/** 種類を並べる。3 つ目の種類は決まっていない */
 export const All: Story = {
   render: (args) => (
     <div className="flex gap-4">

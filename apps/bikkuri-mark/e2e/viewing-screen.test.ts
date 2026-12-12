@@ -7,13 +7,13 @@ test.use({ viewport: { width: 390, height: 844 } });
 const EARTH_RADIUS = 6378137;
 const at = (x: number, y: number) => [x, y].map((m) => (m / EARTH_RADIUS) * (180 / Math.PI));
 
-// GET /api/v1/marks は、この一覧を返すようにする。1 階には危ないよの pen と、かいけつしての door がある
+// GET /api/v1/marks は、この一覧を返すようにする。1 階には危ないの pen と、紛らわしいの door がある
 const marks = [
   { id: "pen", floor: "1", position: at(35, 16), kind: "abunai", comment: "油性ペンが置きっぱなしで、キャップが外れている" },
-  { id: "door", floor: "1", position: at(78, 4), kind: "kaiketsu", comment: "ドアが重くて開けにくい" },
-  { id: "stairs", floor: "2", position: at(59, 20), kind: "kaiketsu", comment: "照明が暗くて、夜は足元がほとんど見えない" },
+  { id: "door", floor: "1", position: at(78, 4), kind: "magirawashii", comment: "ドアが重くて開けにくい" },
+  { id: "stairs", floor: "2", position: at(59, 20), kind: "magirawashii", comment: "照明が暗くて、夜は足元がほとんど見えない" },
   { id: "shelf", floor: "6", position: at(180, 20), kind: "abunai", comment: "棚の上の段ボールが今にも落ちそう" },
-  { id: "exit", floor: "R", position: at(165, 20), kind: "kaiketsu", comment: "非常口の案内の明かりが消えている" },
+  { id: "exit", floor: "R", position: at(165, 20), kind: "magirawashii", comment: "非常口の案内の明かりが消えている" },
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 const floorButton = (page: Page, label: string) =>
   page.getByRole("group", { name: "階" }).getByRole("button", { name: label, exact: true });
 const marker = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const markers = (page: Page) => page.getByRole("button", { name: /のびっくり$/ });
+const markers = (page: Page) => page.getByRole("button", { name: /びっくり$/ });
 const pen = (page: Page) => page.getByText("油性ペンが置きっぱなしで、キャップが外れている");
 // e2e は DOM の型を読まない設定で型検査されるので、history には要素からたどる
 const historyLength = (page: Page) => page.locator("html").evaluate((el) => el.ownerDocument.defaultView?.history.length);
@@ -31,7 +31,7 @@ const historyLength = (page: Page) => page.locator("html").evaluate((el) => el.o
 test("mark で指定したシールの階を表示し、そのマーカーを開いておく", async ({ page }) => {
   await page.goto("/?mark=shelf");
   await expect(floorButton(page, "R6")).toHaveAttribute("aria-pressed", "true");
-  await expect(marker(page, "危ないよのびっくり")).toHaveAttribute("aria-expanded", "true");
+  await expect(marker(page, "危ないびっくり")).toHaveAttribute("aria-expanded", "true");
 });
 
 for (const url of ["/", "/?mark=unknown"]) {
@@ -46,7 +46,7 @@ for (const url of ["/", "/?mark=unknown"]) {
 test("マーカーを開くと URL を /?mark=<ID> に、閉じると / に置き換え、履歴は増やさない", async ({ page }) => {
   await page.goto("/");
   const length = await historyLength(page);
-  await marker(page, "危ないよのびっくり").click();
+  await marker(page, "危ないびっくり").click();
   await expect(page).toHaveURL("/?mark=pen");
   await pen(page).click();
   await expect(pen(page)).toBeHidden();
@@ -67,19 +67,19 @@ const filter = (page: Page, name: string) => page.getByRole("button", { name, ex
 
 test("最初はすべての種類を表示する", async ({ page }) => {
   await page.goto("/");
-  await expect(filter(page, "危ないよ")).toHaveAttribute("aria-pressed", "true");
-  await expect(filter(page, "かいけつして")).toHaveAttribute("aria-pressed", "true");
-  await expect(marker(page, "危ないよのびっくり")).toBeVisible();
-  await expect(marker(page, "かいけつしてのびっくり")).toBeVisible();
+  await expect(filter(page, "危ない")).toHaveAttribute("aria-pressed", "true");
+  await expect(filter(page, "紛らわしい")).toHaveAttribute("aria-pressed", "true");
+  await expect(marker(page, "危ないびっくり")).toBeVisible();
+  await expect(marker(page, "紛らわしいびっくり")).toBeVisible();
 });
 
 test("絞り込みのボタンに、表示中の階のシールの数を出し、階を切り替えると数も変わる", async ({ page }) => {
   await page.goto("/");
-  await expect(filter(page, "危ないよ")).toHaveAccessibleDescription("1 件");
-  await expect(filter(page, "かいけつして")).toHaveAccessibleDescription("1 件");
+  await expect(filter(page, "危ない")).toHaveAccessibleDescription("1 件");
+  await expect(filter(page, "紛らわしい")).toHaveAccessibleDescription("1 件");
   await floorButton(page, "2").click();
-  await expect(filter(page, "危ないよ")).toHaveAccessibleDescription("0 件");
-  await expect(filter(page, "かいけつして")).toHaveAccessibleDescription("1 件");
+  await expect(filter(page, "危ない")).toHaveAccessibleDescription("0 件");
+  await expect(filter(page, "紛らわしい")).toHaveAccessibleDescription("1 件");
 });
 
 // 登録した直後の導入は、登録画面から移ってきたときだけ。タグをかざして開いたときは、URL が同じでも出さない
@@ -91,25 +91,25 @@ test("登録せずに /?mark=<ID> を開いたときは、導入のトースト�
 
 test("絞り込みのボタンを押すと、その種類のマーカーを隠し、もう一度押すと戻す", async ({ page }) => {
   await page.goto("/");
-  await filter(page, "かいけつして").click();
-  await expect(marker(page, "かいけつしてのびっくり")).toBeHidden();
-  await expect(marker(page, "危ないよのびっくり")).toBeVisible();
-  await filter(page, "かいけつして").click();
-  await expect(marker(page, "かいけつしてのびっくり")).toBeVisible();
+  await filter(page, "紛らわしい").click();
+  await expect(marker(page, "紛らわしいびっくり")).toBeHidden();
+  await expect(marker(page, "危ないびっくり")).toBeVisible();
+  await filter(page, "紛らわしい").click();
+  await expect(marker(page, "紛らわしいびっくり")).toBeVisible();
 });
 
 test("開いていたマーカーの種類を隠すと、そのマーカーを閉じて URL を / にする", async ({ page }) => {
   await page.goto("/?mark=pen");
   await expect(pen(page)).toBeVisible();
-  await filter(page, "危ないよ").click();
+  await filter(page, "危ない").click();
   await expect(page).toHaveURL("/");
-  await filter(page, "危ないよ").click();
-  await expect(marker(page, "危ないよのびっくり")).toHaveAttribute("aria-expanded", "false");
+  await filter(page, "危ない").click();
+  await expect(marker(page, "危ないびっくり")).toHaveAttribute("aria-expanded", "false");
 });
 
 test("開いたマーカーは、階のスライダーの下に描く", async ({ page }) => {
   await page.goto("/");
-  await marker(page, "かいけつしてのびっくり").click();
+  await marker(page, "紛らわしいびっくり").click();
   await expect(page.getByText("ドアが重くて開けにくい")).toBeVisible();
   const box = await floorButton(page, "4").boundingBox();
   if (!box) throw new Error("階のボタンが見つからない");
@@ -128,7 +128,7 @@ test("開いたマーカーは、階のスライダーの下に描く", async ({
 
 test("開いたマーカーが階のスライダーにかかるときは、地図を動かしてスライダーの左に収める", async ({ page }) => {
   await page.goto("/");
-  await marker(page, "かいけつしてのびっくり").click();
+  await marker(page, "紛らわしいびっくり").click();
   await expect(page.getByText("ドアが重くて開けにくい")).toBeVisible();
   const slider = await page.getByRole("group", { name: "階" }).boundingBox();
   const pin = page.locator("[data-pin-body]", { has: page.getByText("ドアが重くて開けにくい") });
