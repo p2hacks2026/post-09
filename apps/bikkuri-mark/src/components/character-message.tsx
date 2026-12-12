@@ -22,8 +22,14 @@ export function CharacterMessage({
   action,
   characterClassName,
   bodyClassName,
+  titleClassName,
   actionClassName,
-}: CharacterMessageProps & { characterClassName?: string; bodyClassName?: string; actionClassName?: string }) {
+}: CharacterMessageProps & {
+  characterClassName?: string
+  bodyClassName?: string
+  titleClassName?: string
+  actionClassName?: string
+}) {
   return (
     <div className="flex flex-col px-4 text-center">
       {/* 「！」の足元が、橙の面の上端に来る高さ */}
@@ -36,7 +42,7 @@ export function CharacterMessage({
         )}
       </div>
       <div className={cn('flex flex-col items-center pt-10 pb-8 font-bold text-white', bodyClassName)}>
-        <h1 className="text-title text-balance">{title}</h1>
+        <h1 className={cn('text-title text-balance', titleClassName)}>{title}</h1>
         <p className="mt-2 text-lead">
           {description.map((phrase) => (
             <span key={phrase} className="inline-block">
