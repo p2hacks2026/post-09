@@ -19,8 +19,8 @@ const steps = ['エリア', 'ピン', 'コメント'] as const
 
 /** 送信に失敗したときのメッセージ（docs/spec/画面/登録画面.md の「登録できない場合」） */
 const failureMessages = {
-  network: '送れなかった…電波を確かめてもう一回！',
-  save: '保存できなかった…少し待ってもう一回！',
+  network: '送れません！電波を確かめて、もう一度',
+  save: '保存できません！少し待って、もう一度',
 } as const
 
 /** 「！」を置いてから、コメントの画面に移るまでの時間（ms）。置いた位置を見せてから移る */
@@ -179,7 +179,7 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
       <Collapse open={screen === 'type' && !registered}>
         <div ref={buttonsRef} className="flex flex-col">
           {/* 失敗を伝えたときにボタンがずれないよう、メッセージの場所も先に取っておく */}
-          <InlineMessage message={failure && failureMessages[failure]} />
+          <InlineMessage message={failure && failureMessages[failure]} className="mt-1 mb-2.5" />
           <div className="grid grid-cols-3 gap-1.5 pb-3">
             {markKinds.map((kind) => (
               <BikkuriButton

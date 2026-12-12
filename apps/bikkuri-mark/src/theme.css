@@ -111,8 +111,6 @@
 /* 文字の大きさと行の高さ。Tailwind の標準の text-sm などは使わず、ここにある用途の名前（text-label など）で指定する */
 @theme {
   --text-*: initial;
-  --text-display: 60px;
-  --text-display--line-height: 1;
   --text-heading: 24px;
   --text-heading--line-height: 28px;
   --text-lead: 16px;

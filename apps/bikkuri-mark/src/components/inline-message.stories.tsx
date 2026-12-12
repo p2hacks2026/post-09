@@ -6,7 +6,7 @@ const meta = {
   // 説明ページは inline-message.mdx に書くので、自動の説明ページは作らない
   tags: ['!autodocs'],
   component: InlineMessage,
-  args: { message: '保存できなかった…少し待ってもう一回！' },
+  args: { message: '保存できません！少し待って、もう一度' },
   decorators: [
     (Story) => (
       <div className="max-w-[360px] p-4">

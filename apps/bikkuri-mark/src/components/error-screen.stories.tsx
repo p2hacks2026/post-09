@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { markKinds } from '@shared/entity/mark/mark'
 import { ErrorScreen } from './error-screen'
 
 const meta = {
@@ -7,14 +8,16 @@ const meta = {
   tags: ['!autodocs'],
   component: ErrorScreen,
   args: {
-    title: 'このシール、もう登録ずみだった！',
-    description: '書いてくれた内容は保存できなかったよ。ごめんね',
+    character: 'tsukaenai',
+    title: 'このシールは登録済みです！',
+    description: ['書いていただいた内容は、', '保存できませんでした'],
     action: <a href="#">トップページへ</a>,
   },
   argTypes: {
+    character: { control: 'select', options: markKinds },
     action: { control: false, description: '次の操作のリンク。例: `<Link to="/">トップページへ</Link>`' },
   },
-  parameters: { layout: 'fullscreen', docs: { story: { inline: false, height: '520px' } } },
+  parameters: { layout: 'fullscreen', docs: { story: { inline: false, height: '640px' } } },
 } satisfies Meta<typeof ErrorScreen>
 
 export default meta
