@@ -22,7 +22,8 @@ export function CharacterMessage({
   action,
   characterClassName,
   bodyClassName,
-}: CharacterMessageProps & { characterClassName?: string; bodyClassName?: string }) {
+  actionClassName,
+}: CharacterMessageProps & { characterClassName?: string; bodyClassName?: string; actionClassName?: string }) {
   return (
     <div className="flex flex-col px-4 text-center">
       {/* 「！」の足元が、橙の面の上端に来る高さ */}
@@ -49,6 +50,7 @@ export function CharacterMessage({
             'mt-8 *:flex *:h-14 *:items-center *:rounded-full *:bg-surface *:px-8 *:text-body-l *:text-foreground *:shadow-overlay',
             '*:transition-transform *:duration-(--duration-interaction) *:active:translate-y-0.5 *:motion-reduce:transition-none',
             '*:hover:bg-surface-hover *:active:bg-surface-hover *:focus-visible:outline-2 *:focus-visible:outline-offset-2 *:focus-visible:outline-ring',
+            actionClassName,
           )}
         >
           {action}
