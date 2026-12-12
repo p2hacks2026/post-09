@@ -43,3 +43,14 @@ test("「トップページへ」を押すと、トップページに移る", as
   await page.getByRole("link", { name: "トップページへ" }).click();
   await expect(page).toHaveURL("/");
 });
+
+test("「トップページへ」を押すと、文言を消し、400ms の動きが終わってから移る", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/errors/unavailable");
+  await page.clock.pauseAt(new Date(Date.now() + 60_000));
+  await page.getByRole("link", { name: "トップページへ" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "うまく読み込めません！" })).toBeHidden();
+  await expect(page).toHaveURL("/errors/unavailable");
+  await page.clock.runFor(400);
+  await expect(page).toHaveURL("/");
+});
