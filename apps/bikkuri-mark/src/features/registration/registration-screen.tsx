@@ -7,15 +7,12 @@ import { BackButton } from '@app/components/back-button'
 import { BikkuriButton } from '@app/components/bikkuri-button'
 import { InlineMessage } from '@app/components/inline-message'
 import { ScreenHeader } from '@app/components/screen-header'
-import { StepIndicator } from '@app/components/step-indicator'
 import { Textarea } from '@app/components/textarea'
 import type { FloorId } from '@app/features/floor-map/floors'
 import { MapFrame } from '@app/features/floor-map/map-frame'
 import { PlacementMap } from '@app/features/floor-map/placement-map'
 import { markJustRegistered } from '@app/features/viewing/just-registered'
 import { cn } from '@app/lib/utils'
-
-const steps = ['エリア', 'ピン', 'コメント'] as const
 
 /** 送信に失敗したときのメッセージ（docs/spec/画面/登録画面.md の「登録できない場合」） */
 const failureMessages = {
@@ -93,7 +90,7 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
   }, [step, placed])
 
   // ステップは順に完了するので、前のステップが済んでいないときは後ろのステップを完了と数えない
-  const completed = !area ? null : !placed ? 'エリア' : comment === '' ? 'ピン' : 'コメント'
+  const completedSteps = !area ? 0 : !placed ? 1 : comment === '' ? 2 : 3
 
   const reselectArea = () => {
     setArea(null)
@@ -140,8 +137,8 @@ export function RegistrationScreen({ id, initial }: RegistrationScreenProps) {
       <ScreenHeader title="登録モード" light={registered}>
         <BackButton onClick={reselectArea} inert={step === 'area'} className={cn('-ml-1.5', fade(step !== 'area' && !registered))} />
       </ScreenHeader>
-      {/* 見た目では進み具合を見出しと背景で示すので、ステップの印は読み上げにだけ残す */}
-      <StepIndicator steps={steps} completed={completed} className="sr-only" />
+      {/* 背景の面で示している進み具合は読み上げられないので、文で伝える */}
+      <p role="status" className="sr-only">{`3 ステップ中 ${completedSteps} ステップ完了`}</p>
       {/* 画面を切り替えても拡大した表示を保つため、地図は同じ位置に置いたままにする */}
       <MapFrame className="mt-4 min-h-0 flex-1">
         <PlacementMap

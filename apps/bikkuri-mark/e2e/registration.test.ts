@@ -11,7 +11,7 @@ test.beforeEach(() => {
 });
 
 const steps = (page: Page, completed: number) =>
-  page.getByRole("img", { name: `3 ステップ中 ${completed} ステップ完了`, exact: true });
+  page.getByRole("status").filter({ hasText: `3 ステップ中 ${completed} ステップ完了` });
 
 // MapLibre は地図の canvas に role="region" と名前 "Map" を付ける
 const map = (page: Page) => page.getByRole("region", { name: "Map" });

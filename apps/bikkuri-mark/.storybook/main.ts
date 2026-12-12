@@ -51,7 +51,6 @@ const config: StorybookConfig = {
           'BikkuriButton',
           'BikkuriFilterButton',
           'Textarea',
-          'StepIndicator',
           'InlineMessage',
           'DeliveredToast',
           'ErrorScreen',
